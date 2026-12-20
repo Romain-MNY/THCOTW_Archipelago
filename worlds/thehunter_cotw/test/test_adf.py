@@ -76,3 +76,12 @@ def _find(node, key):
             if r is not None:
                 return r
     return None
+
+
+class TestStringArray(unittest.TestCase):
+    def test_string_array_elements_differ(self):
+        with open(fixture("game_codex_data_adf"), "rb") as f:
+            root = parse_adf(f.read()).root
+        strings = root["StringData"]
+        self.assertEqual(strings[0], "id")
+        self.assertGreater(len(set(strings[:50])), 10)

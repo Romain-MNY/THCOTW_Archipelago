@@ -17,6 +17,7 @@ _PRIM = {
 }
 _STRING = 0x8955583E
 _DEFERRED = 0xDEFE88ED
+_ELEM_SIZE = {_STRING: 8, _DEFERRED: 16}  # sizes of built-in non-primitive types
 
 STRUCT, POINTER, ARRAY, INLINE_ARRAY, BITFIELD, ENUM, STRING_HASH = 1, 2, 3, 4, 7, 8, 9
 
@@ -137,7 +138,7 @@ class _Walker:
                 for i in range(length):
                     self.offsets[path + (i,)] = start + i * step
                 return vals
-            step = self.types[et].size if et in self.types else 0
+            step = _ELEM_SIZE.get(et) or self.types[et].size
             return [self.read(et, start + i * step, path + (i,)) for i in range(length)]
         if t.meta == BITFIELD:
             self.offsets[path] = pos
