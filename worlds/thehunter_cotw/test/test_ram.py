@@ -1,0 +1,126 @@
+import struct
+import unittest
+
+from ..game.memory import Win32Memory
+from ..game.ram import InventoryFull, ProfileRam
+from ..savegame.model import Profile
+
+BASE = 0x10000
+SIZE = 0x20000
+SPENT = bytes(range(1, 129))
+OWNED = [1000 + i for i in range(20)] + [0] * 1004
+AMOUNTS = [1] * 20 + [0] * 1004
+
+
+class FakeMemory:
+    def __init__(self):
+        self.buf = bytearray(SIZE)
+
+    def regions(self):
+        yield BASE, SIZE
+
+    def read(self, addr, n):
+        o = addr - BASE
+        return bytes(self.buf[o:o + n])
+
+    def write(self, addr, data):
+        o = addr - BASE
+        self.buf[o:o + len(data)] = data
+
+    def u32(self, addr):
+        return struct.unpack_from("<I", self.buf, addr - BASE)[0]
+
+    def put_points(self, p, level=37, xp=133948, skill=0, perk=1, cash=129940):
+        self.write(p - 20, struct.pack("<4I", level, xp, skill, perk))
+        self.write(p, SPENT)
+        self.write(p + 128, struct.pack("<I", cash))
+
+    def put_inventory(self, o, owned=OWNED, amounts=AMOUNTS):
+        self.write(o, struct.pack("<1024I", *owned))
+        self.write(o + 4096, struct.pack("<1024I", *amounts))
+
+
+def profile(owned=OWNED):
+    return Profile(37, 133948, 0, 1, 129940, tuple(owned), tuple(AMOUNTS), SPENT,
+                   struct.pack("<16I", *owned[:16]))
+
+
+# aligned copies A, B and an odd (file-buffer) copy C
+PA, PB, PC = BASE + 0x100, BASE + 0x2000, BASE + 0x4001
+OA, OB, OC = BASE + 0x6000, BASE + 0x9000, BASE + 0xC001
+
+
+def fake():
+    m = FakeMemory()
+    for p in (PA, PB, PC):
+        m.put_points(p)
+    for o in (OA, OB, OC):
+        m.put_inventory(o)
+    return m
+
+
+class TestProfileRam(unittest.TestCase):
+    def setUp(self):
+        self.m = fake()
+        self.ram = ProfileRam(self.m, profile)
+        self.ram.locate()
+
+    def test_add_cash_aligned_only(self):
+        self.ram.add_cash(1000)
+        self.assertEqual([self.m.u32(p + 128) for p in (PA, PB, PC)], [130940, 130940, 129940])
+
+    def test_add_points(self):
+        self.ram.add_skill_points(1)
+        self.ram.add_perk_points(2)
+        for p in (PA, PB):
+            self.assertEqual((self.m.u32(p - 12), self.m.u32(p - 8)), (1, 3))
+        self.assertEqual(self.m.u32(PC - 12), 0)
+
+    def test_add_new_item_first_zero_slot(self):
+        self.ram.add_item(4242, 10)
+        for o in (OA, OB):
+            self.assertEqual((self.m.u32(o + 20 * 4), self.m.u32(o + 4096 + 20 * 4)), (4242, 10))
+        self.assertEqual(self.m.u32(OC + 20 * 4), 0)
+
+    def test_add_owned_item_adds_amount(self):
+        self.ram.add_item(1005, 20)
+        self.assertEqual(self.m.u32(OA + 4096 + 5 * 4), 21)
+        self.assertEqual(self.m.u32(OA + 20 * 4), 0)
+
+    def test_inventory_full(self):
+        m = FakeMemory()
+        full = [5000 + i for i in range(1024)]
+        m.put_points(PA)
+        m.put_inventory(OA, full, [1] * 1024)
+        ram = ProfileRam(m, lambda: profile(full))
+        ram.locate()
+        with self.assertRaises(InventoryFull):
+            ram.add_item(9999, 1)
+
+    def test_remove_item_shifts_left(self):
+        got = self.ram.remove_item(1003)
+        self.assertEqual(got, 1)
+        owned = struct.unpack_from("<20I", self.m.buf, OA - BASE)
+        self.assertEqual(owned[3], 1004)
+        self.assertEqual(owned[19], 0)
+        self.assertEqual(self.ram.owned()[3], (1004, 1))
+
+    def test_relocates_when_blocks_move(self):
+        moved_p, moved_o = BASE + 0xE000, BASE + 0x10000
+        for p in (PA, PB):
+            self.m.write(p - 20, bytes(20 + 128 + 4))
+        self.m.write(OA, bytes(8192))
+        self.m.write(OB, bytes(8192))
+        self.m.put_points(moved_p)
+        self.m.put_inventory(moved_o)
+        self.ram.add_cash(5)
+        self.ram.add_item(4242, 1)
+        self.assertEqual(self.m.u32(moved_p + 128), 129945)
+        self.assertEqual(self.m.u32(moved_o + 20 * 4), 4242)
+        self.assertEqual(self.m.u32(PA + 128), 0)
+        self.assertEqual(self.m.u32(OA + 20 * 4), 0)
+
+
+class TestWin32Memory(unittest.TestCase):
+    def test_attach_missing_process(self):
+        self.assertIsNone(Win32Memory.attach("no_such_game_process_xyz.exe"))
