@@ -1,0 +1,8 @@
+Archipelago/
+save_backups/
+spike/
+fixtures/
+__pycache__/
+*.apworld
+.superpowers/
+.venv/
