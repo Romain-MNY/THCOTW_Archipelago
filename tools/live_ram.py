@@ -8,10 +8,10 @@ usage (from repo root, game in a reserve, single-player):
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Archipelago"))
-from worlds.thehunter_cotw.game.memory import Win32Memory  # noqa: E402
-from worlds.thehunter_cotw.game.ram import CASH, PERK, SKILL, ProfileRam  # noqa: E402
-from worlds.thehunter_cotw.savegame.model import read_profile  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "worlds"))
+from thehunter_cotw.game.memory import Win32Memory  # noqa: E402
+from thehunter_cotw.game.ram import CASH, PERK, SKILL, ProfileRam  # noqa: E402
+from thehunter_cotw.savegame.model import read_profile  # noqa: E402
 
 SAVE = os.path.expandvars(r"%USERPROFILE%\OneDrive\Documents\Avalanche Studios\COTW\Saves")
 save_dir = os.path.join(SAVE, next(d for d in os.listdir(SAVE) if d.isdigit() and

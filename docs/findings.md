@@ -1,0 +1,31 @@
+# Spike findings (Task 8)
+
+## 2026-12-21 — T7 live RAM check: PASS
+- `tools/live_ram.py` found 2 aligned points blocks and 2 aligned inventory blocks in a running game (single-player, Hirschfelden).
+- `cash 1`: in-game cash 128940 → 128941 (user confirmed).
+- `item 2195774815 10` (9.3x74R polymer-tip, already owned): amount went up by 10 in storage (user confirmed).
+- One `locate()` call raised NotFound, and the next call worked. A chunk read probably failed partway; see the T7 follow-up in the ledger.
+
+## Step 1 — Item persists after quit: PASS
+- The 7mm Mag soft-point (2851750641), added live in the earlier session, is in `EquipmentOwned` of the saved profile after quitting.
+- Cash +1 persisted: the profile after quit shows the new cash.
+
+## Step 3 — Lookout towers: FOUND
+The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit. Diff of the save folder against a snapshot taken just before:
+- `statistics_adf`: the stat with name hash **2431309712** went 2 → 3. It appears 3 times in `StatsData` (idx 51/273/392), all equal. The user confirms 3 towers claimed in Hirschfelden. It is unknown whether the counter is total or per-reserve.
+- `found_icons_0` (0 = Hirschfelden reserve id): one icon went State 1 → 2, plus 16 newly revealed icons (State 0). There are 9 icons at State 2 but only 3 towers, so State 2 is not tower-only.
+- `collectibles_adf`: +1 u64 id in `Collectables`. Icon ids and collectible ids do not match.
+- XP +100 (stat 258).
+
+**Rule chosen:** a tower is claimed when stat 2431309712 increases. Credit goes to the reserve whose `found_icons_<reserve_id>` gained a State-2 icon in the same tick, or to the player's current reserve if that is unclear. Locations are numbered per reserve: "Tower: <Reserve> <n>", n = 1..codex tower count. The fresh New Game profile starts at 0.
+
+## Step 2 — Medal mapping: PENDING (needs real kills)
+## Step 4 — Multiplayer detection: FOUND
+- Multiplayer (private hosted lobby): the game process owns **UDP 0.0.0.0:7777**.
+- Single-player (New Game session): the game process owns **no UDP socket** (only 17 TCP :443 connections).
+- `socialconfig` is server-fetched tuning JSON, not a session flag.
+- **Rule:** a UDP socket owned by `theHunterCotW_F.exe` (GetExtendedUdpTable / netstat) means multiplayer, so RAM grants are paused. `/sp` stays as a manual override. Not tested: joining someone else's lobby (as a client).
+## Step 5 — Fresh reset: New Game — PASS
+- New Game profile: Level 1, Xp 0, skill 0, perk 0, cash 0, 66 owned items (start kit + DLC gifts), spent arrays all 0.
+- New Game rewrites almost every save file: hunting_log, statistics, found_icons_*, collectibles, trophy_lodges, missions, fog of war, animal_population_*, regions, codex_seen. It also creates new files for ids 18-22. `achievements_adf` is untouched.
+- **Restore rule:** copy back every backup file AND move away files that are not in the backup.
