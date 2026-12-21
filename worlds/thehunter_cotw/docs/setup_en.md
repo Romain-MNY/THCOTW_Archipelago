@@ -11,11 +11,18 @@
 ## Start a run
 1. Open **theHunter COTW Client** from the Archipelago Launcher and connect to the room.
 2. **Close the game**, then type `/startrun`. Do this **before** you pick New Game. Your save folder is backed up outside OneDrive.
+   If this PC has saves for more than one Steam account, the client lists them: type `/startrun` and the last digits of yours.
 3. Start the game. If Steam asks about cloud saves, keep the **local** files. Pick **New Game** and play single-player.
 4. Leave the client open: it reads your kills from the save files and puts received items in your storage.
-   If items do not arrive, type `/sp` to confirm you are in single-player.
+   If items do not arrive, type `/sp` to confirm you are in single-player. This ends when you restart the game or its network use changes.
 5. `/status` shows progress.
 
 ## End a run
-**Close the game**, then type `/endrun`. Your real save comes back; the AP save is kept next to the backup in
+**Close the game**, then type `/endrun` (it also works when the room is gone). Your real save comes back; the AP save is kept next to the backup in
 `%LOCALAPPDATA%\COTW_AP`. On your next launch, if Steam asks about cloud saves, keep the **local** files.
+
+If Steam puts the run's save back anyway, close the game and type `/endrun again`.
+
+### Restore by hand
+If the client cannot do it: close the game, open `%LOCALAPPDATA%\COTW_AP`, open the folder of your run and copy everything
+inside its `backup_<date>` folder into `Documents\Avalanche Studios\COTW\Saves\<your Steam ID>`, replacing the files there.

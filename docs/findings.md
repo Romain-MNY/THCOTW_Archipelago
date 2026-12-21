@@ -40,7 +40,7 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - **Restore rule:** copy back every backup file AND move away files that are not in the backup.
 
 ## T15 — packaging and generation (2026-12-21)
-- `tools/build_apworld.ps1` builds `thehunter_cotw.apworld` (27 files, no tests or caches).
+- `tools/build_apworld.py` builds `thehunter_cotw.apworld` (27 files, no tests or caches).
 - Solo seed, default-ish YAML (Emerald Coast owned, start Australia): generation OK. It warned "too many items for locations; bundling ammo with weapons", and leftover scopes went to Starting Items, as designed.
 - Note: Generate.py run headless needs `ModuleUpdate.update_ran = True`; otherwise it waits on a pip prompt for other worlds' optional packages.
 - Live e2e (T15 Step 3): PENDING with the user.

@@ -70,20 +70,26 @@ def is_fresh(save_dir: str) -> bool:
     return p.level <= 1 and p.xp == 0 and p.cash == 0
 
 
-def end_run(save_dir: str, backup_dir: str, keep_ap_copy: bool = True) -> str:
-    """Restore the backup into save_dir. Returns the AP copy folder (or "")."""
+def end_run(save_dir: str, backup_dir: str) -> str:
+    """Restore the backup into save_dir. Returns the folder with the copy of the AP save."""
     if is_game_running():
         raise GameRunning()
-    ap_copy = ""
-    if keep_ap_copy:
-        ap_copy = backup_dir.rstrip("\\/") + "_ap_copy"
-        shutil.copytree(save_dir, ap_copy, dirs_exist_ok=True)
+    try:
+        read_profile(backup_dir)
+    except SaveBusy as e:
+        raise OSError(f"the backup has no readable profile, so nothing was changed ({e})")
+    name = os.path.join(os.path.dirname(backup_dir.rstrip("\\/")), time.strftime("ap_save_%Y%m%d_%H%M%S"))
+    ap_copy, n = name, 1
+    while os.path.exists(ap_copy):  # a new folder every time: a retry must not overwrite the AP save
+        n += 1
+        ap_copy = f"{name}_{n}"
+    shutil.copytree(save_dir, ap_copy)
+    if not _same_tree(save_dir, ap_copy):
+        raise OSError(f"copy of the AP save does not match, so nothing was changed: {ap_copy}")
     keep = set(os.listdir(backup_dir))
     for name in os.listdir(save_dir):
         if name not in keep:
             path = os.path.join(save_dir, name)
-            if not ap_copy:  # never lose a file without a copy
-                raise OSError(f"{path} is not in the backup; run with keep_ap_copy")
             shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
     shutil.copytree(backup_dir, save_dir, dirs_exist_ok=True)
     if not _same_tree(save_dir, backup_dir):

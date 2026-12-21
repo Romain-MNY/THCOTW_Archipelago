@@ -125,13 +125,13 @@ class TestWin32Memory(unittest.TestCase):
     def test_attach_missing_process(self):
         self.assertIsNone(Win32Memory.attach("no_such_game_process_xyz.exe"))
 
-    def test_udp_bound_sees_own_socket(self):
+    def test_udp_ports_sees_own_socket(self):
         import os
         import socket
-        from ..game.memory import udp_bound
+        from ..game.memory import udp_ports
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.bind(("127.0.0.1", 0))
-            self.assertTrue(udp_bound(os.getpid()))
+            self.assertIn(s.getsockname()[1], udp_ports(os.getpid()))
 
 
 class ShortReadMemory(FakeMemory):
@@ -181,6 +181,22 @@ class TestFreshProfile(unittest.TestCase):
         ram.add_cash(5000)
         changed = [i for i in range(len(before)) if before[i] != self.m.buf[i]]
         self.assertEqual(sorted({BASE + i - (i % 4) for i in changed}), [self.pa + 128, self.pb + 128])
+
+
+class TestJustStartedProfile(unittest.TestCase):
+    """Level 1, no xp, no cash: the points pattern is nearly all zeros and turns up elsewhere too."""
+
+    def test_look_alike_inside_an_amount_list_is_not_written(self):
+        fresh = Profile(1, 0, 0, 0, 0, tuple(OWNED), tuple(AMOUNTS), bytes(128), struct.pack("<16I", *OWNED[:16]))
+        m = FakeMemory()
+        a, b = BASE + 0x3000, BASE + 0xA000  # within one window of each other
+        for o in (a, b):
+            m.write(o - 0x10A8 - 20, struct.pack("<4I", 1, 0, 0, 0))
+            m.put_inventory(o)  # its last amount is a 1 followed by zeros
+            m.write(o - 0x804, struct.pack("<I", 1))  # and one in the unlocked list just before it
+        ram = ProfileRam(m, lambda: fresh)
+        ram.add_cash(5000)
+        self.assertEqual(ram.points, [a - 0x10A8, b - 0x10A8])
 
 
 class TestRefusesWeakMatches(unittest.TestCase):

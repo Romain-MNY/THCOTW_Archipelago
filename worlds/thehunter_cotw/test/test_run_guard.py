@@ -30,7 +30,7 @@ class TestRunGuard(unittest.TestCase):
     def test_active_run_seen_from_any_seed(self):
         path, run, _ = state.open_run("111", "Hunter")
         self.assertIsNone(state.active_run())
-        run.begin("somewhere", [37, 1], 5)
+        run.begin("C:/save", "somewhere", [37, 1], 5)
         run.save(path)
         self.assertEqual(state.active_run(), path)
         run.end()
@@ -41,7 +41,7 @@ class TestRunGuard(unittest.TestCase):
         """New Game wipes storage, so a restarted run must get every item again."""
         _, run, _ = state.open_run("111", "Hunter")
         run.applied_index = 7
-        run.begin("b", [37, 1], 5)
+        run.begin("C:/save", "b", [37, 1], 5)
         self.assertEqual((run.backup_dir, run.old_profile, run.run_start), ("b", [37, 1], 5))
         self.assertEqual(run.applied_index, 0)
 
@@ -58,5 +58,5 @@ class TestRunGuard(unittest.TestCase):
     def test_a_new_run_wipes_starter_gear_again(self):
         run = state.RunState.new("111", "Hunter", 1, "")
         run.starter_wiped = True
-        run.begin("b", [1, 0], 5)
+        run.begin("C:/save", "b", [1, 0], 5)
         self.assertFalse(run.starter_wiped)

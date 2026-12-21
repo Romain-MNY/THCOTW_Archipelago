@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest import mock
 
 from NetUtils import NetworkItem
@@ -35,6 +36,9 @@ class FakeCtx:
     def __init__(self, tmp, items=(), run=None):
         self.state_path = os.path.join(tmp, "state", "state.json")
         self.run = run or RunState.new("seed", "slot", run_start=1797800000, backup_dir="backup")
+        self.run.fresh_seen = True
+        self.server, self.slot = SimpleNamespace(socket=SimpleNamespace(open=True, closed=False)), 1
+        self.checked_locations = set()
         self.slot_data = {"location_ids": sorted(LOCS.values()), "cash_filler_amount": 5000,
                           "goal": "unique_species", "goal_amount": 15, "item_hash": item_hashes(DATA)}
         self.items_received = [NetworkItem(IDS[n], -2, 1, 0) for n in items]
@@ -42,6 +46,8 @@ class FakeCtx:
 
     async def send_msgs(self, msgs):
         self.sent.extend(msgs)
+        for m in msgs:
+            self.checked_locations |= set(m.get("locations", ()))
 
     def log(self, msg):
         self.logs.append(msg)
@@ -56,12 +62,19 @@ class TickTest(unittest.TestCase):
         shutil.copy(fixture("hunting_log_two_crocs_adf"), os.path.join(self.save, "hunting_log_adf"))
         shutil.copy(fixture("profile_lvl37_adf"), os.path.join(self.save, "thp_player_profile_adf"))
         self.mem = fake()
+        # the fixture log is a real profile's; a New Game log holds only kills made in the run
+        real = cl.read_hunting_log
+        p = mock.patch.object(cl, "read_hunting_log",
+                              lambda d: [e for e in real(d) if e.timestamp >= 1797800000])
+        p.start()
+        self.addCleanup(p.stop)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def tick(self, ctx, sp=True):
-        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: sp,
+    def tick(self, ctx, sp=True, pid=4242):
+        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: pid,
+                            ports=lambda pid: frozenset() if sp else frozenset({7777}),
                             ram_factory=lambda pid, save: ProfileRam(self.mem, profile)))
 
     def checks(self, ctx):
@@ -135,7 +148,7 @@ class TestOffLoop(TickTest):
             threads.append(threading.current_thread())
             return ProfileRam(self.mem, profile)
         ctx = FakeCtx(self.tmp.name, ["Cash"])
-        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: True, ram_factory=factory))
+        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, ports=lambda pid: frozenset(), ram_factory=factory))
         self.assertTrue(threads)
         self.assertIsNot(threads[0], threading.main_thread())
 
@@ -159,7 +172,7 @@ class TestTowers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(fixture(icons), os.path.join(d, "found_icons_0"))
             shutil.copy(fixture("stats_towers3_adf"), os.path.join(d, "statistics_adf"))
-            return cl.check_towers(d)
+            return cl.check_towers(d, {"hirschfelden"})
 
     def test_only_tower_icons_count(self):
         h = DATA.reserves["hirschfelden"].name  # 8 and 9 claimed icons, but 2 and 3 towers
@@ -170,7 +183,7 @@ class TestTowers(unittest.TestCase):
         """Live, 2026-12-21: a New Game's counter jumped 0 -> 3 from the real profile's towers."""
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(fixture("stats_towers3_adf"), os.path.join(d, "statistics_adf"))
-            self.assertEqual(cl.check_towers(d), [])
+            self.assertEqual(cl.check_towers(d, set(DATA.reserves)), [])
 
 
 STARTER = ("equipment_weapon_ba_rifle_243_01", "equipment_ammo_243_sp_01",
@@ -194,7 +207,8 @@ class TestStarterGear(TickTest):
     def tick(self, ctx, sp=True):
         real = cl.read_profile(self.save)
         with mock.patch.object(cl, "read_profile", lambda d: replace(real, level=self.level, xp=0)):
-            asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: sp,
+            asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242,
+                                ports=lambda pid: frozenset(),
                                 ram_factory=lambda pid, save: ProfileRam(self.mem, lambda: profile(self.hashes))))
 
     def owned(self):

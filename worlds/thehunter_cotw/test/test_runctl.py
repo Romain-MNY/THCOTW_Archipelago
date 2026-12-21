@@ -99,3 +99,38 @@ class TestRunCtl(unittest.TestCase):
         with self.assertRaises(runctl.GameRunning):
             runctl.end_run(self.save, self.orig)
         self.assertTrue(same_tree(self.save, self.orig))
+
+    def test_retry_after_a_failed_restore_keeps_the_ap_save(self, _):
+        b = runctl.start_run(self.save, self.state)
+        self.new_game()
+        real, calls = shutil.copytree, []
+
+        def flaky(src, dst, *a, **kw):
+            if dst == self.save and not calls:  # the restore itself, after the AP copy
+                calls.append(src)
+                shutil.copy(os.path.join(src, "thp_player_profile_adf"), dst)
+                raise PermissionError("locked")
+            return real(src, dst, *a, **kw)
+        with mock.patch.object(runctl.shutil, "copytree", flaky):
+            with self.assertRaises(OSError):
+                runctl.end_run(self.save, b)
+        runctl.end_run(self.save, b)
+        self.assertTrue(same_tree(self.save, self.orig))
+        copies = [os.path.join(self.state, n) for n in os.listdir(self.state) if n.startswith("ap_save")]
+        self.assertEqual(len(copies), 2)
+        self.assertTrue(any(runctl.is_fresh(c) for c in copies))  # the run's own save survived
+
+    def test_a_damaged_backup_deletes_nothing(self, _):
+        b = runctl.start_run(self.save, self.state)
+        os.remove(os.path.join(b, "thp_player_profile_adf"))
+        with self.assertRaises(OSError):
+            runctl.end_run(self.save, b)
+        self.assertTrue(same_tree(self.save, self.orig))
+
+
+class TestGameCheck(unittest.TestCase):
+    def test_unknown_is_not_the_same_as_closed(self):
+        """tasklist failed: never treat that as 'game not running' before touching files."""
+        with mock.patch("subprocess.run", return_value=mock.Mock(stdout="", returncode=1)):
+            with self.assertRaises(OSError):
+                runctl.is_game_running()

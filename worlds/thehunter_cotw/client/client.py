@@ -1,27 +1,26 @@
 """theHunter: Call of the Wild client: save-file checks, live RAM grants, shop guard."""
 import asyncio
-import ctypes
 import logging
 import os
-import sys
 import time
 from types import SimpleNamespace
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from ..data.gamedata import load_gamedata
 from ..game.judge import Granted, judge
-from ..game.memory import Win32Memory, find_pid, udp_bound
+from ..game.memory import Win32Memory, find_pid, udp_ports
 from ..game.ram import InventoryFull, NotFound, ProfileRam
 from ..game.shopguard import check_owned
 from ..game.tracker import KillTracker
 from ..items import FILLER, ammo_for, bundle_item, item_hashes, item_table, reserve_item
 from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location
-from ..savegame.model import claimed_icons, read_harvests, read_hunting_log, read_profile
+from ..savegame.model import PROFILE_FILE, LogEntry, Profile, claimed_icons, read_harvests, read_hunting_log, \
+    read_profile
 from ..savegame.savefile import SaveBusy
-from . import runctl
-from .state import RunState, active_run, open_run
+from . import commands
+from .state import RunState, open_run, state_path
 
-logger = logging.getLogger("COTWClient")
+logger = logging.getLogger("Client")  # the only logger the client window shows
 DATA = load_gamedata()
 ITEM_NAMES = {v: k for k, v in item_table(DATA).items()}
 LOC_IDS = location_table(DATA)
@@ -91,17 +90,23 @@ def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
     return names, done
 
 
-def check_towers(save_dir: str) -> List[str]:
-    """Tower locations earned so far: the n-th tower claimed in a reserve is its check #n.
+def check_towers(save_dir: str, reserves: Set[str]) -> List[str]:
+    """Tower locations earned so far in the received reserves: the n-th tower claimed is check #n.
     Read from each tower's own map icon; the game's tower statistic is a lifetime total."""
     out: List[str] = []
     for r, icons in DATA.tower_icons.items():
+        if r not in reserves:
+            continue
         try:
             claimed = icons & claimed_icons(save_dir, DATA.reserves[r].reserve_id)
         except (SaveBusy, OSError, KeyError):
             continue
         out += [tower_location(DATA, f"{r}_{n}") for n in range(1, len(claimed) + 1) if f"{r}_{n}" in DATA.towers]
     return out
+
+
+def _hashes(name: str, slot: dict) -> List[int]:
+    return slot.get("item_hash", {}).get(name) or HASHES.get(name, [])
 
 
 def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
@@ -112,7 +117,7 @@ def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
     elif name == "Perk Point":
         ram.add_perk_points(1)
     elif not name.startswith("Reserve: "):
-        for h in slot.get("item_hash", {}).get(name) or HASHES.get(name, []):
+        for h in _hashes(name, slot):
             key = DATA.by_hash(h)
             boxes = START_BOXES if name in slot.get("start_kit", ()) else 1
             ram.add_item(h, boxes * DATA.ammo[key].box_size if key in DATA.ammo else 1)
@@ -123,34 +128,88 @@ def _gear(key: str):
     return DATA.weapons.get(key) or DATA.ammo.get(key) or DATA.scopes.get(key)
 
 
-def wipe_starter(ctx, ram: ProfileRam, level: int) -> None:
+def is_run_profile(run: RunState, profile: Profile, log: List[LogEntry]) -> bool:
+    """Is the loaded profile this run's New Game, and not the player's real one (put back by
+    Steam Cloud, or New Game never picked)? New Game starts from nothing with an empty log."""
+    if any(e.timestamp < run.run_start for e in log):
+        return False
+    now, old = [profile.level, profile.xp], list(run.old_profile)
+    if (now == [1, 0] and profile.cash == 0) or now < old:  # the real profile never goes back down
+        run.fresh_seen = True
+        return True
+    return now != old and run.fresh_seen
+
+
+def confirm_sp(run: RunState, pid: int, ports: FrozenSet[int]) -> None:
+    run.sp_confirmed_pid, run.sp_ports = pid, sorted(ports)
+
+
+def single_player(ctx, run: RunState, pid: int, ports: Optional[FrozenSet[int]]) -> bool:
+    """No UDP port open, or the player typed /sp and the ports are still the same. None = unknown = no."""
+    if ports is None:
+        return False
+    if run.sp_confirmed_pid is not None and (run.sp_confirmed_pid != pid or sorted(ports) != run.sp_ports):
+        run.sp_confirmed_pid = None
+        if ports:
+            _say(ctx, "The game's network use changed, so nothing is given for now. "
+                      "If you are still in single-player, type /sp again.")
+    return not ports or run.sp_confirmed_pid == pid
+
+
+def online(ctx) -> bool:
+    """Connected and logged in. While offline CommonContext forgets every received item."""
+    s = getattr(getattr(ctx, "server", None), "socket", None)
+    return s is not None and s.open and not s.closed and ctx.slot is not None
+
+
+def connect_run(ctx, seed: str, slot: str) -> None:
+    """Load the run for this seed. A reconnect keeps the same object: a tick may be using it."""
+    if ctx.run is not None and ctx.state_path == state_path(seed, slot):
+        return
+    ctx.state_path, ctx.run, new = open_run(seed, slot)
+    ctx.__dict__.pop("_cotw", None)
+    if new:
+        _say(ctx, "New run: close the game and type /startrun BEFORE you pick New Game.")
+
+
+def wipe_starter(ctx, tk, ram: ProfileRam, level: int) -> None:
     """Take out the guns, ammo and scopes New Game hands out, before the first grant."""
-    run = ctx.run
+    run = tk.run
     if run.starter_wiped or run.applied_index:
         return
     if level > NEW_GAME_MAX_LEVEL:  # not a new game: never strip a real profile
-        if not ctx._cotw.wipe_warned:
-            ctx._cotw.wipe_warned = True
+        if not tk.core.wipe_warned:
+            tk.core.wipe_warned = True
             _say(ctx, f"This profile is level {level}, not a new game: its gear was left alone.")
         return
     for h, _ in ram.owned():
         if _gear(DATA.by_hash(h)):
             ram.remove_item(h)
-    run.starter_wiped = True
-    run.save(ctx.state_path)
+    run.starter_wiped, run.applied_at = True, time.time()
+    run.save(tk.path)
     _say(ctx, "Starter guns, ammo and scopes removed.")
 
 
-def _apply_items(ctx, core, granted: Granted, level: int) -> None:
-    run = ctx.run
+def _give_back_missing(tk, ram: ProfileRam) -> None:
+    """Granted guns and scopes are never lost for good, whatever the game did with its save."""
+    owned = dict(ram.owned())
+    for name in tk.names[:tk.run.applied_index]:
+        for h in _hashes(name, tk.slot):
+            if h not in owned and DATA.by_hash(h) not in DATA.ammo:
+                ram.add_item(h, 1)
+
+
+def _apply_items(ctx, tk, granted: Granted, level: int) -> None:
+    run, core = tk.run, tk.core
     ram = core.ram
     try:
-        wipe_starter(ctx, ram, level)
-        for i in range(run.applied_index, len(ctx.items_received)):
-            name = ITEM_NAMES.get(ctx.items_received[i].item, "")
-            apply_one(ram, name, ctx.slot_data)
-            run.applied_index = i + 1
-            run.save(ctx.state_path)
+        wipe_starter(ctx, tk, ram, level)
+        _give_back_missing(tk, ram)
+        for i in range(run.applied_index, len(tk.names)):
+            name = tk.names[i]
+            apply_one(ram, name, tk.slot)
+            run.applied_index, run.applied_at = i + 1, time.time()
+            run.save(tk.path)
             if name and name not in FILLER and not name.startswith("Reserve: "):
                 _say(ctx, f"Put in storage: {name}")
         owned = dict(ram.owned())
@@ -169,16 +228,32 @@ def _apply_items(ctx, core, granted: Granted, level: int) -> None:
 
 
 async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_pid,
-               is_sp: Callable[[int], bool] = lambda pid: not udp_bound(pid),
+               ports: Callable[[int], Optional[FrozenSet[int]]] = udp_ports,
                ram_factory: Optional[Callable[[int, str], ProfileRam]] = None) -> None:
-    """One poll of the game: checks, goal, grants and shop guard."""
-    run = getattr(ctx, "run", None)
-    if run is None or not getattr(ctx, "slot_data", None):
+    """One poll of the game: checks, goal, grants and shop guard. /startrun and /endrun wait for it."""
+    ctx.ticking = True
+    try:
+        await _tick(ctx, save_dir, game_pid, ports, ram_factory)
+    finally:
+        ctx.ticking = False
+
+
+async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
+    run, slot = getattr(ctx, "run", None), getattr(ctx, "slot_data", None)
+    if run is None or not slot or not online(ctx):
         return
-    pid = game_pid()
+    # One snapshot for the whole tick: a disconnect, a new item or another seed can arrive during any await.
+    names = [ITEM_NAMES.get(i.item, "") for i in ctx.items_received]
+    if slot.get("start_kit") and not names:
+        return  # logged in, but the item list is still on its way
+    try:
+        pid = game_pid()
+    except OSError:
+        return
     if pid is None:
         return
     core = _core(ctx)
+    tk = SimpleNamespace(run=run, path=ctx.state_path, slot=slot, names=names, core=core)
     if not run.backup_dir:  # before /startrun or after /endrun: this is the player's real profile
         if not core.held_warned:
             core.held_warned = True
@@ -187,61 +262,60 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
         return
     if pid != core.pid:
         core.pid, core.ram, core.last_owned = pid, None, None
-        if run.sp_confirmed_pid != pid:
-            run.sp_confirmed_pid = None
     try:
+        saved_at = os.path.getmtime(os.path.join(save_dir, PROFILE_FILE))
         log = read_hunting_log(save_dir)
         last, saved = read_harvests(save_dir)
         profile = read_profile(save_dir)
-    except SaveBusy:
+    except (SaveBusy, OSError):
         return
 
-    hold = bool(run.old_profile) and [profile.level, profile.xp] == list(run.old_profile)
-    if hold and not core.held_warned:
-        core.held_warned = True
-        _say(ctx, "The loaded profile is your old real one (Steam Cloud may have restored your old save). "
-                  "Nothing will be given until the AP profile is back.")
+    if not is_run_profile(run, profile, log):  # judge, send and give nothing; kills wait in the log
+        if not core.held_warned:
+            core.held_warned = True
+            _say(ctx, "The loaded profile looks like your real one (New Game not picked yet, or Steam Cloud "
+                      "restored your old save). Nothing is sent or given until the run's profile is loaded.")
+        return
+    core.held_warned = False
+    run.sync_with_save(pid, saved_at)
 
-    names = [ITEM_NAMES.get(i.item, "") for i in ctx.items_received]
     granted = granted_from(names)
     run.granted, run.unlocked_ammo = granted, set(granted.ammo)
 
-    earned: List[str] = []
     for kill in core.tracker.update(log, last, saved):
         v = judge(kill, granted, DATA)
         sp_name = DATA.species[v.species].name if v.species else "unknown animal"
-        if v.ok and not hold:
+        if v.ok:
             rank = kill.harvest.score_rank if kill.harvest else kill.log.medal_rank
             run.clean_kills.append([v.species, rank])
-            earned.append(kill_location(DATA, v.species))
-        elif not v.ok:
+        else:
             _say(ctx, f"Kill not counted ({sp_name}): " + "; ".join(v.reasons))
     run.seen_kills = set(core.tracker.seen)
-    medals, goal_done = medal_and_goal(run, ctx.slot_data)
-    earned += medals
-    if not hold:
-        earned += check_towers(save_dir)
+    run.save(tk.path)
+    medals, goal_done = medal_and_goal(run, slot)
+    earned = [kill_location(DATA, s) for s, _ in run.clean_kills] + medals + check_towers(save_dir, granted.reserves)
 
-    allowed = set(ctx.slot_data.get("location_ids", []))
-    new = sorted({LOC_IDS[n] for n in earned if n in LOC_IDS} & allowed - run.checks_sent)
+    # Compare with what the server has, not with what was sent: a message can get lost on the way.
+    allowed = set(slot.get("location_ids", []))
+    new = sorted({LOC_IDS[n] for n in earned if n in LOC_IDS} & allowed - ctx.checked_locations)
     if new:
         await ctx.send_msgs([{"cmd": "LocationChecks", "locations": new}])
-        run.checks_sent |= set(new)
     if goal_done and not ctx.finished_game:
+        ctx.finished_game = True  # sent again on every reconnect
         await ctx.send_msgs([{"cmd": "StatusUpdate", "status": 30}])  # ClientStatus.CLIENT_GOAL
-        ctx.finished_game = True
 
-    if not hold and (run.sp_confirmed_pid == pid or is_sp(pid)):
+    if single_player(ctx, run, pid, ports(pid)):
         # memory scans can take seconds: keep them off the event loop so the window stays alive
-        await asyncio.to_thread(_grant, ctx, core, granted, profile.level, pid, save_dir, ram_factory)
-    run.save(ctx.state_path)
+        await asyncio.to_thread(_grant, ctx, tk, granted, profile.level, pid, save_dir, ram_factory)
+    run.save(tk.path)
 
 
-def _grant(ctx, core, granted, level: int, pid: int, save_dir: str, ram_factory) -> None:
+def _grant(ctx, tk, granted, level: int, pid: int, save_dir: str, ram_factory) -> None:
+    core = tk.core
     if core.ram is None:
         core.ram = (ram_factory or _default_ram)(pid, save_dir)
     if core.ram is not None:
-        _apply_items(ctx, core, granted, level)
+        _apply_items(ctx, tk, granted, level)
 
 
 def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
@@ -251,81 +325,30 @@ def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
 
 # ---------------------------------------------------------------------------- CommonClient glue
 
-def documents_dir() -> str:
-    if sys.platform == "win32":
-        import uuid
-        buf = ctypes.c_wchar_p()
-        guid = uuid.UUID("{FDD39AD0-238F-46AF-ADB4-6C85480369C7}")  # FOLDERID_Documents
-        g = (ctypes.c_byte * 16).from_buffer_copy(guid.bytes_le)
-        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(buf)) == 0:
-            return buf.value
-    return os.path.join(os.path.expanduser("~"), "Documents")
-
-
-def find_save_dir() -> Optional[str]:
-    root = os.path.join(documents_dir(), "Avalanche Studios", "COTW", "Saves")
-    if not os.path.isdir(root):
-        return None
-    dirs = [os.path.join(root, d) for d in os.listdir(root)
-            if os.path.exists(os.path.join(root, d, "thp_player_profile_adf"))]
-    return max(dirs, key=os.path.getmtime) if dirs else None
-
-
 def launch(*args) -> None:
     from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, \
         handle_url_arg, server_loop
 
     class COTWCommandProcessor(ClientCommandProcessor):
-        def _cmd_startrun(self, force: str = "") -> bool:
-            """Back up your real save. Do this BEFORE you pick New Game."""
-            ctx = self.ctx
-            if not ctx.run:
-                self.output("Connect to the server first.")
-                return False
-            active = active_run()
-            if active:
-                self.output(f"A run is already active ({os.path.basename(os.path.dirname(active))}). "
-                            "Connect to that seed and type /endrun first, so your real save is put back.")
-                return False
-            try:
-                p = read_profile(ctx.save_dir)
-                backup = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path), force == "force")
-            except runctl.GameRunning:
-                self.output("Close the game first.")
-                return False
-            except runctl.NotRealSave as e:
-                self.output(f"{e} Nothing was backed up. Put your real save back first, then type /startrun "
-                            "again before you pick New Game. If this really is your own save, type /startrun force.")
-                return False
-            ctx.run.begin(backup, [p.level, p.xp], int(time.time()))
-            ctx.run.save(ctx.state_path)
-            ctx.__dict__.pop("_cotw", None)
-            self.output(f"Your save is backed up to {ctx.run.backup_dir}. Start the game and pick NEW GAME.")
-            return True
+        def _cmd_startrun(self, *args: str) -> None:
+            """Back up your real save. Do this BEFORE you pick New Game. With two Steam accounts, add the
+            end of the Steam ID: /startrun 3652"""
+            self.output(commands.start(self.ctx, *args))
 
-        def _cmd_endrun(self) -> bool:
-            """Put your real save back (keeps a copy of the AP save)."""
-            ctx = self.ctx
-            if not ctx.run or not ctx.run.backup_dir:
-                self.output("No run backup to restore.")
-                return False
-            try:
-                ap = runctl.end_run(ctx.save_dir, ctx.run.backup_dir)
-            except runctl.GameRunning:
-                self.output("Close the game first.")
-                return False
-            ctx.run.end()
-            ctx.run.save(ctx.state_path)
-            ctx.__dict__.pop("_cotw", None)
-            self.output(f"Real save restored. AP save kept in {ap}.")
-            return True
+        def _cmd_endrun(self, *args: str) -> None:
+            """Put your real save back (keeps a copy of the AP save). Works without a connection."""
+            self.output(commands.end(self.ctx, *args))
 
         def _cmd_sp(self) -> bool:
             """Confirm this game session is single-player (allows item grants)."""
-            pid = find_pid()
-            if self.ctx.run and pid:
-                self.ctx.run.sp_confirmed_pid = pid
-                self.output("Single-player confirmed for this game session.")
+            try:
+                pid = find_pid()
+            except OSError:
+                pid = None
+            now = udp_ports(pid) if pid else None
+            if self.ctx.run and now is not None:
+                confirm_sp(self.ctx.run, pid, now)
+                self.output("Single-player confirmed until you restart the game or its network use changes.")
                 return True
             self.output("Game not running or not connected.")
             return False
@@ -339,7 +362,7 @@ def launch(*args) -> None:
             species = {s for s, _ in r.clean_kills}
             self.output(f"Clean kills: {len(r.clean_kills)} ({len(species)} species). "
                         f"Items applied: {r.applied_index}/{len(self.ctx.items_received)}. "
-                        f"Checks sent: {len(r.checks_sent)}. Save: {self.ctx.save_dir}")
+                        f"Checks sent: {len(self.ctx.checked_locations)}. Save: {r.save_dir or 'no run started'}")
             return True
 
     class COTWContext(CommonContext):
@@ -351,7 +374,6 @@ def launch(*args) -> None:
             super().__init__(server_address, password)
             self.run: Optional[RunState] = None
             self.state_path = ""
-            self.save_dir = find_save_dir() or ""
 
         def log(self, msg: str) -> None:
             logger.info(msg)
@@ -365,16 +387,13 @@ def launch(*args) -> None:
         def on_package(self, cmd: str, args: dict):
             if cmd == "Connected":
                 self.slot_data = args.get("slot_data", {})
-                self.state_path, self.run, new = open_run(self.server_seed_name, self.auth or str(self.slot))
-                if new:
-                    logger.info("New run: close the game and type /startrun BEFORE you pick New Game.")
-                self.__dict__.pop("_cotw", None)
+                connect_run(self, self.server_seed_name, self.auth or str(self.slot))
 
     async def poll(ctx):
         while not ctx.exit_event.is_set():
             try:
-                if ctx.save_dir:
-                    await tick(ctx, ctx.save_dir)
+                if ctx.run:
+                    await tick(ctx, ctx.run.save_dir)
             except Exception:
                 logger.exception("Tick failed")
             await asyncio.sleep(POLL_SECONDS)
@@ -387,7 +406,7 @@ def launch(*args) -> None:
         if gui_enabled:
             ctx.run_gui()
         ctx.run_cli()
-        if not ctx.save_dir:
+        if not commands.save_dirs():
             logger.warning("COTW save folder not found (Documents/Avalanche Studios/COTW/Saves).")
         await ctx.exit_event.wait()
         poller.cancel()

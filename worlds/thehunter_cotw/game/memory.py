@@ -2,7 +2,7 @@
 import ctypes
 import subprocess
 import sys
-from typing import Iterable, Optional, Protocol, Tuple
+from typing import FrozenSet, Iterable, Optional, Protocol, Tuple
 
 EXE = "theHunterCotW_F.exe"
 
@@ -14,11 +14,15 @@ class MemoryBackend(Protocol):
 
 
 def find_pid(exe: str = EXE) -> Optional[int]:
+    """Process id, or None if it is not running. Raises OSError if that cannot be found out."""
     if sys.platform != "win32":
         return None
-    out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {exe}", "/FO", "CSV", "/NH"],
-                         capture_output=True, text=True,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    done = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {exe}", "/FO", "CSV", "/NH"],
+                          capture_output=True, text=True,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if done.returncode != 0:  # unknown is not the same as "not running"
+        raise OSError("could not check whether the game is running")
+    out = done.stdout
     line = out.strip().splitlines()[0] if out.strip() else ""
     if not line.startswith('"'):
         return None
@@ -88,21 +92,22 @@ def _kernel32():
     return _K32
 
 
-def udp_bound(pid: int) -> bool:
-    """True if the process owns any UDP socket (multiplayer; findings Step 4)."""
+def udp_ports(pid: int) -> Optional[FrozenSet[int]]:
+    """UDP ports the process has open (multiplayer uses them; findings Step 4). None = unknown."""
     if sys.platform != "win32":
-        return False
-    iphlp = ctypes.WinDLL("iphlpapi")
-    for family in (2, 23):  # AF_INET, AF_INET6
+        return None
+    iphlp, ports = ctypes.WinDLL("iphlpapi"), set()
+    for family, row in ((2, 12), (23, 28)):  # AF_INET / AF_INET6 and their *_OWNER_PID row sizes
         size = ctypes.c_ulong(0)
-        iphlp.GetExtendedUdpTable(None, ctypes.byref(size), False, family, 1, 0)  # UDP_TABLE_OWNER_PID
-        buf = ctypes.create_string_buffer(size.value)
-        if iphlp.GetExtendedUdpTable(buf, ctypes.byref(size), False, family, 1, 0) != 0:
-            continue
-        n = ctypes.c_ulong.from_buffer_copy(buf.raw[:4]).value
-        row = 12 if family == 2 else 28  # MIB_UDPROW_OWNER_PID / MIB_UDP6ROW_OWNER_PID
-        for i in range(n):
-            off = 4 + i * row + (row - 4)
-            if ctypes.c_ulong.from_buffer_copy(buf.raw[off:off + 4]).value == pid:
-                return True
-    return False
+        for _ in range(5):  # the table can grow between the two calls
+            buf = ctypes.create_string_buffer(size.value) if size.value else None
+            err = iphlp.GetExtendedUdpTable(buf, ctypes.byref(size), False, family, 1, 0)
+            if err != 122:  # ERROR_INSUFFICIENT_BUFFER
+                break
+        if err != 0 or buf is None:
+            return None
+        for i in range(int.from_bytes(buf.raw[:4], "little")):
+            r = buf.raw[4 + i * row:4 + (i + 1) * row]
+            if int.from_bytes(r[-4:], "little") == pid:
+                ports.add(int.from_bytes(r[-8:-6], "big"))
+    return frozenset(ports)

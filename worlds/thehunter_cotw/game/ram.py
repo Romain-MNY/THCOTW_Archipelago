@@ -85,19 +85,24 @@ class ProfileRam:
             raise NotFound(f"inventory fingerprint matches {len(inventory)} places; refusing to write")
         head = struct.pack("<4I", p.level, p.xp, p.skill_points, p.perk_points)
         cash = struct.pack("<I", p.cash)
-        points = set()
+        points, nearest = set(), {}
         for o in inventory:
             lo = max(o - WINDOW, self._region_start(o))
             for start, data in self._runs(lo, o - lo):
                 i = data.find(head)
                 while i != -1:
                     cand = start + i - LEVEL
-                    if cand % 8 == 0 and self.mem.read(cand, len(self._spent)) == self._spent \
+                    if cand % 8 == 0 and not any(a - AMOUNT <= cand < a + 3 * AMOUNT for a in inventory) \
+                            and self.mem.read(cand, len(self._spent)) == self._spent \
                             and self.mem.read(cand + CASH, 4) == cash:
                         points.add(cand)
+                        nearest[o] = max(cand, nearest.get(o, 0))
                     i = data.find(head, i + 1)
         if not points:
             raise NotFound("points block not found next to the inventory")
+        if not any(self._spent):  # nearly all zeros: only trust the block right before each inventory
+            gap = min(o - c for o, c in nearest.items())
+            points = {c for o, c in nearest.items() if o - c == gap}
         if len(points) > MAX_COPIES:
             raise NotFound(f"points block matches {len(points)} places; refusing to write")
         self.points, self.inventory = sorted(points), inventory

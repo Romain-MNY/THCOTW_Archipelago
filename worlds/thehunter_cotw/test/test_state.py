@@ -8,7 +8,7 @@ from ..game.judge import Granted
 
 class TestRunState(unittest.TestCase):
     def test_roundtrip(self):
-        s = RunState("seed1", "Hunter", 1797800000, 5, [6, 7], {101, 102}, {"pt300"},
+        s = RunState("seed1", "Hunter", 1797800000, 5, {"pt300"},
                      Granted({"arzyna"}, {"pt300"}, set(), {"emerald_coast"}), 1234, "C:/backup")
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "state.json")
