@@ -90,6 +90,22 @@ def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
     return names, done
 
 
+def start_message(slot: dict) -> str:
+    """The run's starting reserve and gear, from the seed. Empty if the seed does not say."""
+    kit = slot.get("start_kit") or []
+    reserve = next((n[len("Reserve: "):] for n in kit if n.startswith("Reserve: ")), "")
+    gear = [n for n in kit if not n.startswith("Reserve: ")]
+    if not reserve:
+        return ""
+    return f"Starting reserve: {reserve}." + (f" Starting gear: {', '.join(gear)}." if gear else "")
+
+
+def reserves_text(names: List[str]) -> str:
+    """The reserves received so far: where the player may hunt."""
+    have = sorted(DATA.reserves[k].name for k in granted_from(names).reserves)
+    return f"Reserves: {', '.join(have) or 'none yet'}."
+
+
 def check_towers(save_dir: str, reserves: Set[str]) -> List[str]:
     """Tower locations earned so far in the received reserves: the n-th tower claimed is check #n.
     Read from each tower's own map icon; the game's tower statistic is a lifetime total."""
@@ -389,7 +405,8 @@ def launch(*args) -> None:
             species = {s for s, _ in r.clean_kills}
             self.output(f"Clean kills: {len(r.clean_kills)} ({len(species)} species). "
                         f"Items applied: {r.applied_index}/{len(self.ctx.items_received)}. "
-                        f"Checks sent: {len(self.ctx.checked_locations)}. Save: {r.save_dir or 'no run started'}")
+                        f"Checks sent: {len(self.ctx.checked_locations)}. Save: {r.save_dir or 'no run started'}. " +
+                        reserves_text([ITEM_NAMES.get(i.item, "") for i in self.ctx.items_received]))
             return True
 
     class COTWContext(CommonContext):
@@ -415,6 +432,8 @@ def launch(*args) -> None:
             if cmd == "Connected":
                 self.slot_data = args.get("slot_data", {})
                 connect_run(self, self.server_seed_name, self.auth or str(self.slot))
+                if start_message(self.slot_data):
+                    _say(self, start_message(self.slot_data))
 
     async def poll(ctx):
         while not ctx.exit_event.is_set():

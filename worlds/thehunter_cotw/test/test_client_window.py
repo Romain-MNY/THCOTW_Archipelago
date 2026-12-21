@@ -13,7 +13,7 @@ from ..client import state
 
 
 class TestLaunch(unittest.TestCase):
-    def launch(self, *args, typed=(), slot_data=None):
+    def launch(self, *args, typed=(), slot_data=None, items=()):
         """Run the client until the fake server has sent Connected and the commands were typed."""
         shown = []
 
@@ -25,6 +25,7 @@ class TestLaunch(unittest.TestCase):
                 "cmd": "Connected", "team": 0, "slot": 1, "players": [], "missing_locations": [],
                 "checked_locations": [], "slot_info": {"1": NetworkSlot("Hunter", cl.GAME, SlotType.player)},
                 "slot_data": slot_data or {}})
+            ctx.items_received = list(items)
             console = ctx.command_processor(ctx)
             console.output = shown.append
             for line in typed:
@@ -55,6 +56,22 @@ class TestLaunch(unittest.TestCase):
         self.assertIn("Clean kills: 0", status)
         self.assertIn("save folder not found", start)
         self.assertIn("No run to end", end)
+
+    def test_connecting_names_the_starting_reserve_and_gear(self):
+        kit = ["Reserve: Emerald Coast Australia", "Zagan Varminter .22-250 + Ammo", "Tent"]
+        with self.assertLogs("Client", "INFO") as logs:
+            self.launch(slot_data={"start_kit": kit})
+        self.assertIn("Starting reserve: Emerald Coast Australia. Starting gear: Zagan Varminter .22-250 + Ammo, Tent.",
+                      logs.output[-1])
+
+    def test_status_lists_the_reserves_received(self):
+        from NetUtils import NetworkItem
+        from ..items import item_table
+        ids = item_table(cl.DATA)
+        received = [NetworkItem(ids[n], -2, 1, 0) for n in
+                    ("Reserve: Layton Lake District", "Cash", "Reserve: Emerald Coast Australia")]
+        status, = self.launch(typed=["/status"], items=received)
+        self.assertIn("Reserves: Emerald Coast Australia, Layton Lake District.", status)
 
     def test_link_from_the_website_fills_in_the_login(self):
         self.launch("archipelago://Layton%20Fan:secret@example.test:38281")
