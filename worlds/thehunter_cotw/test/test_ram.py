@@ -124,3 +124,11 @@ class TestProfileRam(unittest.TestCase):
 class TestWin32Memory(unittest.TestCase):
     def test_attach_missing_process(self):
         self.assertIsNone(Win32Memory.attach("no_such_game_process_xyz.exe"))
+
+    def test_udp_bound_sees_own_socket(self):
+        import os
+        import socket
+        from ..game.memory import udp_bound
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.bind(("127.0.0.1", 0))
+            self.assertTrue(udp_bound(os.getpid()))

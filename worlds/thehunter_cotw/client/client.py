@@ -1,0 +1,369 @@
+"""theHunter: Call of the Wild client: save-file checks, live RAM grants, shop guard."""
+import asyncio
+import ctypes
+import logging
+import os
+import sys
+import time
+from types import SimpleNamespace
+from typing import Callable, Dict, List, Optional, Tuple
+
+from ..data.gamedata import load_gamedata
+from ..game.judge import Granted, judge
+from ..game.memory import Win32Memory, find_pid, udp_bound
+from ..game.ram import InventoryFull, NotFound, ProfileRam
+from ..game.shopguard import check_owned
+from ..game.tracker import KillTracker
+from ..items import FILLER, ammo_for, bundle_item, item_hashes, item_table, reserve_item
+from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location
+from ..savegame.model import (TOWER_STAT, count_claimed_icons, read_harvests, read_hunting_log, read_profile,
+                              read_stat)
+from ..savegame.savefile import SaveBusy
+from . import runctl
+from .state import RunState, load, state_path
+
+logger = logging.getLogger("COTWClient")
+DATA = load_gamedata()
+ITEM_NAMES = {v: k for k, v in item_table(DATA).items()}
+LOC_IDS = location_table(DATA)
+HASHES = item_hashes(DATA)
+GAME = "theHunter Call of the Wild"
+POLL_SECONDS = 2.0
+
+# AP item name -> (kind, game key)
+_KIND: Dict[str, Tuple[str, str]] = {}
+for _k in DATA.reserves:
+    _KIND[reserve_item(DATA, _k)] = ("reserve", _k)
+for _k, _w in DATA.weapons.items():
+    _KIND[_w.name] = ("weapon", _k)
+    _KIND[bundle_item(DATA, _k)] = ("bundle", _k)
+for _k, _a in DATA.ammo.items():
+    _KIND[_a.name] = ("ammo", _k)
+for _k, _s in DATA.scopes.items():
+    _KIND[_s.name] = ("scope", _k)
+
+
+def granted_from(names: List[str]) -> Granted:
+    g = Granted()
+    for n in names:
+        kind, key = _KIND.get(n, ("", ""))
+        if kind == "reserve":
+            g.reserves.add(key)
+        elif kind == "weapon":
+            g.weapons.add(key)
+        elif kind == "ammo":
+            g.ammo.add(key)
+        elif kind == "scope":
+            g.scopes.add(key)
+        elif kind == "bundle":
+            g.weapons.add(key)
+            g.ammo.update(ammo_for(DATA, key))
+    return g
+
+
+def _core(ctx):
+    if not hasattr(ctx, "_cotw"):
+        ctx._cotw = SimpleNamespace(pid=None, ram=None, last_owned=None, held_warned=False,
+                                    tracker=KillTracker(ctx.run.run_start, ctx.run.seen_kills))
+    return ctx._cotw
+
+
+def _say(ctx, msg: str) -> None:
+    (getattr(ctx, "log", None) or logger.info)(msg)
+
+
+def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
+    """Milestone location names earned so far, and whether the goal is met."""
+    ranks = [r for _, r in run.clean_kills]
+    names = [medal_location(m, n) for m, rank, ns in MEDALS for n in ns
+             if sum(1 for r in ranks if r <= rank) >= n]
+    amount = slot.get("goal_amount", 15)
+    goal = slot.get("goal", "unique_species")
+    if goal == "gold_trophies":
+        done = sum(1 for r in ranks if r <= 1) >= amount
+    elif goal == "diamond_trophies":
+        done = sum(1 for r in ranks if r == 0) >= amount
+    else:
+        done = len({s for s, _ in run.clean_kills}) >= amount
+    return names, done
+
+
+def check_towers(run: RunState, save_dir: str) -> List[str]:
+    """Tower locations earned since the last call (findings Step 3)."""
+    try:
+        stat = read_stat(save_dir, TOWER_STAT)
+    except (SaveBusy, OSError, KeyError):
+        return []
+    if stat is None:
+        return []
+    reserves = [k for k, r in DATA.reserves.items() if r.towers]
+    out: List[str] = []
+    if run.tower_stat is not None and stat > run.tower_stat:
+        rose = [k for k in reserves
+                if count_claimed_icons(save_dir, DATA.reserves[k].reserve_id) > run.icon_counts.get(k, 0)]
+        for _ in range(stat - run.tower_stat):
+            if not rose:
+                break
+            r = rose[0]
+            run.towers_done[r] = run.towers_done.get(r, 0) + 1
+            key = f"{r}_{run.towers_done[r]}"
+            if key in DATA.towers:
+                out.append(tower_location(DATA, key))
+    if run.tower_stat is None or stat != run.tower_stat:
+        run.icon_counts = {k: count_claimed_icons(save_dir, DATA.reserves[k].reserve_id) for k in reserves}
+    run.tower_stat = stat
+    return out
+
+
+def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
+    if name == "Cash":
+        ram.add_cash(int(slot.get("cash_filler_amount", 5000)))
+    elif name == "Skill Point":
+        ram.add_skill_points(1)
+    elif name == "Perk Point":
+        ram.add_perk_points(1)
+    elif not name.startswith("Reserve: "):
+        for h in slot.get("item_hash", {}).get(name) or HASHES.get(name, []):
+            key = DATA.by_hash(h)
+            ram.add_item(h, DATA.ammo[key].box_size if key in DATA.ammo else 1)
+
+
+def _apply_items(ctx, core, granted: Granted) -> None:
+    run = ctx.run
+    ram = core.ram
+    try:
+        for i in range(run.applied_index, len(ctx.items_received)):
+            name = ITEM_NAMES.get(ctx.items_received[i].item, "")
+            apply_one(ram, name, ctx.slot_data)
+            run.applied_index = i + 1
+            run.save(ctx.state_path)
+            if name and name not in FILLER and not name.startswith("Reserve: "):
+                _say(ctx, f"Put in storage: {name}")
+        owned = dict(ram.owned())
+        if core.last_owned is not None:
+            for act in check_owned(core.last_owned, owned, granted, granted.ammo, DATA):
+                ram.remove_item(act.hash)
+                ram.add_cash(act.refund)
+                _say(ctx, f"Locked item taken back and refunded ${act.refund}: {DATA.by_hash(act.hash)}")
+            owned = dict(ram.owned())
+        core.last_owned = owned
+    except InventoryFull:
+        _say(ctx, "Storage is full: free a slot and the item will be retried.")
+    except NotFound:
+        core.ram = None
+        _say(ctx, "Could not find your profile in game memory yet; retrying.")
+
+
+async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_pid,
+               is_sp: Callable[[int], bool] = lambda pid: not udp_bound(pid),
+               ram_factory: Optional[Callable[[int, str], ProfileRam]] = None) -> None:
+    """One poll of the game: checks, goal, grants and shop guard."""
+    run = getattr(ctx, "run", None)
+    if run is None or not getattr(ctx, "slot_data", None):
+        return
+    pid = game_pid()
+    if pid is None:
+        return
+    core = _core(ctx)
+    if pid != core.pid:
+        core.pid, core.ram, core.last_owned = pid, None, None
+        if run.sp_confirmed_pid != pid:
+            run.sp_confirmed_pid = None
+    try:
+        log = read_hunting_log(save_dir)
+        last, saved = read_harvests(save_dir)
+        profile = read_profile(save_dir)
+    except SaveBusy:
+        return
+
+    hold = bool(run.old_profile) and [profile.level, profile.xp] == list(run.old_profile)
+    if hold and not core.held_warned:
+        core.held_warned = True
+        _say(ctx, "The loaded profile is your old real one (Steam Cloud may have restored your old save). "
+                  "Nothing will be given until the AP profile is back.")
+
+    names = [ITEM_NAMES.get(i.item, "") for i in ctx.items_received]
+    granted = granted_from(names)
+    run.granted, run.unlocked_ammo = granted, set(granted.ammo)
+
+    earned: List[str] = []
+    for kill in core.tracker.update(log, last, saved):
+        v = judge(kill, granted, DATA)
+        sp_name = DATA.species[v.species].name if v.species else "unknown animal"
+        if v.ok and not hold:
+            rank = kill.harvest.score_rank if kill.harvest else kill.log.medal_rank
+            run.clean_kills.append([v.species, rank])
+            earned.append(kill_location(DATA, v.species))
+        elif not v.ok:
+            _say(ctx, f"Kill not counted ({sp_name}): " + "; ".join(v.reasons))
+    run.seen_kills = set(core.tracker.seen)
+    medals, goal_done = medal_and_goal(run, ctx.slot_data)
+    earned += medals
+    if not hold:
+        earned += check_towers(run, save_dir)
+
+    allowed = set(ctx.slot_data.get("location_ids", []))
+    new = sorted({LOC_IDS[n] for n in earned if n in LOC_IDS} & allowed - run.checks_sent)
+    if new:
+        await ctx.send_msgs([{"cmd": "LocationChecks", "locations": new}])
+        run.checks_sent |= set(new)
+    if goal_done and not ctx.finished_game:
+        await ctx.send_msgs([{"cmd": "StatusUpdate", "status": 30}])  # ClientStatus.CLIENT_GOAL
+        ctx.finished_game = True
+
+    if not hold and (run.sp_confirmed_pid == pid or is_sp(pid)):
+        if core.ram is None:
+            core.ram = (ram_factory or _default_ram)(pid, save_dir)
+        if core.ram is not None:
+            _apply_items(ctx, core, granted)
+    run.save(ctx.state_path)
+
+
+def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
+    mem = Win32Memory.attach()
+    return ProfileRam(mem, lambda: read_profile(save_dir)) if mem else None
+
+
+# ---------------------------------------------------------------------------- CommonClient glue
+
+def documents_dir() -> str:
+    if sys.platform == "win32":
+        import uuid
+        buf = ctypes.c_wchar_p()
+        guid = uuid.UUID("{FDD39AD0-238F-46AF-ADB4-6C85480369C7}")  # FOLDERID_Documents
+        g = (ctypes.c_byte * 16).from_buffer_copy(guid.bytes_le)
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(buf)) == 0:
+            return buf.value
+    return os.path.join(os.path.expanduser("~"), "Documents")
+
+
+def find_save_dir() -> Optional[str]:
+    root = os.path.join(documents_dir(), "Avalanche Studios", "COTW", "Saves")
+    if not os.path.isdir(root):
+        return None
+    dirs = [os.path.join(root, d) for d in os.listdir(root)
+            if os.path.exists(os.path.join(root, d, "thp_player_profile_adf"))]
+    return max(dirs, key=os.path.getmtime) if dirs else None
+
+
+def launch(*args) -> None:
+    from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, \
+        handle_url_arg, server_loop
+
+    class COTWCommandProcessor(ClientCommandProcessor):
+        def _cmd_startrun(self) -> bool:
+            """Back up your real save, then pick New Game in the game to start the AP run."""
+            ctx = self.ctx
+            if not ctx.run:
+                self.output("Connect to the server first.")
+                return False
+            try:
+                p = read_profile(ctx.save_dir)
+                ctx.run.backup_dir = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path))
+            except runctl.GameRunning:
+                self.output("Close the game first.")
+                return False
+            ctx.run.old_profile = [p.level, p.xp]
+            ctx.run.run_start = int(time.time())
+            ctx.run.tower_stat = 0
+            ctx.run.save(ctx.state_path)
+            ctx.__dict__.pop("_cotw", None)
+            self.output(f"Your save is backed up to {ctx.run.backup_dir}. Start the game and pick NEW GAME.")
+            return True
+
+        def _cmd_endrun(self) -> bool:
+            """Put your real save back (keeps a copy of the AP save)."""
+            ctx = self.ctx
+            if not ctx.run or not ctx.run.backup_dir:
+                self.output("No run backup to restore.")
+                return False
+            try:
+                ap = runctl.end_run(ctx.save_dir, ctx.run.backup_dir)
+            except runctl.GameRunning:
+                self.output("Close the game first.")
+                return False
+            self.output(f"Real save restored. AP save kept in {ap}.")
+            return True
+
+        def _cmd_sp(self) -> bool:
+            """Confirm this game session is single-player (allows item grants)."""
+            pid = find_pid()
+            if self.ctx.run and pid:
+                self.ctx.run.sp_confirmed_pid = pid
+                self.output("Single-player confirmed for this game session.")
+                return True
+            self.output("Game not running or not connected.")
+            return False
+
+        def _cmd_status(self) -> bool:
+            """Show run progress."""
+            r = self.ctx.run
+            if not r:
+                self.output("Not connected.")
+                return False
+            species = {s for s, _ in r.clean_kills}
+            self.output(f"Clean kills: {len(r.clean_kills)} ({len(species)} species). "
+                        f"Items applied: {r.applied_index}/{len(self.ctx.items_received)}. "
+                        f"Checks sent: {len(r.checks_sent)}. Save: {self.ctx.save_dir}")
+            return True
+
+    class COTWContext(CommonContext):
+        game = GAME
+        items_handling = 0b111
+        command_processor = COTWCommandProcessor
+
+        def __init__(self, server_address, password):
+            super().__init__(server_address, password)
+            self.run: Optional[RunState] = None
+            self.state_path = ""
+            self.save_dir = find_save_dir() or ""
+
+        def log(self, msg: str) -> None:
+            logger.info(msg)
+
+        async def server_auth(self, password_requested: bool = False):
+            if password_requested and not self.password:
+                await super().server_auth(password_requested)
+            await self.get_username()
+            await self.send_connect()
+
+        def on_package(self, cmd: str, args: dict):
+            if cmd == "Connected":
+                self.slot_data = args.get("slot_data", {})
+                self.state_path = state_path(self.seed_name or "seed", self.auth or str(self.slot))
+                if os.path.exists(self.state_path):
+                    self.run = load(self.state_path)
+                else:
+                    self.run = RunState.new(self.seed_name or "seed", self.auth or "", int(time.time()), "")
+                    self.run.save(self.state_path)
+                    logger.info("New run: close the game and type /startrun.")
+                self.__dict__.pop("_cotw", None)
+
+    async def poll(ctx):
+        while not ctx.exit_event.is_set():
+            try:
+                if ctx.save_dir:
+                    await tick(ctx, ctx.save_dir)
+            except Exception:
+                logger.exception("Tick failed")
+            await asyncio.sleep(POLL_SECONDS)
+
+    async def main(a):
+        ctx = COTWContext(a.connect, a.password)
+        ctx.auth = a.name
+        ctx.server_task = asyncio.create_task(server_loop(ctx), name="server loop")
+        poller = asyncio.create_task(poll(ctx), name="cotw poll")
+        if gui_enabled:
+            ctx.run_gui()
+        ctx.run_cli()
+        if not ctx.save_dir:
+            logger.warning("COTW save folder not found (Documents/Avalanche Studios/COTW/Saves).")
+        await ctx.exit_event.wait()
+        poller.cancel()
+        await ctx.shutdown()
+
+    parser = get_base_parser(description="theHunter: Call of the Wild Archipelago client")
+    parser.add_argument("--name", default=None, help="Slot name to connect as.")
+    parser.add_argument("url", nargs="?", help="Archipelago connection url")
+    a = handle_url_arg(parser.parse_args(args), parser=parser)
+    asyncio.run(main(a))

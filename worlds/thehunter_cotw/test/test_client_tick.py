@@ -1,0 +1,124 @@
+import asyncio
+import os
+import shutil
+import struct
+import tempfile
+import unittest
+from unittest import mock
+
+from NetUtils import NetworkItem
+
+from ..client import client as cl
+from ..client.state import RunState, load
+from ..game.ram import ProfileRam
+from ..items import item_hashes, item_table
+from ..locations import location_table
+from ..savegame.savefile import SaveBusy
+from .fixtures import fixture
+from .test_ram import PA, fake, profile
+
+DATA = cl.DATA
+IDS = item_table(DATA)
+LOCS = location_table(DATA)
+CROC_KILL = LOCS["Clean Kill: Saltwater Crocodile"]
+
+
+def gear():
+    return [f"Reserve: {DATA.reserves[DATA.reserve_by_id(16)].name}",
+            DATA.weapons["equipment_weapon_sa_rifle_ar15_300_01"].name,
+            DATA.ammo["equipment_ammo_300wby_pt_01"].name,
+            DATA.scopes["equipment_sight_rifle_scope_8-16x_50mm_01"].name]
+
+
+class FakeCtx:
+    def __init__(self, tmp, items=(), run=None):
+        self.state_path = os.path.join(tmp, "state", "state.json")
+        self.run = run or RunState.new("seed", "slot", run_start=1797800000, backup_dir="")
+        self.slot_data = {"location_ids": sorted(LOCS.values()), "cash_filler_amount": 5000,
+                          "goal": "unique_species", "goal_amount": 15, "item_hash": item_hashes(DATA)}
+        self.items_received = [NetworkItem(IDS[n], -2, 1, 0) for n in items]
+        self.sent, self.logs, self.finished_game = [], [], False
+
+    async def send_msgs(self, msgs):
+        self.sent.extend(msgs)
+
+    def log(self, msg):
+        self.logs.append(msg)
+
+
+class TickTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.save = os.path.join(self.tmp.name, "save")
+        os.makedirs(self.save)
+        shutil.copy(fixture("trophy_two_crocs_adf"), os.path.join(self.save, "trophy_lodges_adf"))
+        shutil.copy(fixture("hunting_log_two_crocs_adf"), os.path.join(self.save, "hunting_log_adf"))
+        shutil.copy(fixture("profile_lvl37_adf"), os.path.join(self.save, "thp_player_profile_adf"))
+        self.mem = fake()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def tick(self, ctx, sp=True):
+        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: sp,
+                            ram_factory=lambda pid, save: ProfileRam(self.mem, profile)))
+
+    def checks(self, ctx):
+        return [loc for m in ctx.sent if m["cmd"] == "LocationChecks" for loc in m["locations"]]
+
+    def cash(self):
+        return struct.unpack_from("<I", self.mem.buf, PA + 128 - 0x10000)[0]
+
+
+class TestKills(TickTest):
+    def test_clean_croc_sent_once(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+        self.tick(ctx, sp=False)
+        self.assertEqual(len([m for m in ctx.sent if m["cmd"] == "LocationChecks"]), 1)
+        self.assertIn(CROC_KILL, self.checks(ctx))
+        ctx.sent.clear()
+        self.tick(ctx, sp=False)
+        self.assertEqual(self.checks(ctx), [])
+
+    def test_no_gear_no_check(self):
+        ctx = FakeCtx(self.tmp.name, gear()[:1])
+        self.tick(ctx, sp=False)
+        self.assertNotIn(CROC_KILL, self.checks(ctx))
+        self.assertTrue(any("not received" in m for m in ctx.logs))
+
+    def test_save_busy(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+        with mock.patch.object(cl, "read_hunting_log", side_effect=SaveBusy()):
+            self.tick(ctx, sp=False)
+        self.assertEqual(ctx.sent, [])
+
+
+class TestItems(TickTest):
+    ITEMS = ["Cash", "Skill Point", "Cash"]
+
+    def test_applied_once_across_restart(self):
+        ctx = FakeCtx(self.tmp.name, self.ITEMS)
+        before = self.cash()
+        self.tick(ctx)
+        self.assertEqual(self.cash(), before + 10000)
+        self.assertEqual(ctx.run.applied_index, 3)
+        self.tick(ctx)
+        self.assertEqual(self.cash(), before + 10000)
+        ctx2 = FakeCtx(self.tmp.name, self.ITEMS, run=load(ctx.state_path))
+        self.tick(ctx2)
+        self.assertEqual(self.cash(), before + 10000)
+
+    def test_no_sp_no_writes(self):
+        ctx = FakeCtx(self.tmp.name, self.ITEMS)
+        before = self.cash()
+        self.tick(ctx, sp=False)
+        self.assertEqual(self.cash(), before)
+        self.assertEqual(ctx.run.applied_index, 0)
+
+    def test_old_profile_holds_writes(self):
+        ctx = FakeCtx(self.tmp.name, self.ITEMS)
+        ctx.run.old_profile = [37, 133948]  # the lvl37 fixture = the backed-up real profile
+        before = self.cash()
+        self.tick(ctx)
+        self.assertEqual(self.cash(), before)
+        self.assertTrue(any("Steam Cloud" in m for m in ctx.logs))

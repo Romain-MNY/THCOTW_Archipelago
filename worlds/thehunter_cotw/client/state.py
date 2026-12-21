@@ -2,7 +2,7 @@
 import json
 import os
 from dataclasses import asdict, dataclass, field
-from typing import List, Optional, Set
+from typing import Dict, List, Optional, Set
 
 from ..game.judge import Granted
 
@@ -28,6 +28,11 @@ class RunState:
     sp_confirmed_pid: Optional[int]
     backup_dir: str
     seen_kills: Set[int] = field(default_factory=set)
+    clean_kills: List[List] = field(default_factory=list)  # [species key, save medal rank]
+    tower_stat: Optional[int] = None  # last seen value of the tower stat
+    icon_counts: Dict[str, int] = field(default_factory=dict)  # reserve key -> claimed icons
+    towers_done: Dict[str, int] = field(default_factory=dict)  # reserve key -> towers credited
+    old_profile: List[int] = field(default_factory=list)  # [level, xp] of the backed-up real profile
 
     @classmethod
     def new(cls, seed: str, slot: str, run_start: int, backup_dir: str) -> "RunState":

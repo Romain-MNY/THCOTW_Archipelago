@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Set
 
 from BaseClasses import Region, Tutorial
 from worlds.AutoWorld import WebWorld, World
+from worlds.LauncherComponents import Component, Type, components, launch as launch_component
 
 from .data.gamedata import load_gamedata
 from .items import (FILLER, FILLER_WEIGHTS, GAME, COTWItem, ammo_for, bundle_item, classification,
@@ -15,6 +16,14 @@ from .rules import count_rule, kill_requirements, species_rule
 
 DATA = load_gamedata()
 log = logging.getLogger(__name__)
+
+
+def launch_client(*args: str) -> None:
+    from .client.client import launch
+    launch_component(launch, name="COTWClient", args=args)
+
+
+components.append(Component("theHunter COTW Client", func=launch_client, component_type=Type.CLIENT))
 
 
 class COTWWeb(WebWorld):

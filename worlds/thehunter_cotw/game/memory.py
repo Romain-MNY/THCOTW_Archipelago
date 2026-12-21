@@ -86,3 +86,23 @@ def _kernel32():
         k.WriteProcessMemory.argtypes = k.ReadProcessMemory.argtypes
         _K32 = k
     return _K32
+
+
+def udp_bound(pid: int) -> bool:
+    """True if the process owns any UDP socket (multiplayer; findings Step 4)."""
+    if sys.platform != "win32":
+        return False
+    iphlp = ctypes.WinDLL("iphlpapi")
+    for family in (2, 23):  # AF_INET, AF_INET6
+        size = ctypes.c_ulong(0)
+        iphlp.GetExtendedUdpTable(None, ctypes.byref(size), False, family, 1, 0)  # UDP_TABLE_OWNER_PID
+        buf = ctypes.create_string_buffer(size.value)
+        if iphlp.GetExtendedUdpTable(buf, ctypes.byref(size), False, family, 1, 0) != 0:
+            continue
+        n = ctypes.c_ulong.from_buffer_copy(buf.raw[:4]).value
+        row = 12 if family == 2 else 28  # MIB_UDPROW_OWNER_PID / MIB_UDP6ROW_OWNER_PID
+        for i in range(n):
+            off = 4 + i * row + (row - 4)
+            if ctypes.c_ulong.from_buffer_copy(buf.raw[off:off + 4]).value == pid:
+                return True
+    return False
