@@ -239,7 +239,7 @@ class TestStarterGear(TickTest):
         gun, ammo, later = DATA.weapons[STARTER[0]], DATA.ammo[STARTER[1]], DATA.scopes[STARTER[2]]
         self.mem.write(OA + 8192, struct.pack("<2I", OTHER, self.gear[0]))
         ctx = FakeCtx(self.tmp.name, [gun.name, ammo.name, later.name])
-        ctx.slot_data["start_kit"] = [gun.name, ammo.name]
+        ctx.slot_data["start_kit"] = [gun.name, ammo.name, later.name]  # leftover scopes are in the kit too
         self.tick(ctx)
         self.assertEqual(self.backpack(), [OTHER, gun.hash, ammo.hash])
         self.assertIn(f"Put in your backpack: {gun.name}", ctx.logs)

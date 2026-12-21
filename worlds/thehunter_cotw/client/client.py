@@ -124,7 +124,7 @@ def apply_one(ram: ProfileRam, name: str, slot: dict) -> str:
             start = name in slot.get("start_kit", ())
             boxes = START_BOXES if start else 1
             ram.add_item(h, boxes * DATA.ammo[key].box_size if key in DATA.ammo else 1)
-            if start and ram.carry(h):
+            if start and key not in DATA.scopes and ram.carry(h):
                 where = "your backpack"
     return where
 
