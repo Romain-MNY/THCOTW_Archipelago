@@ -249,3 +249,38 @@ class TestRemoveEquipped(unittest.TestCase):
         m.write(OA + 8192, junk)
         ram.remove_item(1003)
         self.assertEqual(m.read(OA + 8192, 4096), junk)
+
+
+class TestCarry(unittest.TestCase):
+    """Put an owned item in the backpack (live saves: packed list, no doubles, only owned gear)."""
+
+    def pack(self, m, o, *hashes):
+        m.write(o + 8192, struct.pack("<1024I", *hashes, *[0] * (1024 - len(hashes))))
+
+    def test_goes_to_the_first_free_place_in_every_copy(self):
+        m = fake()
+        for o in (OA, OB):
+            self.pack(m, o, 1002, 1003)
+        ram = ProfileRam(m, profile)
+        ram.add_item(4242, 10)
+        self.assertTrue(ram.carry(4242))
+        self.assertTrue(ram.carry(4242))  # not twice in the list
+        for o in (OA, OB):
+            self.assertEqual(struct.unpack_from("<4I", m.buf, o + 8192 - BASE), (1002, 1003, 4242, 0))
+
+    def test_unknown_block_is_left_alone(self):
+        for hashes in ((1002, 77777), ()):  # not owned gear / empty: cannot tell that it is the list
+            m = fake()
+            for o in (OA, OB):
+                self.pack(m, o, *hashes)
+            ram = ProfileRam(m, profile)
+            ram.add_item(4242, 10)
+            before = bytes(m.buf)
+            self.assertFalse(ram.carry(4242))
+            self.assertEqual(bytes(m.buf), before)
+
+    def test_only_owned_gear(self):
+        m = fake()
+        self.pack(m, OA, 1002)
+        self.assertFalse(ProfileRam(m, profile).carry(4242))
+

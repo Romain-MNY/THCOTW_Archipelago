@@ -109,7 +109,9 @@ def _hashes(name: str, slot: dict) -> List[int]:
     return slot.get("item_hash", {}).get(name) or HASHES.get(name, [])
 
 
-def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
+def apply_one(ram: ProfileRam, name: str, slot: dict) -> str:
+    """Give one item; returns where gear went ("storage" or "your backpack")."""
+    where = "storage"
     if name == "Cash":
         ram.add_cash(int(slot.get("cash_filler_amount", 5000)))
     elif name == "Skill Point":
@@ -119,8 +121,12 @@ def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
     elif not name.startswith("Reserve: "):
         for h in _hashes(name, slot):
             key = DATA.by_hash(h)
-            boxes = START_BOXES if name in slot.get("start_kit", ()) else 1
+            start = name in slot.get("start_kit", ())
+            boxes = START_BOXES if start else 1
             ram.add_item(h, boxes * DATA.ammo[key].box_size if key in DATA.ammo else 1)
+            if start and ram.carry(h):
+                where = "your backpack"
+    return where
 
 
 def _gear(key: str):
@@ -207,11 +213,11 @@ def _apply_items(ctx, tk, granted: Granted, level: int) -> None:
         _give_back_missing(tk, ram)
         for i in range(run.applied_index, len(tk.names)):
             name = tk.names[i]
-            apply_one(ram, name, tk.slot)
+            where = apply_one(ram, name, tk.slot)
             run.applied_index, run.applied_at = i + 1, time.time()
             run.save(tk.path)
             if name and name not in FILLER and not name.startswith("Reserve: "):
-                _say(ctx, f"Put in storage: {name}")
+                _say(ctx, f"Put in {where}: {name}")
         owned = dict(ram.owned())
         if core.last_owned is not None:
             for act in check_owned(core.last_owned, owned, granted, granted.ammo, DATA):

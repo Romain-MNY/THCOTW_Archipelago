@@ -167,17 +167,36 @@ class ProfileRam:
             self._put(a + i * 4, h)
         self._owned_fp = self.mem.read(self.inventory[0], 64)
 
-    def _drop_from_backpack(self, a: int, h: int, owned: set) -> None:
-        """The carried-gear list follows Amount[]. Only touch it if it really is that list:
+    def carry(self, h: int) -> bool:
+        """Also list an owned item as carried (backpack). False if the list was not recognised."""
+        self._ensure()
+        done = False
+        for a in self.inventory:
+            owned = set(struct.unpack(f"<{SLOTS}I", self.mem.read(a, SLOTS * 4)))
+            pack = self._backpack(a, owned)
+            if h not in owned or not any(pack):
+                continue
+            if h not in pack:
+                if 0 not in pack:
+                    continue
+                self._put(a + 2 * AMOUNT + pack.index(0) * 4, h)
+            done = True
+        return done
+
+    def _backpack(self, a: int, owned: set) -> Tuple[int, ...]:
+        """The carried-gear list follows Amount[]. Empty unless it really is that list:
         every hash in it must be gear the player owns."""
-        at = a + 2 * AMOUNT
-        data = self.mem.read(at, SLOTS * 4)
+        data = self.mem.read(a + 2 * AMOUNT, SLOTS * 4)
         if len(data) != SLOTS * 4:
-            return
+            return ()
         pack = struct.unpack(f"<{SLOTS}I", data)
-        if h in pack and set(pack) <= owned | {0}:
+        return pack if set(pack) <= owned | {0} else ()
+
+    def _drop_from_backpack(self, a: int, h: int, owned: set) -> None:
+        pack = self._backpack(a, owned)
+        if h in pack:
             kept = [x for x in pack if x != h]
-            self.mem.write(at, struct.pack(f"<{SLOTS}I", *kept, *[0] * (SLOTS - len(kept))))
+            self.mem.write(a + 2 * AMOUNT, struct.pack(f"<{SLOTS}I", *kept, *[0] * (SLOTS - len(kept))))
 
     def remove_item(self, h: int) -> int:
         self._ensure()

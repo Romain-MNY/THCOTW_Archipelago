@@ -232,6 +232,19 @@ class TestStarterGear(TickTest):
         self.tick(ctx)
         self.assertEqual(self.owned(), {OTHER: 1, gun.hash: 1, ammo.hash: 2 * ammo.box_size})
 
+    def backpack(self):
+        return [h for h in struct.unpack_from("<1024I", self.mem.buf, OA + 8192 - BASE) if h]
+
+    def test_start_gun_and_ammo_are_in_the_backpack(self):
+        gun, ammo, later = DATA.weapons[STARTER[0]], DATA.ammo[STARTER[1]], DATA.scopes[STARTER[2]]
+        self.mem.write(OA + 8192, struct.pack("<2I", OTHER, self.gear[0]))
+        ctx = FakeCtx(self.tmp.name, [gun.name, ammo.name, later.name])
+        ctx.slot_data["start_kit"] = [gun.name, ammo.name]
+        self.tick(ctx)
+        self.assertEqual(self.backpack(), [OTHER, gun.hash, ammo.hash])
+        self.assertIn(f"Put in your backpack: {gun.name}", ctx.logs)
+        self.assertIn(f"Put in storage: {later.name}", ctx.logs)
+
     def test_later_ammo_is_one_box(self):
         ammo = DATA.ammo[STARTER[1]]
         ctx = FakeCtx(self.tmp.name, [ammo.name])
