@@ -44,9 +44,14 @@ class COTWWorld(World):
     location_name_to_id = location_table(DATA)
 
     # ---- generation plan ---------------------------------------------------
+    def _ok(self, e) -> bool:
+        """Can this player own this gun/scope/ammo? (base, an owned pack, or an owned reserve's gun)"""
+        d = e.dlc
+        return d == "base" or d in self.packs or (d.startswith("reserve:") and d[8:] in self.reserves)
+
     def _fits(self, weapon: str, species_keys) -> bool:
         return any(weapon in a.weapons and a.class_min <= DATA.species[s].animal_class <= a.class_max
-                   for a in DATA.ammo.values() for s in species_keys)
+                   for k, a in DATA.ammo.items() if k in self.ammo_ok for s in species_keys)
 
     def generate_early(self) -> None:
         o = self.options
@@ -58,18 +63,20 @@ class COTWWorld(World):
                 log.warning(f"{self.player_name}: starting reserve {start} not owned; picking one at random.")
             start = self.random.choice(sorted(self.reserves))
         self.start_reserve = start
+        self.packs: Set[str] = set(o.owned_weapon_packs.value)
+        self.ammo_ok: Set[str] = {k for k, a in DATA.ammo.items() if self._ok(a)}
         species = {k for k, s in DATA.species.items() if s.reserves & self.reserves}
         start_species = {k for k in species if start in DATA.species[k].reserves}
 
         # start kit: a gun + ammo that can kill something in the start reserve
-        all_w = sorted(w for w in DATA.weapons if self._fits(w, species))
+        all_w = sorted(w for w, e in DATA.weapons.items() if self._ok(e) and self._fits(w, species))
         start_w = self.random.choice([w for w in all_w if self._fits(w, start_species)])
-        start_a = self.random.choice([a for a in ammo_for(DATA, start_w) if any(
+        start_a = self.random.choice([a for a in ammo_for(DATA, start_w, self.ammo_ok) if any(
             DATA.ammo[a].class_min <= DATA.species[s].animal_class <= DATA.ammo[a].class_max for s in start_species)])
         self.start_weapon, self.start_ammo = start_w, start_a
 
         # locations
-        reqs_all = kill_requirements(DATA, self.reserves, set(all_w), True)
+        reqs_all = kill_requirements(DATA, self.reserves, set(all_w), True, self.ammo_ok)
         n_species = len(reqs_all)
         self.medals = [(m, n) for m, _, ns in MEDALS for n in ns
                        if o.medal_milestones and n * SPECIES_PER_TROPHY[m] <= n_species]
@@ -86,10 +93,11 @@ class COTWWorld(World):
         # item pool, shrinking per spec §5.8 until it fits
         res_items = [reserve_item(DATA, r) for r in sorted(self.reserves - {start})]
         weapons = [w for w in all_w if w != start_w]
-        scopes = sorted(s.name for s in DATA.scopes.values())
+        scopes = sorted(s.name for s in DATA.scopes.values() if self._ok(s))
         self.bundle = bool(o.bundle_ammo_with_weapon)
         if not self.bundle:
-            ammo = sorted({DATA.ammo[a].name for w in weapons for a in ammo_for(DATA, w)} - {DATA.ammo[start_a].name})
+            ammo = sorted({DATA.ammo[a].name for w in weapons for a in ammo_for(DATA, w, self.ammo_ok)}
+                          - {DATA.ammo[start_a].name})
             if len(res_items) + len(weapons) + len(ammo) + len(scopes) > n_locations:
                 log.warning(f"{self.player_name}: too many items for locations; bundling ammo with weapons.")
                 self.bundle = True
@@ -108,7 +116,7 @@ class COTWWorld(World):
             self.precollect += [DATA.weapons[start_w].name, DATA.ammo[start_a].name]
             self.pool = res_items + [DATA.weapons[w].name for w in weapons] + ammo + scopes
         self.weapons = set(weapons) | {start_w}
-        self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle)
+        self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok)
         self.n_locations = n_locations
 
     def _trim(self, weapons: List[str], room: int, start_w: str, species: Set[str]) -> List[str]:
@@ -118,7 +126,8 @@ class COTWWorld(World):
         classes = sorted({DATA.species[s].animal_class for s in species})
 
         def covers(w, c):
-            return any(w in a.weapons and a.class_min <= c <= a.class_max for a in DATA.ammo.values())
+            return any(w in a.weapons and a.class_min <= c <= a.class_max
+                       for k, a in DATA.ammo.items() if k in self.ammo_ok)
         kept: List[str] = []
         for c in classes:
             if not any(covers(w, c) for w in kept + [start_w]):
@@ -170,7 +179,7 @@ class COTWWorld(World):
         self.multiworld.completion_condition[self.player] = count_rule(self.player, self.reqs, need)
 
     def fill_slot_data(self) -> Dict[str, Any]:
-        hashes = item_hashes(DATA)
+        hashes = item_hashes(DATA, self.ammo_ok)
         return {
             "version": 1,
             "goal": self.options.goal.current_key,

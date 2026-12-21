@@ -1,5 +1,5 @@
 """Logic: what the player needs to make a clean kill (spec §5.2, §5.8)."""
-from typing import Callable, Dict, List, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from BaseClasses import CollectionState
 
@@ -10,8 +10,11 @@ from .items import bundle_item, reserve_item
 KillReq = Tuple[List[str], List[Tuple[str, List[str]]]]
 
 
-def kill_requirements(data: GameData, reserves: Set[str], weapons: Set[str], bundle: bool) -> Dict[str, KillReq]:
+def kill_requirements(data: GameData, reserves: Set[str], weapons: Set[str], bundle: bool,
+                      ammo: Optional[Set[str]] = None) -> Dict[str, KillReq]:
+    """`ammo`: ammo keys the player may get (None = all)."""
     out: Dict[str, KillReq] = {}
+    ammos = [a for k, a in data.ammo.items() if ammo is None or k in ammo]
     for sk, s in data.species.items():
         res = sorted(reserve_item(data, r) for r in s.reserves & reserves)
         if not res:
@@ -19,10 +22,10 @@ def kill_requirements(data: GameData, reserves: Set[str], weapons: Set[str], bun
         pairs = []
         if bundle:
             for w in sorted(weapons):
-                if any(w in a.weapons and a.class_min <= s.animal_class <= a.class_max for a in data.ammo.values()):
+                if any(w in a.weapons and a.class_min <= s.animal_class <= a.class_max for a in ammos):
                     pairs.append(("", [bundle_item(data, w)]))
         else:
-            for a in data.ammo.values():
+            for a in ammos:
                 ws = sorted(data.weapons[w].name for w in a.weapons & weapons)
                 if ws and a.class_min <= s.animal_class <= a.class_max:
                     pairs.append((a.name, ws))

@@ -47,3 +47,52 @@ class TestAllDlc(COTWTestBase):
     def test_start_reserve_precollected(self):
         names = [i.name for i in self.multiworld.precollected_items[self.player]]
         self.assertIn("Reserve: Emerald Coast Australia", names)
+
+
+def _dlc_of_item(name):
+    from ..data.gamedata import load_gamedata
+    d = load_gamedata()
+    name = name.removesuffix(" + Ammo")
+    for t in (d.weapons, d.ammo, d.scopes):
+        for e in t.values():
+            if e.name == name:
+                return e.dlc
+    return None
+
+
+class DlcBase(COTWTestBase):
+    def gear(self):
+        names = [i.name for i in self.multiworld.itempool if i.player == self.player]
+        names += [i.name for i in self.multiworld.precollected_items[self.player]]
+        return {n: _dlc_of_item(n) for n in names if _dlc_of_item(n)}
+
+
+class TestNoPacks(DlcBase):
+    def test_only_base_gear(self):
+        bad = {n: d for n, d in self.gear().items() if d != "base"}
+        self.assertFalse(bad)
+
+
+class TestWithPack(DlcBase):
+    options = {"owned_weapon_packs": ["Hunter Power Pack", "Scopes & Crosshairs Pack"]}
+
+    def test_pack_gear_in(self):
+        dlcs = set(self.gear().values())
+        self.assertIn("Hunter Power Pack", dlcs)
+        self.assertIn("Scopes & Crosshairs Pack", dlcs)
+        self.assertLessEqual(dlcs, {"base", "Hunter Power Pack", "Scopes & Crosshairs Pack"})
+
+
+class TestReserveGun(DlcBase):
+    options = {"owned_dlc": ["Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
+
+    def test_reserve_gun_in(self):
+        self.assertIn("Zagan Varminter .22-250 + Ammo", self.gear())
+        self.assertLessEqual(set(self.gear().values()), {"base", "reserve:australia"})
+
+    def test_bundle_hashes_skip_unowned_ammo(self):
+        from ..data.gamedata import load_gamedata
+        d = load_gamedata()
+        tracer = {a.hash for a in d.ammo.values() if a.dlc != "base"}
+        hashes = self.world.fill_slot_data()["item_hash"]
+        self.assertFalse([n for n, hs in hashes.items() if tracer & set(hs)])

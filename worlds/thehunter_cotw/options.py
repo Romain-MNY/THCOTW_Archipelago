@@ -1,11 +1,49 @@
+import os
 from dataclasses import dataclass
 
 from Options import Choice, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
 
+from .data.dlc import RESERVE_GUNS, WEAPON_PACKS, _hit
 from .data.gamedata import load_gamedata
 
 _DATA = load_gamedata()
 DLC_RESERVES = sorted(r.name for r in _DATA.reserves.values() if r.dlc != "base")
+
+
+def _family(pats):
+    """Short display names for the items a pack's patterns match (skins folded together)."""
+    out = []
+    for p in pats:
+        if p.startswith("~"):
+            out.append(p[1:].title() + " ammo")
+            continue
+        names = sorted(e.name for t in (_DATA.weapons, _DATA.scopes) for e in t.values() if _hit(e.name.lower(), [p]))
+        if len(names) == 1:
+            out.append(names[0])
+        elif names:
+            pre = os.path.commonprefix(names)
+            if not all(n == pre or n[len(pre):].startswith(" ") for n in names):
+                pre = pre.rsplit(" ", 1)[0] if " " in pre else ""
+            out.append(pre.strip() or ", ".join(sorted({n.rsplit(" ", 1)[0] for n in names})))
+    return ", ".join(out)
+
+
+def _reserve_doc():
+    lines = ["DLC reserves you own. The two base reserves (Hirschfelden, Layton Lake) are always in.",
+             "Owning a reserve also unlocks the gun it comes with. Use these exact names:"]
+    for r in sorted(_DATA.reserves.values(), key=lambda r: r.reserve_id):
+        if r.dlc != "base":
+            gun = _family(RESERVE_GUNS.get(r.key, []))
+            lines.append(f"  {r.name}" + (f" (gun: {gun})" if gun else ""))
+    return "\n".join(lines)
+
+
+def _pack_doc():
+    lines = ["Weapon and equipment packs you own. Guns, scopes and ammo from packs you do not list",
+             "are never given to you. Base game guns are always in. Use these exact names:"]
+    for pack, pats in WEAPON_PACKS.items():
+        lines.append(f"  {pack}: {_family(pats)}")
+    return "\n".join(lines)
 
 
 class Goal(Choice):
@@ -33,9 +71,19 @@ class BundleAmmo(Toggle):
 
 
 class OwnedDlc(OptionSet):
-    """DLC reserves you own. The base reserves are always in."""
     display_name = "Owned DLC Reserves"
     valid_keys = DLC_RESERVES
+
+
+OwnedDlc.__doc__ = _reserve_doc()
+
+
+class OwnedWeaponPacks(OptionSet):
+    display_name = "Owned Weapon Packs"
+    valid_keys = list(WEAPON_PACKS)
+
+
+OwnedWeaponPacks.__doc__ = _pack_doc()
 
 
 _attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one you own.",
@@ -69,6 +117,7 @@ class COTWOptions(PerGameCommonOptions):
     goal_amount: GoalAmount
     bundle_ammo_with_weapon: BundleAmmo
     owned_dlc: OwnedDlc
+    owned_weapon_packs: OwnedWeaponPacks
     starting_reserve: StartingReserve
     medal_milestones: MedalMilestones
     lookout_towers: LookoutTowers

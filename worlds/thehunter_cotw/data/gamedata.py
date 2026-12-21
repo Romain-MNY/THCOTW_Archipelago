@@ -4,6 +4,8 @@ import pkgutil
 from dataclasses import dataclass, field
 from typing import Dict, FrozenSet, Optional
 
+from .dlc import dlc_of
+
 
 @dataclass(frozen=True)
 class Species:
@@ -97,9 +99,9 @@ def load_gamedata() -> GameData:
     rs = {k: Reserve(k, v["name"], v["reserve_id"], frozenset(v["region_hashes"]), v["dlc"], v.get("towers", 0))
           for k, v in _load("reserves.json")["reserves"].items()}
     eq = _load("equipment.json")
-    weapons = {k: Equip(k, v["name"], v["hash"], v["dlc"], v["price"]) for k, v in eq["weapons"].items()}
-    scopes = {k: Equip(k, v["name"], v["hash"], v["dlc"], v["price"]) for k, v in eq["scopes"].items()}
-    ammo = {k: Ammo(k, v["name"], v["hash"], v["dlc"], v["price"], frozenset(v["weapons"]),
+    weapons = {k: Equip(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"]) for k, v in eq["weapons"].items()}
+    scopes = {k: Equip(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"]) for k, v in eq["scopes"].items()}
+    ammo = {k: Ammo(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"], frozenset(v["weapons"]),
                     v["class_min"], v["class_max"], v["box_size"]) for k, v in eq["ammo"].items()}
     towers = {k: Tower(k, v["name"], v["reserve"], v.get("detect", {}))
               for k, v in _load("towers.json")["towers"].items()}

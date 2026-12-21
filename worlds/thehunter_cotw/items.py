@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional, Set
 
 from BaseClasses import Item, ItemClassification
 
@@ -39,16 +39,17 @@ def item_table(data: GameData) -> Dict[str, int]:
     return t
 
 
-def ammo_for(data: GameData, weapon: str) -> List[str]:
-    return sorted(k for k, a in data.ammo.items() if weapon in a.weapons)
+def ammo_for(data: GameData, weapon: str, ammo: Optional[Set[str]] = None) -> List[str]:
+    """Ammo keys that fit `weapon`, limited to `ammo` if given."""
+    return sorted(k for k, a in data.ammo.items() if weapon in a.weapons and (ammo is None or k in ammo))
 
 
-def item_hashes(data: GameData) -> Dict[str, List[int]]:
-    """Game item hashes each AP item puts in storage (bundles: gun + every fitting ammo)."""
+def item_hashes(data: GameData, ammo: Optional[Set[str]] = None) -> Dict[str, List[int]]:
+    """Game item hashes each AP item puts in storage (bundles: gun + every fitting ammo in `ammo`)."""
     out: Dict[str, List[int]] = {}
     for k, w in data.weapons.items():
         out[w.name] = [w.hash]
-        out[bundle_item(data, k)] = [w.hash] + [data.ammo[a].hash for a in ammo_for(data, k)]
+        out[bundle_item(data, k)] = [w.hash] + [data.ammo[a].hash for a in ammo_for(data, k, ammo)]
     for t in (data.ammo, data.scopes):
         for e in t.values():
             out[e.name] = [e.hash]
