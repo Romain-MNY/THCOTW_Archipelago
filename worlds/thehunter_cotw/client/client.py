@@ -20,7 +20,7 @@ from ..savegame.model import (TOWER_STAT, count_claimed_icons, read_harvests, re
                               read_stat)
 from ..savegame.savefile import SaveBusy
 from . import runctl
-from .state import RunState, load, state_path
+from .state import RunState, active_run, open_run
 
 logger = logging.getLogger("COTWClient")
 DATA = load_gamedata()
@@ -165,6 +165,11 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
     if pid is None:
         return
     core = _core(ctx)
+    if not run.backup_dir:  # before /startrun or after /endrun: this is the player's real profile
+        if not core.held_warned:
+            core.held_warned = True
+            _say(ctx, "No run started: close the game and type /startrun. Nothing is sent or given until then.")
+        return
     if pid != core.pid:
         core.pid, core.ram, core.last_owned = pid, None, None
         if run.sp_confirmed_pid != pid:
@@ -262,15 +267,18 @@ def launch(*args) -> None:
             if not ctx.run:
                 self.output("Connect to the server first.")
                 return False
+            active = active_run()
+            if active:
+                self.output(f"A run is already active ({os.path.basename(os.path.dirname(active))}). "
+                            "Connect to that seed and type /endrun first, so your real save is put back.")
+                return False
             try:
                 p = read_profile(ctx.save_dir)
-                ctx.run.backup_dir = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path))
+                backup = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path))
             except runctl.GameRunning:
                 self.output("Close the game first.")
                 return False
-            ctx.run.old_profile = [p.level, p.xp]
-            ctx.run.run_start = int(time.time())
-            ctx.run.tower_stat = 0
+            ctx.run.begin(backup, [p.level, p.xp], int(time.time()))
             ctx.run.save(ctx.state_path)
             ctx.__dict__.pop("_cotw", None)
             self.output(f"Your save is backed up to {ctx.run.backup_dir}. Start the game and pick NEW GAME.")
@@ -287,6 +295,9 @@ def launch(*args) -> None:
             except runctl.GameRunning:
                 self.output("Close the game first.")
                 return False
+            ctx.run.end()
+            ctx.run.save(ctx.state_path)
+            ctx.__dict__.pop("_cotw", None)
             self.output(f"Real save restored. AP save kept in {ap}.")
             return True
 
@@ -335,12 +346,8 @@ def launch(*args) -> None:
         def on_package(self, cmd: str, args: dict):
             if cmd == "Connected":
                 self.slot_data = args.get("slot_data", {})
-                self.state_path = state_path(self.seed_name or "seed", self.auth or str(self.slot))
-                if os.path.exists(self.state_path):
-                    self.run = load(self.state_path)
-                else:
-                    self.run = RunState.new(self.seed_name or "seed", self.auth or "", int(time.time()), "")
-                    self.run.save(self.state_path)
+                self.state_path, self.run, new = open_run(self.server_seed_name, self.auth or str(self.slot))
+                if new:
                     logger.info("New run: close the game and type /startrun.")
                 self.__dict__.pop("_cotw", None)
 

@@ -33,7 +33,7 @@ def gear():
 class FakeCtx:
     def __init__(self, tmp, items=(), run=None):
         self.state_path = os.path.join(tmp, "state", "state.json")
-        self.run = run or RunState.new("seed", "slot", run_start=1797800000, backup_dir="")
+        self.run = run or RunState.new("seed", "slot", run_start=1797800000, backup_dir="backup")
         self.slot_data = {"location_ids": sorted(LOCS.values()), "cash_filler_amount": 5000,
                           "goal": "unique_species", "goal_amount": 15, "item_hash": item_hashes(DATA)}
         self.items_received = [NetworkItem(IDS[n], -2, 1, 0) for n in items]
@@ -137,3 +137,15 @@ class TestOffLoop(TickTest):
         asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: True, ram_factory=factory))
         self.assertTrue(threads)
         self.assertIsNot(threads[0], threading.main_thread())
+
+
+class TestOnlyDuringRun(TickTest):
+    def test_no_run_started_touches_nothing(self):
+        """Before /startrun and after /endrun the loaded profile is the player's real one."""
+        ctx = FakeCtx(self.tmp.name, ["Cash"])
+        ctx.run.backup_dir = ""
+        before = bytes(self.mem.buf)
+        self.tick(ctx)
+        self.assertEqual(bytes(self.mem.buf), before)
+        self.assertEqual((ctx.run.applied_index, ctx.sent), (0, []))
+        self.assertTrue(any("/startrun" in m for m in ctx.logs))

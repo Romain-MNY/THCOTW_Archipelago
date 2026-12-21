@@ -1,8 +1,10 @@
 """Per-seed client state, kept outside OneDrive in %LOCALAPPDATA%\\COTW_AP."""
+import glob
 import json
 import os
+import time
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 from ..game.judge import Granted
 
@@ -38,6 +40,16 @@ class RunState:
     def new(cls, seed: str, slot: str, run_start: int, backup_dir: str) -> "RunState":
         return cls(seed, slot, run_start, 0, [], set(), set(), Granted(), None, backup_dir)
 
+    def begin(self, backup_dir: str, old_profile: List[int], now: int) -> None:
+        """/startrun: New Game wipes storage, so every received item is due again."""
+        self.backup_dir, self.old_profile, self.run_start = backup_dir, old_profile, now
+        self.applied_index, self.pending = 0, []
+        self.tower_stat, self.icon_counts = 0, {}
+
+    def end(self) -> None:
+        """/endrun: the real save is back; nothing may touch it."""
+        self.backup_dir = ""
+
     def save(self, path: str) -> None:
         d = asdict(self)
         for k in ("checks_sent", "unlocked_ammo", "seen_kills"):
@@ -57,3 +69,21 @@ def load(path: str) -> RunState:
     for k in ("checks_sent", "unlocked_ammo", "seen_kills"):
         d[k] = set(d.get(k, []))
     return RunState(**d)
+
+
+def open_run(seed: str, slot: str) -> Tuple[str, RunState, bool]:
+    """(path, state, is new) for this seed and slot."""
+    path = state_path(seed, slot)
+    if os.path.exists(path):
+        return path, load(path), False
+    run = RunState.new(seed, slot, int(time.time()), "")
+    run.save(path)
+    return path, run, True
+
+
+def active_run() -> Optional[str]:
+    """State file of a run (any seed) whose real save is still waiting in a backup."""
+    for path in glob.glob(os.path.join(glob.escape(state_root()), "*", "state.json")):
+        if load(path).backup_dir:
+            return path
+    return None
