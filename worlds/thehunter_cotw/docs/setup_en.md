@@ -16,7 +16,7 @@
 3. Start the game. If Steam asks about cloud saves, keep the **local** files. Pick **New Game** and play single-player.
 4. Leave the client open (one window only): it reads your kills from the save files and puts received items in your storage.
    If items do not arrive, type `/sp` to confirm you are in single-player. This ends when you restart the game or its network use changes.
-5. `/status` shows progress.
+5. `/status` shows progress. If something goes wrong, the client's messages are saved in Archipelago's `logs` folder (`COTWClient_...txt`).
 
 ## End a run
 **Close the game**, then type `/endrun` (it also works when the room is gone). Your real save comes back; the AP save is kept next to the backup in

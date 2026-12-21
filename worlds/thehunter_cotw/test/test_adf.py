@@ -1,9 +1,11 @@
-import struct
+import os
 import unittest
 
 from ..savegame.adf import parse_adf
 from ..savegame.savefile import read_save
 from .fixtures import fixture
+
+REAL = bool(os.environ.get("COTW_FIXTURES"))
 
 
 def load(name):
@@ -12,9 +14,7 @@ def load(name):
 
 class TestProfile(unittest.TestCase):
     def setUp(self):
-        self.data = read_save(fixture("profile_lvl37_adf"))
-        self.doc = parse_adf(self.data)
-        self.root = self.doc.root
+        self.root = load("profile_lvl37_adf").root
 
     def test_scalars(self):
         r = self.root
@@ -25,15 +25,6 @@ class TestProfile(unittest.TestCase):
         owned = self.root["EquipmentOwned"]
         self.assertEqual(len(owned), 1024)
         self.assertEqual(sum(1 for h in owned if h), 130)
-
-    def test_offset_of_cash(self):
-        off = self.doc.offset_of(("Cash",))
-        self.assertEqual(off, 265 - 5)
-        self.assertEqual(struct.unpack_from("<I", self.data, off)[0], 129940)
-
-    def test_offset_of_array_element(self):
-        off = self.doc.offset_of(("EquipmentOwned", 3))
-        self.assertEqual(struct.unpack_from("<I", self.data, off)[0], self.root["EquipmentOwned"][3])
 
 
 class TestTrophies(unittest.TestCase):
@@ -53,6 +44,11 @@ class TestTrophies(unittest.TestCase):
         self.assertEqual(len(last["ProjectileHitInfo"]), 4)
         saved = _find(root, "SavedHarvests")[-1]
         self.assertEqual((saved["HarvestedAt"], saved["ScoreRank"], saved["HarvestReserve"]), (1797801019, 3, 16))
+
+
+    def test_bits_and_pointers(self):
+        lodges = load("trophy_two_crocs_adf").root["TrophyLodgesData"]
+        self.assertEqual((lodges["Dirty"], lodges["HashTable"]), (1, 34359740704 if REAL else 1 << 35))
 
 
 class TestHuntingLog(unittest.TestCase):

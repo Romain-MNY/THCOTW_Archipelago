@@ -15,7 +15,6 @@ class Species:
     log_hash: Optional[int]
     animal_class: int
     reserves: FrozenSet[str]
-    max_medal: int = 0  # save rank numbers: 0 diamond .. 4 none
 
 
 @dataclass(frozen=True)
@@ -50,7 +49,6 @@ class Tower:
     key: str
     name: str
     reserve: str
-    detect: dict = field(default_factory=dict, hash=False, compare=False)
 
 
 @dataclass
@@ -95,7 +93,7 @@ def _load(name: str):
 
 def load_gamedata() -> GameData:
     sp = {k: Species(k, v["name"], v["harvest_hash"], v.get("log_hash"), v["class"],
-                     frozenset(v["reserves"]), v.get("max_medal", 0))
+                     frozenset(v["reserves"]))
           for k, v in _load("species.json")["species"].items()}
     rs = {k: Reserve(k, v["name"], v["reserve_id"], frozenset(v["region_hashes"]), v["dlc"], v.get("towers", 0))
           for k, v in _load("reserves.json")["reserves"].items()}
@@ -104,7 +102,7 @@ def load_gamedata() -> GameData:
     scopes = {k: Equip(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"]) for k, v in eq["scopes"].items()}
     ammo = {k: Ammo(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"], frozenset(v["weapons"]),
                     v["class_min"], v["class_max"], v["box_size"]) for k, v in eq["ammo"].items()}
-    towers = {k: Tower(k, v["name"], v["reserve"], v.get("detect", {}))
-              for k, v in _load("towers.json")["towers"].items()}
     icons = {k: frozenset(v) for k, v in _load("tower_icons.json")["tower_icons"].items()}
+    towers = {f"{r}_{n}": Tower(f"{r}_{n}", f"{rs[r].name} {n}", r)
+              for r, ids in icons.items() for n in range(1, len(ids) + 1)}
     return GameData(sp, rs, weapons, ammo, scopes, towers, icons)

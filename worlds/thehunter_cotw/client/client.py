@@ -265,14 +265,14 @@ async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
     names = [ITEM_NAMES.get(i.item, "") for i in ctx.items_received]
     if slot.get("start_kit") and not names:
         return  # logged in, but the item list is still on its way
-    try:
-        pid = game_pid()
-    except OSError:
-        return
-    if pid is None:
-        return
     core = _core(ctx)
     tk = SimpleNamespace(run=run, path=ctx.state_path, slot=slot, names=names, core=core)
+    try:
+        pid = await asyncio.to_thread(game_pid)  # takes about 100 ms
+    except OSError:
+        return
+    if pid is None or ctx.run is not run or not online(ctx):  # disconnected or another room meanwhile
+        return
     if not run.backup_dir:  # before /startrun or after /endrun: this is the player's real profile
         if not core.held_warned:
             core.held_warned = True
@@ -299,7 +299,6 @@ async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
     run.sync_with_save(pid, saved_at)
 
     granted = granted_from(names)
-    run.granted, run.unlocked_ammo = granted, set(granted.ammo)
 
     for kill in core.tracker.update(log, last, saved):
         v = judge(kill, granted, DATA)
@@ -346,11 +345,12 @@ def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
 def launch(*args) -> None:
     from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, \
         handle_url_arg, server_loop
-    lock = lock_client()  # held until this function returns
+    import Utils
+    lock = lock_client()
     if lock is None:
-        from Utils import messagebox
-        messagebox("theHunter COTW Client", "The client is already open. Use that window.", error=True)
+        Utils.messagebox("theHunter COTW Client", "The client is already open. Use that window.", error=True)
         return
+    Utils.init_logging("COTWClient", exception_logger="Client")
 
     class COTWCommandProcessor(ClientCommandProcessor):
         def _cmd_startrun(self, *args: str) -> None:
@@ -439,4 +439,5 @@ def launch(*args) -> None:
     parser.add_argument("--name", default=None, help="Slot name to connect as.")
     parser.add_argument("url", nargs="?", help="Archipelago connection url")
     a = handle_url_arg(parser.parse_args(args), parser=parser)
-    asyncio.run(main(a))
+    with lock:  # one client at a time
+        asyncio.run(main(a))

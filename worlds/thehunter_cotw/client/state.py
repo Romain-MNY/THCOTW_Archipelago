@@ -9,8 +9,6 @@ import time
 from dataclasses import asdict, dataclass, field, fields
 from typing import Iterator, List, Optional, Set, Tuple
 
-from ..game.judge import Granted
-
 
 def state_root() -> str:
     return os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "COTW_AP")
@@ -52,8 +50,6 @@ class RunState:
     slot: str
     run_start: int
     applied_index: int
-    unlocked_ammo: Set[str]
-    granted: Granted
     sp_confirmed_pid: Optional[int]
     backup_dir: str
     seen_kills: Set[int] = field(default_factory=set)
@@ -73,7 +69,7 @@ class RunState:
 
     @classmethod
     def new(cls, seed: str, slot: str, run_start: int, backup_dir: str) -> "RunState":
-        return cls(seed, slot, run_start, 0, set(), Granted(), None, backup_dir)
+        return cls(seed, slot, run_start, 0, None, backup_dir)
 
     def begin(self, save_dir: str, backup_dir: str, old_profile: List[int], now: int) -> None:
         """/startrun: New Game wipes storage, so every received item is due again."""
@@ -97,9 +93,7 @@ class RunState:
 
     def save(self, path: str) -> None:
         d = asdict(self)
-        for k in ("unlocked_ammo", "seen_kills"):
-            d[k] = sorted(d[k])
-        d["granted"] = {k: sorted(v) for k, v in d["granted"].items()}
+        d["seen_kills"] = sorted(self.seen_kills)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
@@ -113,9 +107,7 @@ def load(path: str) -> RunState:
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
-        d["granted"] = Granted(**{k: set(v) for k, v in d["granted"].items()})
-        for k in ("unlocked_ammo", "seen_kills"):
-            d[k] = set(d.get(k, []))
+        d["seen_kills"] = set(d.get("seen_kills", []))
         known = {f.name for f in fields(RunState)}  # skip fields older clients wrote
         return RunState(**{k: v for k, v in d.items() if k in known})
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:

@@ -37,16 +37,3 @@ def read_save(path: str, retries: int = 3, delay: float = 0.2) -> bytes:
             if attempt + 1 < retries and delay:
                 time.sleep(delay)
     raise SaveBusy(f"{path}: {last}")
-
-
-def write_save(path: str, adf: bytes, template_path: str) -> None:
-    """Write ADF bytes as a save file, reusing header and prefix from template."""
-    with open(template_path, "rb") as f:
-        raw = f.read()
-    header = bytearray(raw[:HEADER_LEN])
-    prefix = zlib.decompress(raw[HEADER_LEN:])[:PREFIX_LEN]
-    data = prefix + adf
-    struct.pack_into("<I", header, 8, len(data))
-    struct.pack_into("<I", header, 24, len(data))
-    with open(path, "wb") as f:
-        f.write(bytes(header) + zlib.compress(data, 9))

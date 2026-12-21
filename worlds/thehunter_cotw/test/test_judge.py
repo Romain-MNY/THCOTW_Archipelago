@@ -1,7 +1,7 @@
 import unittest
 
 from ..data.gamedata import Ammo, Equip, GameData, Reserve, Species
-from ..game.judge import MEDAL, Granted, judge
+from ..game.judge import Granted, judge
 from ..game.tracker import Kill, KillTracker
 from ..savegame.model import Harvest, LogEntry, Shot
 
@@ -77,12 +77,9 @@ class TestTracker(unittest.TestCase):
 
 
 class TestJudge(unittest.TestCase):
-    def test_medal_map(self):
-        self.assertEqual(MEDAL, {0: "diamond", 1: "gold", 2: "silver", 3: "bronze", 4: None})
-
     def test_clean_kill_ok(self):
         v = judge(Kill(log(1797801030), croc(1797801019)), ALL, data())
-        self.assertEqual((v.ok, v.species, v.medal), (True, "saltwater_crocodile", "bronze"))
+        self.assertEqual((v.ok, v.species), (True, "saltwater_crocodile"))
 
     def test_failed_harvest_check(self):
         v = judge(Kill(log(1797800897, 4), croc(1797800882, integrity=1)), ALL, data())

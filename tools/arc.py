@@ -5,7 +5,6 @@ Paths are hashed with Jenkins lookup3 (deca's hash32_func).
 import glob
 import os
 import struct
-import sys
 
 GAME = r"D:/SteamLibrary/steamapps/common/theHunterCotW/archives_win64"
 

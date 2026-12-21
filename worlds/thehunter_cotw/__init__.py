@@ -24,7 +24,8 @@ def launch_client(*args: str) -> None:
     launch_component(launch, name="COTWClient", args=args)
 
 
-components.append(Component("theHunter COTW Client", func=launch_client, component_type=Type.CLIENT))
+components.append(Component("theHunter COTW Client", func=launch_client, component_type=Type.CLIENT,
+                            game_name=GAME, supports_uri=True))
 
 
 class COTWWeb(WebWorld):
@@ -63,7 +64,6 @@ class COTWWorld(World):
             if start != "random_owned":
                 log.warning(f"{self.player_name}: starting reserve {start} not owned; picking one at random.")
             start = self.random.choice(sorted(self.reserves))
-        self.start_reserve = start
         self.packs: Set[str] = set(o.owned_weapon_packs.value)
         self.ammo_ok: Set[str] = {k for k, a in DATA.ammo.items() if self._ok(a)}
         species = {k for k, s in DATA.species.items() if s.reserves & self.reserves}
@@ -74,7 +74,6 @@ class COTWWorld(World):
         start_w = self.random.choice([w for w in all_w if self._fits(w, start_species)])
         start_a = self.random.choice([a for a in ammo_for(DATA, start_w, self.ammo_ok) if any(
             DATA.ammo[a].class_min <= DATA.species[s].animal_class <= DATA.ammo[a].class_max for s in start_species)])
-        self.start_weapon, self.start_ammo = start_w, start_a
 
         # locations
         reqs_all = kill_requirements(DATA, self.reserves, set(all_w), True, self.ammo_ok)
@@ -187,14 +186,10 @@ class COTWWorld(World):
     def fill_slot_data(self) -> Dict[str, Any]:
         hashes = item_hashes(DATA, self.ammo_ok)
         return {
-            "version": 1,
             "goal": self.options.goal.current_key,
             "goal_amount": self.options.goal_amount.value,
-            "bundle": self.bundle,
             "cash_filler_amount": self.options.cash_filler_amount.value,
             "start_kit": self.precollect,
-            "start_reserve": self.start_reserve,
-            "reserves": sorted(self.reserves),
             "item_hash": {n: hashes[n] for n in set(self.pool) | set(self.precollect) if n in hashes},
             "location_ids": sorted(self.location_name_to_id[loc.name]
                                    for loc in self.multiworld.get_locations(self.player)),

@@ -3,7 +3,6 @@
 Written from the file format; kk49/deca (GPL-3.0) was used only as a format
 reference. Supports what COTW save files use: primitives, structs, arrays,
 inline arrays, strings, pointers (raw), bitfields, enums and string hashes.
-Every value's byte offset is recorded so callers can patch values in place.
 """
 import struct
 from dataclasses import dataclass, field
@@ -44,12 +43,6 @@ class _Type:
 @dataclass
 class AdfDoc:
     root: dict
-    instances: dict
-    _offsets: dict
-
-    def offset_of(self, path: tuple) -> int:
-        """Byte offset (in the ADF bytes) of a scalar or array element under root."""
-        return self._offsets[tuple(path)]
 
 
 class _Reader:
@@ -103,17 +96,14 @@ def _types(r: _Reader, count: int, off: int, names: list) -> dict:
 
 
 class _Walker:
-    def __init__(self, r: _Reader, types: dict, base: int, offsets: dict):
-        self.r, self.types, self.base, self.offsets = r, types, base, offsets
+    def __init__(self, r: _Reader, types: dict, base: int):
+        self.r, self.types, self.base = r, types, base
 
-    def read(self, th: int, pos: int, path: tuple, bit: int = 0):
+    def read(self, th: int, pos: int, bit: int = 0):
         d = self.r.d
         if th in _PRIM:
-            fmt = _PRIM[th]
-            self.offsets[path] = pos
-            return struct.unpack_from(fmt, d, pos)[0]
+            return struct.unpack_from(_PRIM[th], d, pos)[0]
         if th == _STRING:
-            self.offsets[path] = pos
             return self.r.strz(self.base + self.r.u32(pos))
         if th == _DEFERRED:
             return None
@@ -121,7 +111,7 @@ class _Walker:
         if t is None:
             raise KeyError(f"missing ADF type {th:08x}")
         if t.meta == STRUCT:
-            return {m.name: self.read(m.type_hash, pos + m.offset, path + (m.name,), m.bit) for m in t.members}
+            return {m.name: self.read(m.type_hash, pos + m.offset, m.bit) for m in t.members}
         if t.meta == POINTER:
             return self.r.u64(pos)
         if t.meta in (ARRAY, INLINE_ARRAY):
@@ -129,26 +119,18 @@ class _Walker:
                 start, length = self.base + self.r.u32(pos), self.r.u32(pos + 8)
             else:
                 start, length = pos, t.elem_len
-            self.offsets[path] = start
             et = t.elem_hash
             if et in _PRIM:
                 fmt = _PRIM[et]
-                step = struct.calcsize(fmt)
-                vals = list(struct.unpack_from(f"<{length}{fmt[1]}", d, start))
-                for i in range(length):
-                    self.offsets[path + (i,)] = start + i * step
-                return vals
+                return list(struct.unpack_from(f"<{length}{fmt[1]}", d, start))
             step = _ELEM_SIZE.get(et) or self.types[et].size
-            return [self.read(et, start + i * step, path + (i,)) for i in range(length)]
+            return [self.read(et, start + i * step) for i in range(length)]
         if t.meta == BITFIELD:
-            self.offsets[path] = pos
             v = int.from_bytes(d[pos:pos + t.size], "little")
             return (v >> bit) & 1
         if t.meta == ENUM:
-            self.offsets[path] = pos
             return self.r.u32(pos)
         if t.meta == STRING_HASH:
-            self.offsets[path] = pos
             return int.from_bytes(d[pos:pos + t.size], "little")
         raise ValueError(f"unhandled ADF metatype {t.meta}")
 
@@ -158,19 +140,8 @@ def parse_adf(data: bytes) -> AdfDoc:
         raise ValueError("not an ADF document")
     r = _Reader(data)
     (_ver, inst_n, inst_off, td_n, td_off, _sh_n, _sh_off, nt_n, nt_off) = struct.unpack_from("<9I", data, 4)
-    names = _names(r, nt_n, nt_off)
-    types = _types(r, td_n, td_off, names)
-    instances = {}
-    root_offsets = None
-    root = None
-    pos = inst_off
-    for i in range(inst_n):
-        _nh, th, off, _size = struct.unpack_from("<4I", data, pos)
-        name = names[r.u64(pos + 16)]
-        pos += 24
-        offsets = {}
-        value = _Walker(r, types, off, offsets).read(th, off, ())
-        instances[name] = value
-        if i == 0:
-            root, root_offsets = value, offsets
-    return AdfDoc(root=root, instances=instances, _offsets=root_offsets)
+    types = _types(r, td_n, td_off, _names(r, nt_n, nt_off))
+    if not inst_n:
+        raise ValueError("ADF document without content")
+    _name_hash, th, off, _size = struct.unpack_from("<4I", data, inst_off)  # saves hold one instance
+    return AdfDoc(_Walker(r, types, off).read(th, off))

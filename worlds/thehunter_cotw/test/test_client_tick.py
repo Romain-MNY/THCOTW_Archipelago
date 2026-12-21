@@ -153,6 +153,40 @@ class TestOffLoop(TickTest):
         self.assertIsNot(threads[0], threading.main_thread())
 
 
+class TestLookingForTheGame(TickTest):
+    """Asking Windows for the game takes about 100 ms: the window must stay alive meanwhile."""
+
+    def tick_with(self, ctx, game_pid):
+        asyncio.run(cl.tick(ctx, self.save, game_pid=game_pid, ports=lambda pid: frozenset({7777})))
+
+    def test_runs_off_the_event_loop(self):
+        import threading
+        threads = []
+
+        def game_pid():
+            threads.append(threading.current_thread())
+        self.tick_with(FakeCtx(self.tmp.name), game_pid)
+        self.assertIsNot(threads[0], threading.main_thread())
+
+    def test_room_changed_meanwhile_sends_nothing(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+
+        def game_pid():
+            ctx.run = RunState.new("other", "slot", 1, "")
+            return 4242
+        self.tick_with(ctx, game_pid)
+        self.assertEqual(ctx.sent, [])
+
+    def test_disconnected_meanwhile_judges_nothing(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+
+        def game_pid():
+            ctx.server = None
+            return 4242
+        self.tick_with(ctx, game_pid)
+        self.assertEqual((ctx.sent, ctx.run.seen_kills), ([], set()))
+
+
 class TestOnlyDuringRun(TickTest):
     def test_no_run_started_touches_nothing(self):
         """Before /startrun and after /endrun the loaded profile is the player's real one."""

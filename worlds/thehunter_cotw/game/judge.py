@@ -5,8 +5,6 @@ from typing import List, Optional, Set
 from ..data.gamedata import GameData
 from .tracker import Kill
 
-MEDAL = {0: "diamond", 1: "gold", 2: "silver", 3: "bronze", 4: None}  # provisional, see Task 8
-
 
 @dataclass
 class Granted:
@@ -20,7 +18,6 @@ class Granted:
 class Verdict:
     ok: bool
     species: Optional[str]
-    medal: Optional[str]
     reasons: List[str]
 
 
@@ -60,5 +57,4 @@ def judge(kill: Kill, granted: Granted, data: GameData) -> Verdict:
     else:  # the game keeps the details of the last kill only
         reasons.append("could not be checked: the game kept no harvest details (another kill came after it, "
                        "or the client was closed)")
-    rank = h.score_rank if h else e.medal_rank
-    return Verdict(not reasons, species, MEDAL.get(rank), reasons)
+    return Verdict(not reasons, species, reasons)

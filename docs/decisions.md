@@ -66,10 +66,13 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 - tracker.used lost on restart
 - interrupted bundle re-adds ammo boxes every 2 s while storage is full
 - refund lost if add_cash fails after remove_item
-- find_pid blocks the loop ~100 ms per tick; "could not find your profile" can repeat
+- "could not find your profile" can repeat
 - kills paired by time only, not species
 
 ## After the audit (2026-12-21)
 - A kill with no harvest record does not count (waits 10 s for the record first). Replaces the old rule that trusted it. Cost: a good kill made while the client is closed can be lost if another kill follows it.
 - After the starter wipe every locked gun, ammo and scope is taken back and refunded, whenever it was bought.
 - One client at a time (client.lock). A damaged state.json is skipped, and /startrun refuses if its folder holds a backup.
+- Tests use made-up saves (test/fixtures.py). Set COTW_FIXTURES to a folder of real saves to check the reader against the game's own files; do that after a game update.
+- Removed: towers.json (built from tower_icons.json, same IDs), tools/live_ram.py, tools/compare_with_deca.py, unused seed and state fields.
+- The client writes a log file (Archipelago logs folder, COTWClient_<time>.txt).

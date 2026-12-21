@@ -222,14 +222,10 @@ def main(deca_dir):
     dump("species.json", {"species": species})
     dump("reserves.json", {"reserves": reserves})
     dump("equipment.json", equipment)
-    towers = {f"{rk}_{i}": {"name": f"{rv['name']} {i}", "reserve": rk}
-              for rk, rv in reserves.items() for i in range(1, rv["towers"] + 1)}
-    dump("towers.json", {"towers": towers})
-
     dump("tower_icons.json", {"tower_icons": {rk: sorted(tower_icons[rv["reserve_id"]])
                                               for rk, rv in reserves.items()}})
     print(len(species), "species", len(reserves), "reserves",
-          {k: len(v) for k, v in equipment.items()}, len(towers), "towers")
+          {k: len(v) for k, v in equipment.items()}, sum(rv["towers"] for rv in reserves.values()), "towers")
 
 
 if __name__ == "__main__":

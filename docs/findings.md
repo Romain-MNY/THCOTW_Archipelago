@@ -1,7 +1,7 @@
 # Spike findings (Task 8)
 
 ## 2026-12-21 — T7 live RAM check: PASS
-- `tools/live_ram.py` found 2 aligned points blocks and 2 aligned inventory blocks in a running game (single-player, Hirschfelden).
+- `tools/live_ram.py` (since removed) found 2 aligned points blocks and 2 aligned inventory blocks in a running game (single-player, Hirschfelden).
 - `cash 1`: in-game cash 128940 → 128941 (user confirmed).
 - `item 2195774815 10` (9.3x74R polymer-tip, already owned): amount went up by 10 in storage (user confirmed).
 - One `locate()` call raised NotFound, and the next call worked. A chunk read probably failed partway; see the T7 follow-up in the ledger.
