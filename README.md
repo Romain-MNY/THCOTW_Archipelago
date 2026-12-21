@@ -74,6 +74,9 @@ put it back by hand.
 - The client uses only the Python standard library and Archipelago.
 - Design notes: [docs/design.md](docs/design.md) and [docs/decisions.md](docs/decisions.md).
 
+## License
+[MIT](LICENSE): free to use, change and share, with no warranty.
+
 ## Credits
 The save file reader was written from the file format. [deca](https://github.com/kk49/deca) was used as a
 format reference only. Not affiliated with Expansive Worlds, Avalanche Studios or Archipelago.
