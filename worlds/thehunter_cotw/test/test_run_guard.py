@@ -54,3 +54,9 @@ class TestRunGuard(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(d, f)
         self.assertEqual(state.load(path).applied_index, 2)
+
+    def test_a_new_run_wipes_starter_gear_again(self):
+        run = state.RunState.new("111", "Hunter", 1, "")
+        run.starter_wiped = True
+        run.begin("b", [1, 0], 5)
+        self.assertFalse(run.starter_wiped)

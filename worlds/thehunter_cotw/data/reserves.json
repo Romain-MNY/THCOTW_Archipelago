@@ -42,7 +42,7 @@
     4130581315
    ],
    "reserve_id": 19,
-   "towers": 0
+   "towers": 19
   },
   "australia": {
    "dlc": "australia",
@@ -65,7 +65,7 @@
     4184471723
    ],
    "reserve_id": 16,
-   "towers": 0
+   "towers": 11
   },
   "delta": {
    "dlc": "delta",
@@ -112,7 +112,7 @@
     4052624961
    ],
    "reserve_id": 13,
-   "towers": 0
+   "towers": 13
   },
   "hirschfelden": {
    "dlc": "base",
@@ -180,7 +180,7 @@
     4129235163
    ],
    "reserve_id": 1,
-   "towers": 17
+   "towers": 16
   },
   "mexico": {
    "dlc": "mexico",
@@ -222,7 +222,7 @@
     4225619025
    ],
    "reserve_id": 17,
-   "towers": 0
+   "towers": 16
   },
   "nh": {
    "dlc": "nh",
@@ -245,7 +245,7 @@
     3995556351
    ],
    "reserve_id": 14,
-   "towers": 0
+   "towers": 13
   },
   "nz": {
    "dlc": "nz",
@@ -269,7 +269,7 @@
     4109330549
    ],
    "reserve_id": 10,
-   "towers": 0
+   "towers": 13
   },
   "patagonia": {
    "dlc": "patagonia",
@@ -310,7 +310,7 @@
     4180923854
    ],
    "reserve_id": 21,
-   "towers": 0
+   "towers": 11
   },
   "rockies": {
    "dlc": "rockies",
@@ -358,7 +358,7 @@
     4059365629
    ],
    "reserve_id": 20,
-   "towers": 0
+   "towers": 8
   },
   "sh": {
    "dlc": "sh",
@@ -372,7 +372,7 @@
     2781586668
    ],
    "reserve_id": 18,
-   "towers": 0
+   "towers": 1
   },
   "siberia": {
    "dlc": "siberia",
@@ -408,7 +408,7 @@
     4227372666
    ],
    "reserve_id": 22,
-   "towers": 0
+   "towers": 15
   },
   "yukon": {
    "dlc": "yukon",
@@ -432,7 +432,7 @@
     4078880185
    ],
    "reserve_id": 6,
-   "towers": 0
+   "towers": 11
   }
  }
 }

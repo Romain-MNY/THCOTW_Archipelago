@@ -57,3 +57,10 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - Clean kill: PASS (Whitetail Deer -> .44 Gaucho Magnum + Ammo; user confirms a clean harvest).
 - Shop refund: PASS (compound_bow_60lb_02 taken back, $6000 refunded, absent from the save, cash 6326).
 - Still open: items surviving a game restart, `/endrun` typed in the client.
+
+## Live test, part 2 (2026-12-21)
+- Items survive a game restart: PASS (user). `/endrun` typed in the client: PASS (it verifies every file against the backup; level 37, $156321).
+- After `/endrun` the client did nothing to the real profile while the game was open.
+- .44 Gaucho Magnum was granted and saved (EquipmentOwned) but the game never shows it. `equipment_data` property 0xCFF03E33 is nonzero on gear hidden until a DLC or reward unlocks it. Base-game guns with it: .44 Gaucho, Grankin's Shotgun, Rangemaster 338 Championship. All three are now left out, and pack scopes got their DLC tag.
+- New Game hands out .243 + scope, 12G, .357 and .270 Stradivarius, with three of them equipped. The client removes all guns, ammo and scopes before the first grant.
+- `EquipmentBackPack[1024]` follows `EquipmentAmount` in the save (Owned + 0x2000). `InventorySlot` holds what is in hand, at no fixed offset: not cleared. **To check live:** does the equipped starter gun leave the hands?

@@ -6,7 +6,7 @@ usage: COTW_SCRATCH=<dir with ammotunec.json> python tools/extract_gamedata.py <
 Sources (see docs/findings.md):
   species classes   global/global_animal_types.bl (AAF > SARC > .blo RTPC), props name 0xD31AB684, class 0x27808D4A, id 0x19B8918C
   reserves          settings/hp_settings/reserve_<n>.bin (RTPC): name loc 0xbee1461f, dlc 0x10509d4e, species ids 0x19B8918C
-  regions, towers   settings/hp_settings/codex_data.bin (XLSBook) sheet Regions; leaf rows' lookout_towers
+  regions, towers   settings/hp_settings/codex_data.bin (XLSBook) sheet Regions; settings/lookout_linked_pois.linked_pois
   equipment         settings/hp_settings/equipment_data.bin (RTPC) groups ammo 0x1f3f2b00, weapons 0xc04b7961, scopes 0x71b61a34
   ammo classes      editor/entities/hp_weapons/ammunition/**/<key>.ammotunec (ADF, ammunition_class[].level), inside AAF bundles
 Hashes: item hash = hash32(key); species harvest hash = hash32(species key);
@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "worlds"))
 
 TROPHY_LODGES = {5, 7, 15}
 EQUIP_GROUPS = {"ammo": 0x1F3F2B00, "weapons": 0xC04B7961, "scopes": 0x71B61A34}
+P_HIDDEN = 0xCFF03E33  # nonzero: the game hides the item until a DLC or reward unlocks it
 P_KEY, P_NAME, P_PRICE, P_BOX = 0xD31AB684, 0x2314C9EA, 0x33DF3B2F, 0xB19E6900
 P_CLASS, P_SPECIES_ID = 0x27808D4A, 0x19B8918C
 P_RES_LOC, P_RES_DLC = 0xBEE1461F, 0x10509D4E
@@ -132,7 +133,14 @@ def main(deca_dir):
     book = xlsbook.sheets(arc.read(idx, h("settings/hp_settings/codex_data.bin")))
     codex_names = {r[1] for r in book["Wildlife"][1:] if isinstance(r[1], str)}
     region_rows = book["Regions"][1:]
-    parents = {r[11] for r in region_rows}
+
+    # --- lookout towers: map icon ids per reserve id ------------------------
+    pois = parse_adf(arc.read(idx, h("settings/lookout_linked_pois.linked_pois"))).root
+    lookouts = {t["Id"] for t in pois["List"]}
+    tower_icons = collections.defaultdict(list)
+    for p in pois["POIList"]:  # test towers are parked at the map edge
+        if p["Id"] in lookouts and max(abs(p["Position"]["x"]), abs(p["Position"]["z"])) < 15900:
+            tower_icons[p["ReserveId"]].append(p["Id"])
 
     # --- reserves ---------------------------------------------------------
     reserves, species_res = {}, collections.defaultdict(set)
@@ -147,13 +155,12 @@ def main(deca_dir):
         ids = set()
         walk(root, lambda nd, d: ids.update(q.data for q in nd.prop_table if q.name_hash == P_SPECIES_ID and d <= 2))
         rows = [r for r in region_rows if r[9] == loc]
-        towers = int(sum(float(r[3]) for r in rows if r[0] not in parents and isinstance(r[3], float)))
         reserves[key] = {
             "name": names.get(loc, dec(rp[P_KEY]).title()),
             "reserve_id": n,
             "region_hashes": sorted(h(r[1]) for r in rows if isinstance(r[1], str)),
             "dlc": "base" if dec(rp[P_RES_DLC]) == BASE_DLC else key,
-            "towers": towers,
+            "towers": len(tower_icons.get(n, ())),
         }
         for i in ids:
             if i in by_id:
@@ -192,7 +199,8 @@ def main(deca_dir):
             if P_KEY not in pm:
                 continue
             key = dec(pm[P_KEY])
-            e = {"name": names.get(dec(pm.get(P_NAME_LOC, "")) or key, dec(pm.get(P_NAME, key))), "hash": h(key), "dlc": "base", "price": pm.get(P_PRICE, 0)}
+            e = {"name": names.get(dec(pm.get(P_NAME_LOC, "")) or key, dec(pm.get(P_NAME, key))), "hash": h(key), "dlc": "base", "price": pm.get(P_PRICE, 0),
+                 "hidden": bool(pm.get(P_HIDDEN, 0))}
             if group == "ammo":
                 wl = next((c for c in item.child_table if c.name_hash == AMMO_WEAPONS_NODE), None)
                 e["weapons"] = sorted(dec(p.data) for c in (wl.child_table if wl else [])
@@ -214,19 +222,12 @@ def main(deca_dir):
     dump("species.json", {"species": species})
     dump("reserves.json", {"reserves": reserves})
     dump("equipment.json", equipment)
-    towers = {f"{rk}_{i}": {"name": f"{rv['name']} {i}", "reserve": rk,
-                            "detect": {"stat": 2431309712, "found_icons": rv["reserve_id"]}}
+    towers = {f"{rk}_{i}": {"name": f"{rv['name']} {i}", "reserve": rk}
               for rk, rv in reserves.items() for i in range(1, rv["towers"] + 1)}
     dump("towers.json", {"towers": towers})
 
-    # map icon id of every real lookout tower; test towers are parked at the map edge
-    pois = parse_adf(arc.read(idx, h("settings/lookout_linked_pois.linked_pois"))).root
-    lookouts = {t["Id"] for t in pois["List"]}
-    icons = {rk: sorted(p["Id"] for p in pois["POIList"]
-                        if p["ReserveId"] == rv["reserve_id"] and p["Id"] in lookouts
-                        and max(abs(p["Position"]["x"]), abs(p["Position"]["z"])) < 15900)
-             for rk, rv in reserves.items()}
-    dump("tower_icons.json", {"tower_icons": icons})
+    dump("tower_icons.json", {"tower_icons": {rk: sorted(tower_icons[rv["reserve_id"]])
+                                              for rk, rv in reserves.items()}})
     print(len(species), "species", len(reserves), "reserves",
           {k: len(v) for k, v in equipment.items()}, len(towers), "towers")
 

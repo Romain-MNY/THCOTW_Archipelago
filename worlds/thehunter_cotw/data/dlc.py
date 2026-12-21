@@ -9,18 +9,19 @@ from typing import Dict, List
 # Weapon/equipment packs, in release order. Keys are the names players put in their YAML.
 WEAPON_PACKS: Dict[str, List[str]] = {
     "Bearclaw Lite Compound Bow": ["bearclaw lite"],  # free
-    "Weapon Pack 1": ["virant", "crosspoint", "houyi"],
-    "Wild Goose Chase Gear": ["strecker"],
+    "Weapon Pack 1": ["virant", "crosspoint", "houyi", "hawken 1-5x30"],
+    "Wild Goose Chase Gear": ["strecker", "marksman exakt"],
     "Duck and Cover Pack": ["nordin"],
-    "Weapon Pack 2": ["grelck", "solokhin", "mangiafico"],
-    "Weapon Pack 3": ["eckers", "vasquez", "andersson"],
+    "Weapon Pack 2": ["grelck", "solokhin", "mangiafico", "falcon 3-9x44"],
+    "Weapon Pack 3": ["eckers", "vasquez", "andersson", "~(model ar45)", "~(model h22)", "~(model r3006)",
+                      "marksman exakt"],
     "High-Tech Hunting Pack": ["koter", "genzero 1-4x20", "brightsight", "~tracer"],
-    "Smoking Barrels": ["hudzik", "m1 iwaniec", "miller model 1891"],
+    "Smoking Barrels": ["hudzik", "m1 iwaniec", "miller model 1891", "galileo 4-8x32"],
     "Modern Rifle Pack": ["zarza"],
-    "Assorted Sidearms Pack": [".243 r.cuomo", ".45 rolleston", "10mm davani"],
+    "Assorted Sidearms Pack": [".243 r.cuomo", ".45 rolleston", "10mm davani", "marksman davani"],
     "Multi-Class Weapon Pack": ["richardsson", "alis precision", "joneros", "cassidy"],
-    "Hunter Power Pack": ["tsurugi", "malmer", "olsson"],
-    "Ambusher Pack": ["moradi", "stenberg"],
+    "Hunter Power Pack": ["tsurugi", "malmer", "olsson", "~(model lrr338)", "~(model 7mm)", "~(model r308)"],
+    "Ambusher Pack": ["moradi", "stenberg", "marksman exakt"],
     "High Caliber Weapon Pack": ["arzyna", ".45-70 jernberg", "strandberg"],
     "Scopes & Crosshairs Pack": ["angler 4-8x100", "odin 4-12x33", "hermes 3-7x33"],
     "Hunters' Choice: Bolt-Action Rifle Pack": ["vallgarda", "johansson", "fors elite"],
@@ -31,9 +32,9 @@ WEAPON_PACKS: Dict[str, List[str]] = {
 
 # The gun each reserve DLC comes with (reserve keys from reserves.json).
 RESERVE_GUNS: Dict[str, List[str]] = {
-    "africa": ["king 470db"],
+    "africa": ["king 470db", "marksman exakt"],
     "yukon": [".300 canning"],
-    "iberia": ["mårtensson"],
+    "iberia": ["mårtensson", "~(model r65)"],
     "rockies": ["alexander longbow"],
     "nz": ["f.l. sporter"],
     "mexico": ["couso"],
@@ -47,8 +48,10 @@ RESERVE_GUNS: Dict[str, List[str]] = {
     "peru": ["dahler"],
 }
 
-# Event or test items nobody can own for real.
-UNAVAILABLE: List[str] = ["placeholder"]
+# Gear we cannot give: test items, and guns the game keeps hidden until their mission or
+# challenge is done (equipment.json "hidden"). Model r250: no known gun uses it.
+UNAVAILABLE: List[str] = ["placeholder", ".44 gaucho", "grankin's", "rangemaster 338 championship",
+                          "~(model r250)"]
 
 
 def _hit(name: str, pats: List[str]) -> bool:
@@ -56,14 +59,11 @@ def _hit(name: str, pats: List[str]) -> bool:
 
 
 def dlc_of(name: str) -> str:
-    """'base', 'unavailable', a WEAPON_PACKS key, or 'reserve:<key>'."""
+    """'base', 'unavailable', or the DLCs that unlock it, joined with '|': WEAPON_PACKS keys
+    and 'reserve:<key>'. Owning any one of them is enough."""
     n = name.lower()
     if _hit(n, UNAVAILABLE):
         return "unavailable"
-    for pack, pats in WEAPON_PACKS.items():
-        if _hit(n, pats):
-            return pack
-    for res, pats in RESERVE_GUNS.items():
-        if _hit(n, pats):
-            return f"reserve:{res}"
-    return "base"
+    tags = [pack for pack, pats in WEAPON_PACKS.items() if _hit(n, pats)]
+    tags += [f"reserve:{res}" for res, pats in RESERVE_GUNS.items() if _hit(n, pats)]
+    return "|".join(tags) or "base"

@@ -162,6 +162,18 @@ class ProfileRam:
             self._put(a + i * 4, h)
         self._owned_fp = self.mem.read(self.inventory[0], 64)
 
+    def _drop_from_backpack(self, a: int, h: int, owned: set) -> None:
+        """The carried-gear list follows Amount[]. Only touch it if it really is that list:
+        every hash in it must be gear the player owns."""
+        at = a + 2 * AMOUNT
+        data = self.mem.read(at, SLOTS * 4)
+        if len(data) != SLOTS * 4:
+            return
+        pack = struct.unpack(f"<{SLOTS}I", data)
+        if h in pack and set(pack) <= owned | {0}:
+            kept = [x for x in pack if x != h]
+            self.mem.write(at, struct.pack(f"<{SLOTS}I", *kept, *[0] * (SLOTS - len(kept))))
+
     def remove_item(self, h: int) -> int:
         self._ensure()
         removed = 0
@@ -176,5 +188,6 @@ class ProfileRam:
             amounts = amounts[:i] + amounts[i + 1:] + [0]
             self.mem.write(a + AMOUNT, struct.pack(f"<{SLOTS}I", *amounts))
             self.mem.write(a, struct.pack(f"<{SLOTS}I", *hashes))
+            self._drop_from_backpack(a, h, set(hashes) | {h})
         self._owned_fp = self.mem.read(self.inventory[0], 64)
         return removed

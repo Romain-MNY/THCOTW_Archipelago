@@ -42,6 +42,10 @@ for _k, _s in DATA.scopes.items():
     _KIND[_s.name] = ("scope", _k)
 
 
+START_BOXES = 2         # boxes of each ammo type that come with the starting gun
+NEW_GAME_MAX_LEVEL = 5  # above this it cannot be the run's New Game profile
+
+
 def granted_from(names: List[str]) -> Granted:
     g = Granted()
     for n in names:
@@ -62,7 +66,7 @@ def granted_from(names: List[str]) -> Granted:
 
 def _core(ctx):
     if not hasattr(ctx, "_cotw"):
-        ctx._cotw = SimpleNamespace(pid=None, ram=None, last_owned=None, held_warned=False,
+        ctx._cotw = SimpleNamespace(pid=None, ram=None, last_owned=None, held_warned=False, wipe_warned=False,
                                     tracker=KillTracker(ctx.run.run_start, ctx.run.seen_kills))
     return ctx._cotw
 
@@ -110,13 +114,38 @@ def apply_one(ram: ProfileRam, name: str, slot: dict) -> None:
     elif not name.startswith("Reserve: "):
         for h in slot.get("item_hash", {}).get(name) or HASHES.get(name, []):
             key = DATA.by_hash(h)
-            ram.add_item(h, DATA.ammo[key].box_size if key in DATA.ammo else 1)
+            boxes = START_BOXES if name in slot.get("start_kit", ()) else 1
+            ram.add_item(h, boxes * DATA.ammo[key].box_size if key in DATA.ammo else 1)
 
 
-def _apply_items(ctx, core, granted: Granted) -> None:
+def _gear(key: str):
+    """The gun, ammo or scope behind a key, else None."""
+    return DATA.weapons.get(key) or DATA.ammo.get(key) or DATA.scopes.get(key)
+
+
+def wipe_starter(ctx, ram: ProfileRam, level: int) -> None:
+    """Take out the guns, ammo and scopes New Game hands out, before the first grant."""
+    run = ctx.run
+    if run.starter_wiped or run.applied_index:
+        return
+    if level > NEW_GAME_MAX_LEVEL:  # not a new game: never strip a real profile
+        if not ctx._cotw.wipe_warned:
+            ctx._cotw.wipe_warned = True
+            _say(ctx, f"This profile is level {level}, not a new game: its gear was left alone.")
+        return
+    for h, _ in ram.owned():
+        if _gear(DATA.by_hash(h)):
+            ram.remove_item(h)
+    run.starter_wiped = True
+    run.save(ctx.state_path)
+    _say(ctx, "Starter guns, ammo and scopes removed.")
+
+
+def _apply_items(ctx, core, granted: Granted, level: int) -> None:
     run = ctx.run
     ram = core.ram
     try:
+        wipe_starter(ctx, ram, level)
         for i in range(run.applied_index, len(ctx.items_received)):
             name = ITEM_NAMES.get(ctx.items_received[i].item, "")
             apply_one(ram, name, ctx.slot_data)
@@ -129,7 +158,7 @@ def _apply_items(ctx, core, granted: Granted) -> None:
             for act in check_owned(core.last_owned, owned, granted, granted.ammo, DATA):
                 ram.remove_item(act.hash)
                 ram.add_cash(act.refund)
-                _say(ctx, f"Locked item taken back and refunded ${act.refund}: {DATA.by_hash(act.hash)}")
+                _say(ctx, f"Locked item taken back and refunded ${act.refund}: {_gear(DATA.by_hash(act.hash)).name}")
             owned = dict(ram.owned())
         core.last_owned = owned
     except InventoryFull:
@@ -203,15 +232,15 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
 
     if not hold and (run.sp_confirmed_pid == pid or is_sp(pid)):
         # memory scans can take seconds: keep them off the event loop so the window stays alive
-        await asyncio.to_thread(_grant, ctx, core, granted, pid, save_dir, ram_factory)
+        await asyncio.to_thread(_grant, ctx, core, granted, profile.level, pid, save_dir, ram_factory)
     run.save(ctx.state_path)
 
 
-def _grant(ctx, core, granted, pid: int, save_dir: str, ram_factory) -> None:
+def _grant(ctx, core, granted, level: int, pid: int, save_dir: str, ram_factory) -> None:
     if core.ram is None:
         core.ram = (ram_factory or _default_ram)(pid, save_dir)
     if core.ram is not None:
-        _apply_items(ctx, core, granted)
+        _apply_items(ctx, core, granted, level)
 
 
 def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:

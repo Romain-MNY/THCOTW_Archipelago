@@ -212,3 +212,24 @@ class TestRefusesWeakMatches(unittest.TestCase):
         ram = ProfileRam(m, profile)
         with self.assertRaises(NotFound):
             ram.locate()
+
+
+class TestRemoveEquipped(unittest.TestCase):
+    """The backpack list (1024 hashes) follows Amount[]; it must not name gear we removed."""
+
+    def test_removed_item_leaves_the_backpack(self):
+        m = fake()
+        ram = ProfileRam(m, profile)
+        for o in (OA, OB):
+            m.write(o + 8192, struct.pack("<1024I", 1002, 1003, 1004, *[0] * 1021))
+        ram.remove_item(1003)
+        for o in (OA, OB):
+            self.assertEqual(struct.unpack_from("<4I", m.buf, o + 8192 - BASE), (1002, 1004, 0, 0))
+
+    def test_block_that_is_not_a_backpack_is_left_alone(self):
+        m = fake()
+        ram = ProfileRam(m, profile)
+        junk = struct.pack("<1024I", 1003, 77777, *[0] * 1022)
+        m.write(OA + 8192, junk)
+        ram.remove_item(1003)
+        self.assertEqual(m.read(OA + 8192, 4096), junk)

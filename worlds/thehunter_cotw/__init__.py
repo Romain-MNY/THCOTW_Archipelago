@@ -46,8 +46,8 @@ class COTWWorld(World):
     # ---- generation plan ---------------------------------------------------
     def _ok(self, e) -> bool:
         """Can this player own this gun/scope/ammo? (base, an owned pack, or an owned reserve's gun)"""
-        d = e.dlc
-        return d == "base" or d in self.packs or (d.startswith("reserve:") and d[8:] in self.reserves)
+        return any(d == "base" or d in self.packs or (d.startswith("reserve:") and d[8:] in self.reserves)
+                   for d in e.dlc.split("|"))
 
     def _fits(self, weapon: str, species_keys) -> bool:
         return any(weapon in a.weapons and a.class_min <= DATA.species[s].animal_class <= a.class_max

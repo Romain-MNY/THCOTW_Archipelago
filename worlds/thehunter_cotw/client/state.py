@@ -32,6 +32,7 @@ class RunState:
     seen_kills: Set[int] = field(default_factory=set)
     clean_kills: List[List] = field(default_factory=list)  # [species key, save medal rank]
     old_profile: List[int] = field(default_factory=list)  # [level, xp] of the backed-up real profile
+    starter_wiped: bool = False  # New Game's own guns, ammo and scopes were taken out
 
     @classmethod
     def new(cls, seed: str, slot: str, run_start: int, backup_dir: str) -> "RunState":
@@ -40,7 +41,7 @@ class RunState:
     def begin(self, backup_dir: str, old_profile: List[int], now: int) -> None:
         """/startrun: New Game wipes storage, so every received item is due again."""
         self.backup_dir, self.old_profile, self.run_start = backup_dir, old_profile, now
-        self.applied_index, self.pending = 0, []
+        self.applied_index, self.pending, self.starter_wiped = 0, [], False
 
     def end(self) -> None:
         """/endrun: the real save is back; nothing may touch it."""

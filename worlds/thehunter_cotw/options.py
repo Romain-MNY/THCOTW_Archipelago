@@ -99,7 +99,7 @@ class MedalMilestones(DefaultOnToggle):
 
 
 class LookoutTowers(DefaultOnToggle):
-    """A check for each lookout tower claimed (only reserves whose tower count is known)."""
+    """A check for each lookout tower claimed."""
     display_name = "Lookout Towers"
 
 

@@ -43,6 +43,16 @@ class TestGameData(unittest.TestCase):
         self.assertEqual(sum(1 for t in self.d.towers.values() if t.reserve == self.d.reserve_by_id(0)), 18)
 
 
+class TestTowerData(unittest.TestCase):
+    def test_one_check_per_real_tower_in_every_reserve(self):
+        d = load_gamedata()
+        for k, r in d.reserves.items():
+            n = sum(t.reserve == k for t in d.towers.values())
+            self.assertEqual((n, r.towers), (len(d.tower_icons[k]),) * 2, k)
+            self.assertGreater(n, 0, k)
+        self.assertEqual(d.reserves["layton_lake_district"].towers, 16)
+
+
 class TestDlcTags(unittest.TestCase):
     def setUp(self):
         from ..data.dlc import WEAPON_PACKS
@@ -66,6 +76,27 @@ class TestDlcTags(unittest.TestCase):
         for base in (".270 Huntsman", "Sundberg 454", "Gamekeeper 12G", "Rhino 454"):
             self.assertEqual(self.by_name(base).dlc, "base", base)
 
+    def test_gear_the_game_hides_is_never_base(self):
+        """equipment_data flags gear that is hidden until unlocked. Live, 2026-12-21: the
+        .44 Gaucho was put in storage and saved, but the game never showed it."""
+        from ..data.gamedata import _load
+        eq = _load("equipment.json")
+        for kind, table in (("weapons", self.d.weapons), ("scopes", self.d.scopes)):
+            hidden = [k for k, v in eq[kind].items() if v["hidden"]]
+            self.assertTrue(hidden)
+            self.assertEqual([table[k].name for k in hidden if table[k].dlc == "base"], [])
+
+    def test_reward_guns_unavailable(self):
+        for n in (".44 Gaucho Magnum", "GRANKIN'S Shotgun", "Rangemaster 338 Championship"):
+            self.assertEqual(self.by_name(n).dlc, "unavailable", n)
+        for n in ("Rangemaster 338", ".44 Panther Magnum", ".44 Wildcat Magnum"):
+            self.assertEqual(self.by_name(n).dlc, "base", n)
+
+    def test_pack_scopes(self):
+        self.assertEqual(self.by_name("Falcon 3-9X44 Drilling Scope").dlc, "Weapon Pack 2")
+        self.assertEqual(self.by_name("Marksman Exakt Reflex Sight").dlc.split("|"),
+                         ["Wild Goose Chase Gear", "Weapon Pack 3", "Ambusher Pack", "reserve:africa"])
+
     def test_event_placeholders_unavailable(self):
         for w in self.d.weapons.values():
             if w.name.startswith("PLACEHOLDER"):
@@ -75,13 +106,14 @@ class TestDlcTags(unittest.TestCase):
         used = set()
         for t in (self.d.weapons, self.d.ammo, self.d.scopes):
             for e in t.values():
-                if e.dlc.startswith("reserve:"):
-                    self.assertIn(e.dlc[8:], self.d.reserves, e.name)
-                elif e.dlc not in ("base", "unavailable"):
-                    self.assertIn(e.dlc, self.packs, e.name)
-                    used.add(e.dlc)
+                for d in e.dlc.split("|"):
+                    if d.startswith("reserve:"):
+                        self.assertIn(d[8:], self.d.reserves, e.name)
+                    elif d not in ("base", "unavailable"):
+                        self.assertIn(d, self.packs, e.name)
+                        used.add(d)
         self.assertEqual(used, set(self.packs))
 
     def test_fourteen_base_gun_families(self):
         base = {w.name.split()[0].lower() for w in self.d.weapons.values() if w.dlc == "base"}
-        self.assertEqual(len(base), 17, sorted(base))  # 14 base + Sundberg + Grankin, Gamekeeper (Caversham skins)
+        self.assertEqual(len(base), 16, sorted(base))  # 14 base + Sundberg + Gamekeeper (a Caversham skin)

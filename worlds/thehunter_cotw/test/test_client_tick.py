@@ -4,6 +4,7 @@ import shutil
 import struct
 import tempfile
 import unittest
+from dataclasses import replace
 from unittest import mock
 
 from NetUtils import NetworkItem
@@ -15,7 +16,7 @@ from ..items import item_hashes, item_table
 from ..locations import location_table
 from ..savegame.savefile import SaveBusy
 from .fixtures import fixture
-from .test_ram import PA, fake, profile
+from .test_ram import BASE, OA, PA, FakeMemory, fake, profile
 
 DATA = cl.DATA
 IDS = item_table(DATA)
@@ -170,3 +171,85 @@ class TestTowers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy(fixture("stats_towers3_adf"), os.path.join(d, "statistics_adf"))
             self.assertEqual(cl.check_towers(d), [])
+
+
+STARTER = ("equipment_weapon_ba_rifle_243_01", "equipment_ammo_243_sp_01",
+           "equipment_sight_rifle_scope_1-4x_24mm_01")
+OTHER = 43097430  # not a gun, ammo or scope: must stay
+
+
+class TestStarterGear(TickTest):
+    def setUp(self):
+        super().setUp()
+        self.gear = [next(t[k].hash for t in (DATA.weapons, DATA.ammo, DATA.scopes) if k in t) for k in STARTER]
+        self.level = 1
+        self.start([OTHER] + self.gear)
+
+    def start(self, hashes):
+        self.hashes = hashes + [0] * (1024 - len(hashes))
+        self.mem = FakeMemory()
+        self.mem.put_points(PA)
+        self.mem.put_inventory(OA, self.hashes, [1 if h else 0 for h in self.hashes])
+
+    def tick(self, ctx, sp=True):
+        real = cl.read_profile(self.save)
+        with mock.patch.object(cl, "read_profile", lambda d: replace(real, level=self.level, xp=0)):
+            asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: sp,
+                                ram_factory=lambda pid, save: ProfileRam(self.mem, lambda: profile(self.hashes))))
+
+    def owned(self):
+        return dict(ProfileRam(self.mem, lambda: profile(self.now())).owned())
+
+    def now(self):
+        return struct.unpack_from("<1024I", self.mem.buf, OA - BASE)
+
+    def test_new_game_gear_is_wiped_without_refund(self):
+        ctx = FakeCtx(self.tmp.name)
+        before = self.cash()
+        self.tick(ctx)
+        self.assertEqual(self.owned(), {OTHER: 1})
+        self.assertEqual(self.cash(), before)
+        self.assertTrue(load(ctx.state_path).starter_wiped)
+
+    def test_start_gun_comes_with_two_boxes(self):
+        gun, ammo = DATA.weapons[STARTER[0]], DATA.ammo[STARTER[1]]
+        ctx = FakeCtx(self.tmp.name, [gun.name, ammo.name])
+        ctx.slot_data["start_kit"] = [gun.name, ammo.name]
+        self.tick(ctx)
+        self.assertEqual(self.owned(), {OTHER: 1, gun.hash: 1, ammo.hash: 2 * ammo.box_size})
+
+    def test_later_ammo_is_one_box(self):
+        ammo = DATA.ammo[STARTER[1]]
+        ctx = FakeCtx(self.tmp.name, [ammo.name])
+        ctx.slot_data["start_kit"] = []
+        self.tick(ctx)
+        self.assertEqual(self.owned()[ammo.hash], ammo.box_size)
+
+    def test_only_once(self):
+        ctx = FakeCtx(self.tmp.name)
+        ctx.run.starter_wiped = True
+        self.tick(ctx)
+        self.assertEqual(set(self.owned()), {OTHER, *self.gear})
+
+    def test_run_already_under_way_is_not_wiped(self):
+        """State from an older client: items were given, but it has no wipe mark."""
+        ctx = FakeCtx(self.tmp.name)
+        ctx.run.applied_index = 3
+        self.tick(ctx)
+        self.assertEqual(set(self.owned()), {OTHER, *self.gear})
+
+    def test_a_profile_that_is_no_new_game_is_never_wiped(self):
+        ctx = FakeCtx(self.tmp.name)
+        self.level = 37
+        self.tick(ctx)
+        self.assertEqual(set(self.owned()), {OTHER, *self.gear})
+
+    def test_refund_message_uses_the_real_name(self):
+        ctx = FakeCtx(self.tmp.name)
+        self.start([5000 + i for i in range(20)])  # a real profile owns 40+ things
+        ctx.run.starter_wiped = True
+        self.tick(ctx)
+        bow = DATA.weapons["equipment_weapon_compound_bow_60lb_02"]
+        ProfileRam(self.mem, lambda: profile(self.now())).add_item(bow.hash, 1)
+        self.tick(ctx)
+        self.assertIn(f"Locked item taken back and refunded ${bow.price}: {bow.name}", ctx.logs)
