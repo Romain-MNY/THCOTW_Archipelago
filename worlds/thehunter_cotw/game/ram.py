@@ -11,6 +11,7 @@ from ..savegame.model import Profile
 
 SLOTS = 1024
 CHUNK = 64 << 20
+PAGE = 4096
 # offsets relative to the spent-points fingerprint P
 LEVEL, XP, SKILL, PERK, CASH = -20, -16, -12, -8, 128
 AMOUNT = SLOTS * 4  # Amount[] follows Owned[] in RAM
@@ -34,17 +35,36 @@ class ProfileRam:
         self._owned_fp = b""
 
     # --- locating -------------------------------------------------------
+    def _runs(self, addr: int, n: int):
+        """Readable (addr, bytes) runs in [addr, addr+n); a short read falls back to page reads."""
+        data = self.mem.read(addr, n)
+        if len(data) == n:
+            yield addr, data
+            return
+        run_start, buf = addr, bytearray()
+        for page in range(addr, addr + n, PAGE):
+            chunk = self.mem.read(page, min(PAGE, addr + n - page))
+            if chunk:
+                if not buf:
+                    run_start = page
+                buf += chunk
+            if len(chunk) < min(PAGE, addr + n - page):
+                if buf:
+                    yield run_start, bytes(buf)
+                buf = bytearray()
+        if buf:
+            yield run_start, bytes(buf)
+
     def _find(self, pattern: bytes) -> List[int]:
         hits = []
         for base, size in self.mem.regions():
             for off in range(0, size, CHUNK):
-                data = self.mem.read(base + off, min(CHUNK + len(pattern), size - off))
-                i = data.find(pattern)
-                while i != -1:
-                    addr = base + off + i
-                    if addr % 8 == 0:
-                        hits.append(addr)
-                    i = data.find(pattern, i + 1)
+                for start, data in self._runs(base + off, min(CHUNK + len(pattern), size - off)):
+                    i = data.find(pattern)
+                    while i != -1:
+                        if (start + i) % 8 == 0:
+                            hits.append(start + i)
+                        i = data.find(pattern, i + 1)
         return sorted(set(hits))
 
     def locate(self) -> None:

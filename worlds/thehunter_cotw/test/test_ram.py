@@ -132,3 +132,25 @@ class TestWin32Memory(unittest.TestCase):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.bind(("127.0.0.1", 0))
             self.assertTrue(udp_bound(os.getpid()))
+
+
+class ShortReadMemory(FakeMemory):
+    """ReadProcessMemory stops at an unreadable page (BASE+0x1000)."""
+    BAD = BASE + 0x1000
+
+    def read(self, addr, n):
+        if addr <= self.BAD < addr + n:
+            n = self.BAD - addr
+        if addr <= self.BAD < addr + 0x1000 and n <= 0:
+            return b""
+        return super().read(addr, max(n, 0))
+
+
+class TestShortReads(unittest.TestCase):
+    def test_blocks_after_bad_page_found(self):
+        m = ShortReadMemory()
+        m.buf = fake().buf
+        ram = ProfileRam(m, profile)
+        ram.locate()
+        self.assertIn(PB, ram.points)
+        self.assertIn(OB, ram.inventory)
