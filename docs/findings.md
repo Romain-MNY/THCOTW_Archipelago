@@ -19,13 +19,14 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 
 **Rule chosen:** a tower is claimed when stat 2431309712 increases. Credit goes to the reserve whose `found_icons_<reserve_id>` gained a State-2 icon in the same tick, or to the player's current reserve if that is unclear. Locations are numbered per reserve: "Tower: <Reserve> <n>", n = 1..codex tower count. The fresh New Game profile starts at 0.
 
-## Step 2 — Medal mapping (in progress)
+## Step 2 — Medal mapping: CONFIRMED bronze=3, silver=2, gold=1 (diamond=0 by pattern, not yet seen)
 | Date | Species | Shown medal | ScoreRank / log TrophyScore | Score | Integrity |
 |---|---|---|---|---|---|
 | 2026-12-20 | Saltwater croc | bronze (earlier session) | 3 | 335 | 0 |
 | 2026-12-21 | Saltwater croc | SILVER (screenshot) | 2 | 845.23 | 8 (vital organ icon red) |
 | 2026-12-21 | Saltwater croc | SILVER (screenshot, all 4 icons green) | 2 | 751.30 | 0 (log only; LastHarvest already overwritten by the next kill) |
 | 2026-12-21 | Saltwater croc | silver (not shown) | 2 | 661.86 | 0, 2 shots |
+| 2026-12-21 | Banteng (class 9) | GOLD (screenshot, all 4 icons green) | 1 | 114.41 | 0 |
 - A failed harvest check seems to lower the medal: 845 shows silver, while an earlier 765 croc is rank 1. The judge uses the shown rank.
 - Integrity is non-zero on failure; 8 = the vital-organ icon (the first croc's 1 was a different icon).
 ## Step 4 — Multiplayer detection: FOUND
@@ -37,3 +38,9 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - New Game profile: Level 1, Xp 0, skill 0, perk 0, cash 0, 66 owned items (start kit + DLC gifts), spent arrays all 0.
 - New Game rewrites almost every save file: hunting_log, statistics, found_icons_*, collectibles, trophy_lodges, missions, fog of war, animal_population_*, regions, codex_seen. It also creates new files for ids 18-22. `achievements_adf` is untouched.
 - **Restore rule:** copy back every backup file AND move away files that are not in the backup.
+
+## T15 — packaging and generation (2026-12-21)
+- `tools/build_apworld.ps1` builds `thehunter_cotw.apworld` (27 files, no tests or caches).
+- Solo seed, default-ish YAML (Emerald Coast owned, start Australia): generation OK. It warned "too many items for locations; bundling ammo with weapons", and leftover scopes went to Starting Items, as designed.
+- Note: Generate.py run headless needs `ModuleUpdate.update_ran = True`; otherwise it waits on a pip prompt for other worlds' optional packages.
+- Live e2e (T15 Step 3): PENDING with the user.
