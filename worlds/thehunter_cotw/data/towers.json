@@ -1,0 +1,852 @@
+{
+ "towers": {
+  "africa_1": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 1",
+   "reserve": "africa"
+  },
+  "africa_2": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 2",
+   "reserve": "africa"
+  },
+  "africa_3": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 3",
+   "reserve": "africa"
+  },
+  "africa_4": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 4",
+   "reserve": "africa"
+  },
+  "africa_5": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 5",
+   "reserve": "africa"
+  },
+  "africa_6": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 6",
+   "reserve": "africa"
+  },
+  "africa_7": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 7",
+   "reserve": "africa"
+  },
+  "africa_8": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 8",
+   "reserve": "africa"
+  },
+  "africa_9": {
+   "detect": {
+    "found_icons": 3,
+    "stat": 2431309712
+   },
+   "name": "Vurhonga Savanna 9",
+   "reserve": "africa"
+  },
+  "delta_1": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 1",
+   "reserve": "delta"
+  },
+  "delta_10": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 10",
+   "reserve": "delta"
+  },
+  "delta_11": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 11",
+   "reserve": "delta"
+  },
+  "delta_2": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 2",
+   "reserve": "delta"
+  },
+  "delta_3": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 3",
+   "reserve": "delta"
+  },
+  "delta_4": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 4",
+   "reserve": "delta"
+  },
+  "delta_5": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 5",
+   "reserve": "delta"
+  },
+  "delta_6": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 6",
+   "reserve": "delta"
+  },
+  "delta_7": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 7",
+   "reserve": "delta"
+  },
+  "delta_8": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 8",
+   "reserve": "delta"
+  },
+  "delta_9": {
+   "detect": {
+    "found_icons": 12,
+    "stat": 2431309712
+   },
+   "name": "Mississippi Acres Preserve 9",
+   "reserve": "delta"
+  },
+  "hirschfelden_1": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 1",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_10": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 10",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_11": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 11",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_12": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 12",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_13": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 13",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_14": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 14",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_15": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 15",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_16": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 16",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_17": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 17",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_18": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 18",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_2": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 2",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_3": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 3",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_4": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 4",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_5": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 5",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_6": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 6",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_7": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 7",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_8": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 8",
+   "reserve": "hirschfelden"
+  },
+  "hirschfelden_9": {
+   "detect": {
+    "found_icons": 0,
+    "stat": 2431309712
+   },
+   "name": "Hirschfelden Hunting Reserve 9",
+   "reserve": "hirschfelden"
+  },
+  "iberia_1": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 1",
+   "reserve": "iberia"
+  },
+  "iberia_10": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 10",
+   "reserve": "iberia"
+  },
+  "iberia_11": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 11",
+   "reserve": "iberia"
+  },
+  "iberia_12": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 12",
+   "reserve": "iberia"
+  },
+  "iberia_2": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 2",
+   "reserve": "iberia"
+  },
+  "iberia_3": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 3",
+   "reserve": "iberia"
+  },
+  "iberia_4": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 4",
+   "reserve": "iberia"
+  },
+  "iberia_5": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 5",
+   "reserve": "iberia"
+  },
+  "iberia_6": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 6",
+   "reserve": "iberia"
+  },
+  "iberia_7": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 7",
+   "reserve": "iberia"
+  },
+  "iberia_8": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 8",
+   "reserve": "iberia"
+  },
+  "iberia_9": {
+   "detect": {
+    "found_icons": 8,
+    "stat": 2431309712
+   },
+   "name": "Cuatro Colinas Game Reserve 9",
+   "reserve": "iberia"
+  },
+  "layton_lake_district_1": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 1",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_10": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 10",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_11": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 11",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_12": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 12",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_13": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 13",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_14": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 14",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_15": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 15",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_16": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 16",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_17": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 17",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_2": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 2",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_3": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 3",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_4": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 4",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_5": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 5",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_6": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 6",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_7": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 7",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_8": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 8",
+   "reserve": "layton_lake_district"
+  },
+  "layton_lake_district_9": {
+   "detect": {
+    "found_icons": 1,
+    "stat": 2431309712
+   },
+   "name": "Layton Lake District 9",
+   "reserve": "layton_lake_district"
+  },
+  "mexico_1": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 1",
+   "reserve": "mexico"
+  },
+  "mexico_10": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 10",
+   "reserve": "mexico"
+  },
+  "mexico_11": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 11",
+   "reserve": "mexico"
+  },
+  "mexico_2": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 2",
+   "reserve": "mexico"
+  },
+  "mexico_3": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 3",
+   "reserve": "mexico"
+  },
+  "mexico_4": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 4",
+   "reserve": "mexico"
+  },
+  "mexico_5": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 5",
+   "reserve": "mexico"
+  },
+  "mexico_6": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 6",
+   "reserve": "mexico"
+  },
+  "mexico_7": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 7",
+   "reserve": "mexico"
+  },
+  "mexico_8": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 8",
+   "reserve": "mexico"
+  },
+  "mexico_9": {
+   "detect": {
+    "found_icons": 11,
+    "stat": 2431309712
+   },
+   "name": "Rancho del Arroyo 9",
+   "reserve": "mexico"
+  },
+  "patagonia_1": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 1",
+   "reserve": "patagonia"
+  },
+  "patagonia_2": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 2",
+   "reserve": "patagonia"
+  },
+  "patagonia_3": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 3",
+   "reserve": "patagonia"
+  },
+  "patagonia_4": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 4",
+   "reserve": "patagonia"
+  },
+  "patagonia_5": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 5",
+   "reserve": "patagonia"
+  },
+  "patagonia_6": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 6",
+   "reserve": "patagonia"
+  },
+  "patagonia_7": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 7",
+   "reserve": "patagonia"
+  },
+  "patagonia_8": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 8",
+   "reserve": "patagonia"
+  },
+  "patagonia_9": {
+   "detect": {
+    "found_icons": 4,
+    "stat": 2431309712
+   },
+   "name": "Parque Fernando 9",
+   "reserve": "patagonia"
+  },
+  "rockies_1": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 1",
+   "reserve": "rockies"
+  },
+  "rockies_10": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 10",
+   "reserve": "rockies"
+  },
+  "rockies_2": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 2",
+   "reserve": "rockies"
+  },
+  "rockies_3": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 3",
+   "reserve": "rockies"
+  },
+  "rockies_4": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 4",
+   "reserve": "rockies"
+  },
+  "rockies_5": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 5",
+   "reserve": "rockies"
+  },
+  "rockies_6": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 6",
+   "reserve": "rockies"
+  },
+  "rockies_7": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 7",
+   "reserve": "rockies"
+  },
+  "rockies_8": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 8",
+   "reserve": "rockies"
+  },
+  "rockies_9": {
+   "detect": {
+    "found_icons": 9,
+    "stat": 2431309712
+   },
+   "name": "Silver Ridge Peaks 9",
+   "reserve": "rockies"
+  },
+  "siberia_1": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 1",
+   "reserve": "siberia"
+  },
+  "siberia_2": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 2",
+   "reserve": "siberia"
+  },
+  "siberia_3": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 3",
+   "reserve": "siberia"
+  },
+  "siberia_4": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 4",
+   "reserve": "siberia"
+  },
+  "siberia_5": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 5",
+   "reserve": "siberia"
+  },
+  "siberia_6": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 6",
+   "reserve": "siberia"
+  },
+  "siberia_7": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 7",
+   "reserve": "siberia"
+  },
+  "siberia_8": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 8",
+   "reserve": "siberia"
+  },
+  "siberia_9": {
+   "detect": {
+    "found_icons": 2,
+    "stat": 2431309712
+   },
+   "name": "Medved-Taiga National Park 9",
+   "reserve": "siberia"
+  }
+ }
+}

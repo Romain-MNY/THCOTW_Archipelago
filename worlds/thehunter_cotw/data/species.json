@@ -1,0 +1,1299 @@
+{
+ "species": {
+  "american_alligator": {
+   "class": 7,
+   "harvest_hash": 1658216300,
+   "log_hash": 3550437282,
+   "name": "American Alligator",
+   "reserves": [
+    "delta"
+   ]
+  },
+  "american_mink": {
+   "class": 1,
+   "harvest_hash": 2215323563,
+   "log_hash": 86325018,
+   "name": "American Mink",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "ankole_watusi": {
+   "class": 8,
+   "harvest_hash": 846730951,
+   "log_hash": 559350093,
+   "name": "Ankole-Watusi",
+   "reserves": [
+    "texas"
+   ]
+  },
+  "antelope_jackrabbit": {
+   "class": 1,
+   "harvest_hash": 1118552457,
+   "log_hash": 4112088419,
+   "name": "Antelope Jackrabbit",
+   "reserves": [
+    "mexico"
+   ]
+  },
+  "axis_deer": {
+   "class": 3,
+   "harvest_hash": 140642365,
+   "log_hash": 3773094057,
+   "name": "Axis Deer",
+   "reserves": [
+    "australia",
+    "patagonia",
+    "texas"
+   ]
+  },
+  "banteng": {
+   "class": 9,
+   "harvest_hash": 1412410826,
+   "log_hash": 2119612362,
+   "name": "Banteng",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "barasingha": {
+   "class": 6,
+   "harvest_hash": 689694645,
+   "log_hash": 153110806,
+   "name": "Barasingha",
+   "reserves": [
+    "nepal",
+    "texas"
+   ]
+  },
+  "beceite_ibex": {
+   "class": 4,
+   "harvest_hash": 2239749519,
+   "log_hash": 3832835510,
+   "name": "Beceite Ibex",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "bengal_tiger": {
+   "class": 9,
+   "harvest_hash": 127298079,
+   "log_hash": 523794729,
+   "name": "Bengal Tiger",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "bighorn_sheep": {
+   "class": 5,
+   "harvest_hash": 2760247496,
+   "log_hash": 109321230,
+   "name": "Rocky Mountain Bighorn Sheep",
+   "reserves": [
+    "alberta",
+    "rockies"
+   ]
+  },
+  "black_bear": {
+   "class": 7,
+   "harvest_hash": 287922067,
+   "log_hash": 1587180490,
+   "name": "Black Bear",
+   "reserves": [
+    "alberta",
+    "delta",
+    "layton_lake_district",
+    "nh",
+    "rockies"
+   ]
+  },
+  "black_caiman": {
+   "class": 7,
+   "harvest_hash": 3194265796,
+   "log_hash": 2823143977,
+   "name": "Black Caiman",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "black_grouse": {
+   "class": 1,
+   "harvest_hash": 3034206097,
+   "log_hash": 137315405,
+   "name": "Black Grouse",
+   "reserves": [
+    "finland",
+    "scotland",
+    "sh"
+   ]
+  },
+  "blackbuck": {
+   "class": 3,
+   "harvest_hash": 3094456214,
+   "log_hash": 1458078561,
+   "name": "Blackbuck",
+   "reserves": [
+    "nepal",
+    "patagonia",
+    "texas"
+   ]
+  },
+  "blacktail_deer": {
+   "class": 4,
+   "harvest_hash": 773829145,
+   "log_hash": 3371728369,
+   "name": "Blacktail Deer",
+   "reserves": [
+    "layton_lake_district",
+    "rockies"
+   ]
+  },
+  "blue_sheep": {
+   "class": 4,
+   "harvest_hash": 838846769,
+   "log_hash": 1105031565,
+   "name": "Blue Sheep",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "blue_wildebeest": {
+   "class": 6,
+   "harvest_hash": 3088431790,
+   "log_hash": 1660241597,
+   "name": "Blue Wildebeest",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "bobcat": {
+   "class": 2,
+   "harvest_hash": 212220875,
+   "log_hash": 1641191030,
+   "name": "Bobcat",
+   "reserves": [
+    "nh"
+   ]
+  },
+  "canada_goose": {
+   "class": 1,
+   "harvest_hash": 2756674733,
+   "log_hash": 137341076,
+   "name": "Canada Goose",
+   "reserves": [
+    "alberta",
+    "finland",
+    "hirschfelden",
+    "yukon"
+   ]
+  },
+  "cape_buffalo": {
+   "class": 9,
+   "harvest_hash": 1430970792,
+   "log_hash": 1458396849,
+   "name": "Cape Buffalo",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "capybara": {
+   "class": 4,
+   "harvest_hash": 1076026721,
+   "log_hash": 414274947,
+   "name": "Capybara",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "caribou": {
+   "class": 6,
+   "harvest_hash": 3725262262,
+   "log_hash": 3930053258,
+   "name": "Grant Caribou",
+   "reserves": [
+    "yukon"
+   ]
+  },
+  "chamois": {
+   "class": 3,
+   "harvest_hash": 1422802903,
+   "log_hash": 374167256,
+   "name": "Chamois",
+   "reserves": [
+    "nz"
+   ]
+  },
+  "cinnamon_teal": {
+   "class": 1,
+   "harvest_hash": 1381857071,
+   "log_hash": 2665772294,
+   "name": "Cinnamon Teal",
+   "reserves": [
+    "patagonia",
+    "peru"
+   ]
+  },
+  "collared_peccary": {
+   "class": 3,
+   "harvest_hash": 704835336,
+   "log_hash": 3305153906,
+   "name": "Collared Peccary",
+   "reserves": [
+    "mexico",
+    "patagonia",
+    "peru"
+   ]
+  },
+  "coyote": {
+   "class": 2,
+   "harvest_hash": 1944022293,
+   "log_hash": 2522926452,
+   "name": "Coyote",
+   "reserves": [
+    "layton_lake_district",
+    "mexico",
+    "nh"
+   ]
+  },
+  "desert_bighorn_sheep": {
+   "class": 5,
+   "harvest_hash": 4033273032,
+   "log_hash": 2764362741,
+   "name": "Desert Bighorn Sheep",
+   "reserves": [
+    "mexico",
+    "texas"
+   ]
+  },
+  "dusky_grouse": {
+   "class": 1,
+   "harvest_hash": 2248126517,
+   "log_hash": 3707203658,
+   "name": "Dusky Grouse",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "eastern_cottontail_rabbit": {
+   "class": 1,
+   "harvest_hash": 2818772920,
+   "log_hash": 2396550170,
+   "name": "Eastern Cottontail Rabbit",
+   "reserves": [
+    "delta",
+    "nh"
+   ]
+  },
+  "eastern_grey_kangaroo": {
+   "class": 4,
+   "harvest_hash": 2782304669,
+   "log_hash": 2568314351,
+   "name": "Eastern Gray Kangaroo",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "eastern_wild_turkey": {
+   "class": 1,
+   "harvest_hash": 3492100254,
+   "log_hash": 4026799646,
+   "name": "Eastern Wild Turkey",
+   "reserves": [
+    "delta",
+    "nh"
+   ]
+  },
+  "eu_bison": {
+   "class": 9,
+   "harvest_hash": 552726375,
+   "log_hash": 3778341444,
+   "name": "European Bison",
+   "reserves": [
+    "hirschfelden"
+   ]
+  },
+  "eu_hare": {
+   "class": 1,
+   "harvest_hash": 832247361,
+   "log_hash": 2016537873,
+   "name": "European Hare",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "eu_rabbit": {
+   "class": 1,
+   "harvest_hash": 3579023467,
+   "log_hash": 1145410275,
+   "name": "European Rabbit",
+   "reserves": [
+    "hirschfelden",
+    "nz",
+    "sh"
+   ]
+  },
+  "eurasian_brown_bear": {
+   "class": 7,
+   "harvest_hash": 340099758,
+   "log_hash": 966469536,
+   "name": "Brown Bear",
+   "reserves": [
+    "finland",
+    "siberia"
+   ]
+  },
+  "eurasian_lynx": {
+   "class": 3,
+   "harvest_hash": 1284767380,
+   "log_hash": 810381594,
+   "name": "Eurasian Lynx",
+   "reserves": [
+    "finland",
+    "siberia"
+   ]
+  },
+  "eurasian_pine_marten": {
+   "class": 1,
+   "harvest_hash": 3002314673,
+   "log_hash": 4224163964,
+   "name": "Eurasian Pine Marten",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "eurasian_teal": {
+   "class": 1,
+   "harvest_hash": 639200086,
+   "log_hash": 285181461,
+   "name": "Eurasian Teal",
+   "reserves": [
+    "finland",
+    "sh"
+   ]
+  },
+  "eurasian_wigeon": {
+   "class": 1,
+   "harvest_hash": 2042932837,
+   "log_hash": 2453740842,
+   "name": "Eurasian Wigeon",
+   "reserves": [
+    "africa",
+    "finland",
+    "scotland",
+    "sh"
+   ]
+  },
+  "eurasian_woodcock": {
+   "class": 1,
+   "harvest_hash": 1753700397,
+   "log_hash": 3564841054,
+   "name": "Eurasian Woodcock",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "european_badger": {
+   "class": 2,
+   "harvest_hash": 1390926153,
+   "log_hash": 3103639157,
+   "name": "European Badger",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "fallow_deer": {
+   "class": 4,
+   "harvest_hash": 1511159411,
+   "log_hash": 2190292960,
+   "name": "Fallow Deer",
+   "reserves": [
+    "australia",
+    "hirschfelden",
+    "nz",
+    "scotland",
+    "texas"
+   ]
+  },
+  "feral_goat": {
+   "class": 3,
+   "harvest_hash": 2899845868,
+   "log_hash": 2155972500,
+   "name": "Feral Goat",
+   "reserves": [
+    "australia",
+    "nz",
+    "scotland"
+   ]
+  },
+  "feral_pig": {
+   "class": 5,
+   "harvest_hash": 495994968,
+   "log_hash": 3516819936,
+   "name": "Feral Pig",
+   "reserves": [
+    "australia",
+    "nz"
+   ]
+  },
+  "ferruginous_duck": {
+   "class": 1,
+   "harvest_hash": 2417230335,
+   "log_hash": 1124366911,
+   "name": "Ferruginous Duck",
+   "reserves": [
+    "sh"
+   ]
+  },
+  "gadwall": {
+   "class": 1,
+   "harvest_hash": 614572281,
+   "log_hash": 660796668,
+   "name": "Gadwall",
+   "reserves": [
+    "sh"
+   ]
+  },
+  "gemsbok": {
+   "class": 6,
+   "harvest_hash": 3045483839,
+   "log_hash": 1638931339,
+   "name": "Gemsbok",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "goldeneye": {
+   "class": 1,
+   "harvest_hash": 3748610060,
+   "log_hash": 3295689537,
+   "name": "Goldeneye",
+   "reserves": [
+    "finland",
+    "nh",
+    "sh"
+   ]
+  },
+  "gray_fox": {
+   "class": 2,
+   "harvest_hash": 3254785979,
+   "log_hash": 3941365235,
+   "name": "Gray Fox",
+   "reserves": [
+    "delta",
+    "nh"
+   ]
+  },
+  "gray_wolf": {
+   "class": 6,
+   "harvest_hash": 931326634,
+   "log_hash": 3427004445,
+   "name": "Gray Wolf",
+   "reserves": [
+    "alberta",
+    "siberia",
+    "yukon"
+   ]
+  },
+  "greater_grison": {
+   "class": 1,
+   "harvest_hash": 275868855,
+   "log_hash": 1149364178,
+   "name": "Greater Grison",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "gredos_ibex": {
+   "class": 4,
+   "harvest_hash": 2256859446,
+   "log_hash": 3292118835,
+   "name": "Gredos Ibex",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "green_wing_teal": {
+   "class": 1,
+   "harvest_hash": 2194041503,
+   "log_hash": 3392028441,
+   "name": "Green-Winged Teal",
+   "reserves": [
+    "delta",
+    "nh"
+   ]
+  },
+  "greylag_goose": {
+   "class": 1,
+   "harvest_hash": 3837611480,
+   "log_hash": 3656766348,
+   "name": "Greylag Goose",
+   "reserves": [
+    "finland",
+    "nepal",
+    "sh"
+   ]
+  },
+  "grizzly_bear": {
+   "class": 8,
+   "harvest_hash": 2140524489,
+   "log_hash": 1423789175,
+   "name": "Grizzly Bear",
+   "reserves": [
+    "yukon"
+   ]
+  },
+  "harlequin_duck": {
+   "class": 1,
+   "harvest_hash": 239514635,
+   "log_hash": 3844818088,
+   "name": "Harlequin Duck",
+   "reserves": [
+    "yukon"
+   ]
+  },
+  "hazel_grouse": {
+   "class": 1,
+   "harvest_hash": 2441095308,
+   "log_hash": 198354833,
+   "name": "Hazel Grouse",
+   "reserves": [
+    "finland"
+   ]
+  },
+  "hog_deer": {
+   "class": 3,
+   "harvest_hash": 2226365939,
+   "log_hash": 1188738270,
+   "name": "Hog Deer",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "iberian_mouflon": {
+   "class": 4,
+   "harvest_hash": 2012420245,
+   "log_hash": 1614279117,
+   "name": "Iberian Mouflon",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "iberian_wolf": {
+   "class": 6,
+   "harvest_hash": 3916793686,
+   "log_hash": 245932887,
+   "name": "Iberian Wolf",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "jackrabbit": {
+   "class": 1,
+   "harvest_hash": 2318294449,
+   "log_hash": 2132195963,
+   "name": "White-Tailed Jackrabbit",
+   "reserves": [
+    "layton_lake_district"
+   ]
+  },
+  "jaguar": {
+   "class": 6,
+   "harvest_hash": 4107378818,
+   "log_hash": 792198770,
+   "name": "Jaguar",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "javan_rusa": {
+   "class": 5,
+   "harvest_hash": 3743923312,
+   "log_hash": 3860109856,
+   "name": "Javan Rusa",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "lesser_kudu": {
+   "class": 4,
+   "harvest_hash": 739603151,
+   "log_hash": 1333330573,
+   "name": "Lesser Kudu",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "lion": {
+   "class": 9,
+   "harvest_hash": 2144372196,
+   "log_hash": 2250985392,
+   "name": "Lion",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "magpie_goose": {
+   "class": 1,
+   "harvest_hash": 45047138,
+   "log_hash": 2024290900,
+   "name": "Magpie Goose",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "mallard": {
+   "class": 1,
+   "harvest_hash": 708332947,
+   "log_hash": 3308951053,
+   "name": "Mallard",
+   "reserves": [
+    "alberta",
+    "finland",
+    "layton_lake_district",
+    "nh",
+    "nz",
+    "sh"
+   ]
+  },
+  "manitoban_elk": {
+   "class": 7,
+   "harvest_hash": 696543115,
+   "log_hash": 2530702743,
+   "name": "Manitoban Elk",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "mexican_bobcat": {
+   "class": 2,
+   "harvest_hash": 86160106,
+   "log_hash": 980043984,
+   "name": "Mexican Bobcat",
+   "reserves": [
+    "mexico"
+   ]
+  },
+  "moose": {
+   "class": 8,
+   "harvest_hash": 3355298898,
+   "log_hash": 4205700664,
+   "name": "Moose",
+   "reserves": [
+    "alberta",
+    "finland",
+    "layton_lake_district",
+    "nh",
+    "nz",
+    "siberia",
+    "yukon"
+   ]
+  },
+  "mountain_goat": {
+   "class": 4,
+   "harvest_hash": 961559569,
+   "log_hash": 3967737223,
+   "name": "Mountain Goat",
+   "reserves": [
+    "alberta",
+    "rockies"
+   ]
+  },
+  "mountain_hare": {
+   "class": 1,
+   "harvest_hash": 669198204,
+   "log_hash": 1275024827,
+   "name": "Mountain Hare",
+   "reserves": [
+    "finland",
+    "scotland"
+   ]
+  },
+  "mule_deer": {
+   "class": 5,
+   "harvest_hash": 1658147442,
+   "log_hash": 91307557,
+   "name": "Mule Deer",
+   "reserves": [
+    "alberta",
+    "mexico",
+    "patagonia",
+    "rockies"
+   ]
+  },
+  "nilgai": {
+   "class": 6,
+   "harvest_hash": 105253922,
+   "log_hash": 68705222,
+   "name": "Nilgai",
+   "reserves": [
+    "nepal",
+    "texas"
+   ]
+  },
+  "north_american_beaver": {
+   "class": 2,
+   "harvest_hash": 1488750490,
+   "log_hash": 1684250325,
+   "name": "North American Beaver",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "northern_bobwhite_quail": {
+   "class": 1,
+   "harvest_hash": 297382810,
+   "log_hash": 1286837284,
+   "name": "Bobwhite Quail",
+   "reserves": [
+    "delta",
+    "nh"
+   ]
+  },
+  "northern_pintail": {
+   "class": 1,
+   "harvest_hash": 2702277500,
+   "log_hash": 2756457758,
+   "name": "Northern Pintail",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "northern_red_muntjac": {
+   "class": 2,
+   "harvest_hash": 3633450891,
+   "log_hash": 2929828938,
+   "name": "Northern Red Muntjac",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "ocelot": {
+   "class": 2,
+   "harvest_hash": 199378106,
+   "log_hash": 1474107190,
+   "name": "Ocelot",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "pere_davids_deer": {
+   "class": 6,
+   "harvest_hash": 3059712197,
+   "log_hash": 2632555769,
+   "name": "P\u00e8re DAVID'S Deer",
+   "reserves": [
+    "texas"
+   ]
+  },
+  "pheasant": {
+   "class": 1,
+   "harvest_hash": 1232540417,
+   "log_hash": 2733053912,
+   "name": "Ring-Necked Pheasant",
+   "reserves": [
+    "alberta",
+    "hirschfelden",
+    "iberia",
+    "mexico",
+    "nh",
+    "scotland",
+    "sh"
+   ]
+  },
+  "plains_bison": {
+   "class": 9,
+   "harvest_hash": 3392647375,
+   "log_hash": 18883433,
+   "name": "Plains Bison",
+   "reserves": [
+    "rockies",
+    "texas",
+    "yukon"
+   ]
+  },
+  "prong_horn": {
+   "class": 3,
+   "harvest_hash": 3510392202,
+   "log_hash": 657009845,
+   "name": "Pronghorn",
+   "reserves": [
+    "alberta",
+    "mexico",
+    "rockies",
+    "texas"
+   ]
+  },
+  "puma": {
+   "class": 5,
+   "harvest_hash": 3175534155,
+   "log_hash": 1497459540,
+   "name": "Puma",
+   "reserves": [
+    "patagonia",
+    "peru",
+    "rockies"
+   ]
+  },
+  "raccoon": {
+   "class": 2,
+   "harvest_hash": 1533432018,
+   "log_hash": 2788219112,
+   "name": "Common Raccoon",
+   "reserves": [
+    "delta",
+    "nh",
+    "sh"
+   ]
+  },
+  "raccoon_dog": {
+   "class": 2,
+   "harvest_hash": 978135319,
+   "log_hash": 551670028,
+   "name": "Raccoon Dog",
+   "reserves": [
+    "finland",
+    "sh"
+   ]
+  },
+  "red_deer": {
+   "class": 6,
+   "harvest_hash": 2484677836,
+   "log_hash": 653959062,
+   "name": "Red Deer",
+   "reserves": [
+    "australia",
+    "hirschfelden",
+    "iberia",
+    "nz",
+    "patagonia",
+    "scotland"
+   ]
+  },
+  "red_fox": {
+   "class": 2,
+   "harvest_hash": 1857749539,
+   "log_hash": 4035089318,
+   "name": "Red Fox",
+   "reserves": [
+    "australia",
+    "hirschfelden",
+    "nh",
+    "scotland",
+    "sh",
+    "yukon"
+   ]
+  },
+  "red_grouse": {
+   "class": 1,
+   "harvest_hash": 3073450964,
+   "log_hash": 3671984443,
+   "name": "Red Grouse",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "reindeer": {
+   "class": 6,
+   "harvest_hash": 79097194,
+   "log_hash": 2478618166,
+   "name": "Mountain Reindeer",
+   "reserves": [
+    "siberia"
+   ]
+  },
+  "rio_grande_turkey": {
+   "class": 1,
+   "harvest_hash": 4124182930,
+   "log_hash": 1958373742,
+   "name": "Rio Grande Turkey",
+   "reserves": [
+    "mexico",
+    "texas"
+   ]
+  },
+  "rock_ptarmigan": {
+   "class": 1,
+   "harvest_hash": 3059964415,
+   "log_hash": 1559190513,
+   "name": "Rock Ptarmigan",
+   "reserves": [
+    "finland"
+   ]
+  },
+  "rockymountain_elk": {
+   "class": 7,
+   "harvest_hash": 1162399024,
+   "log_hash": 1845790402,
+   "name": "Rocky Mountain Elk",
+   "reserves": [
+    "rockies",
+    "texas"
+   ]
+  },
+  "roe_deer": {
+   "class": 3,
+   "harvest_hash": 2160181495,
+   "log_hash": 2517363987,
+   "name": "Roe Deer",
+   "reserves": [
+    "hirschfelden",
+    "iberia",
+    "scotland"
+   ]
+  },
+  "ronda_ibex": {
+   "class": 4,
+   "harvest_hash": 758229598,
+   "log_hash": 4150395648,
+   "name": "Ronda Ibex",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "roosevelt_elk": {
+   "class": 7,
+   "harvest_hash": 1069604981,
+   "log_hash": 2735756462,
+   "name": "Roosevelt Elk",
+   "reserves": [
+    "layton_lake_district"
+   ]
+  },
+  "saltwater_crocodile": {
+   "class": 8,
+   "harvest_hash": 1443188410,
+   "log_hash": 2731264150,
+   "name": "Saltwater Crocodile",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "sambar": {
+   "class": 7,
+   "harvest_hash": 3707360777,
+   "log_hash": 3984384866,
+   "name": "Sambar",
+   "reserves": [
+    "australia",
+    "texas"
+   ]
+  },
+  "scimitar_horned_oryx": {
+   "class": 6,
+   "harvest_hash": 485453871,
+   "log_hash": 692623433,
+   "name": "Scimitar-Horned Oryx",
+   "reserves": [
+    "texas"
+   ]
+  },
+  "scrub_hare": {
+   "class": 1,
+   "harvest_hash": 2709219533,
+   "log_hash": 2655312513,
+   "name": "Scrub Hare",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "siberian_musk_deer": {
+   "class": 2,
+   "harvest_hash": 2037656564,
+   "log_hash": 2311733206,
+   "name": "Siberian Musk Deer",
+   "reserves": [
+    "siberia"
+   ]
+  },
+  "sidestriped_jackal": {
+   "class": 2,
+   "harvest_hash": 3544444376,
+   "log_hash": 1466972895,
+   "name": "Side-Striped Jackal",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "sika_deer": {
+   "class": 4,
+   "harvest_hash": 1888760169,
+   "log_hash": 3854463892,
+   "name": "Sika Deer",
+   "reserves": [
+    "nz",
+    "scotland"
+   ]
+  },
+  "snow_goose": {
+   "class": 1,
+   "harvest_hash": 1805182673,
+   "log_hash": 849244216,
+   "name": "Snow Goose",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "snow_leopard": {
+   "class": 4,
+   "harvest_hash": 3397098176,
+   "log_hash": 1547685063,
+   "name": "Snow Leopard",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "south_american_tapir": {
+   "class": 6,
+   "harvest_hash": 3143853065,
+   "log_hash": 280076940,
+   "name": "South American Tapir",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "southeastern_ibex": {
+   "class": 4,
+   "harvest_hash": 3067869689,
+   "log_hash": 64820688,
+   "name": "Southeastern Spanish Ibex",
+   "reserves": [
+    "iberia"
+   ]
+  },
+  "spectacled_bear": {
+   "class": 6,
+   "harvest_hash": 3243746079,
+   "log_hash": 1281465618,
+   "name": "Spectacled Bear",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "springbok": {
+   "class": 3,
+   "harvest_hash": 410999980,
+   "log_hash": 2932471265,
+   "name": "Springbok",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "stubble_quail": {
+   "class": 1,
+   "harvest_hash": 3616116273,
+   "log_hash": 363162730,
+   "name": "Stubble Quail",
+   "reserves": [
+    "australia"
+   ]
+  },
+  "tahr": {
+   "class": 4,
+   "harvest_hash": 2419018826,
+   "log_hash": 3914599273,
+   "name": "Himalayan Tahr",
+   "reserves": [
+    "nepal",
+    "nz"
+   ]
+  },
+  "taruca": {
+   "class": 3,
+   "harvest_hash": 569833265,
+   "log_hash": 1421519550,
+   "name": "Taruca",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "tibetan_fox": {
+   "class": 2,
+   "harvest_hash": 3151952109,
+   "log_hash": 3556481079,
+   "name": "Tibetan Fox",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "tufted_duck": {
+   "class": 1,
+   "harvest_hash": 2972356449,
+   "log_hash": 3669664375,
+   "name": "Tufted Duck",
+   "reserves": [
+    "finland",
+    "sh"
+   ]
+  },
+  "tundra_bean_goose": {
+   "class": 1,
+   "harvest_hash": 1410058444,
+   "log_hash": 3496248205,
+   "name": "Tundra Bean Goose",
+   "reserves": [
+    "finland",
+    "sh"
+   ]
+  },
+  "vicuna": {
+   "class": 3,
+   "harvest_hash": 3700254543,
+   "log_hash": 237922851,
+   "name": "Vicu\u00f1a",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "warthog": {
+   "class": 4,
+   "harvest_hash": 1193992673,
+   "log_hash": 1641121368,
+   "name": "Warthog",
+   "reserves": [
+    "africa"
+   ]
+  },
+  "water_buffalo": {
+   "class": 9,
+   "harvest_hash": 3108411102,
+   "log_hash": 3334704880,
+   "name": "Water Buffalo",
+   "reserves": [
+    "nepal",
+    "patagonia"
+   ]
+  },
+  "western_capercaillie": {
+   "class": 1,
+   "harvest_hash": 518046304,
+   "log_hash": 1383761304,
+   "name": "Western Capercaillie",
+   "reserves": [
+    "finland",
+    "scotland",
+    "siberia"
+   ]
+  },
+  "western_mountain_coati": {
+   "class": 1,
+   "harvest_hash": 2203017781,
+   "log_hash": 1558721172,
+   "name": "Western Mountain Coati",
+   "reserves": [
+    "peru"
+   ]
+  },
+  "whitetail_deer": {
+   "class": 4,
+   "harvest_hash": 1873058536,
+   "log_hash": 1124598738,
+   "name": "Whitetail Deer",
+   "reserves": [
+    "alberta",
+    "delta",
+    "finland",
+    "layton_lake_district",
+    "mexico",
+    "nh",
+    "peru",
+    "texas"
+   ]
+  },
+  "wild_boar": {
+   "class": 5,
+   "harvest_hash": 677744810,
+   "log_hash": 1670486158,
+   "name": "Wild Boar",
+   "reserves": [
+    "hirschfelden",
+    "iberia",
+    "scotland",
+    "siberia"
+   ]
+  },
+  "wild_haggis": {
+   "class": 2,
+   "harvest_hash": 858543247,
+   "log_hash": 2875570732,
+   "name": "Wild Haggis",
+   "reserves": [
+    "scotland"
+   ]
+  },
+  "wild_hog": {
+   "class": 5,
+   "harvest_hash": 4149738203,
+   "log_hash": 2778944235,
+   "name": "Wild Hog",
+   "reserves": [
+    "delta",
+    "texas"
+   ]
+  },
+  "wild_turkey": {
+   "class": 1,
+   "harvest_hash": 3614641325,
+   "log_hash": 1242189471,
+   "name": "Merriam Turkey",
+   "reserves": [
+    "layton_lake_district",
+    "nz",
+    "rockies"
+   ]
+  },
+  "wild_yak": {
+   "class": 9,
+   "harvest_hash": 684196870,
+   "log_hash": 637408862,
+   "name": "Wild Yak",
+   "reserves": [
+    "nepal"
+   ]
+  },
+  "willow_ptarmigan": {
+   "class": 1,
+   "harvest_hash": 2192759467,
+   "log_hash": 390282205,
+   "name": "Willow Ptarmigan",
+   "reserves": [
+    "finland"
+   ]
+  },
+  "wood_bison": {
+   "class": 9,
+   "harvest_hash": 2412180197,
+   "log_hash": 1012737933,
+   "name": "Wood Bison",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "wood_duck": {
+   "class": 1,
+   "harvest_hash": 1160080144,
+   "log_hash": 3935394829,
+   "name": "Wood Duck",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "woodland_caribou": {
+   "class": 6,
+   "harvest_hash": 3246755727,
+   "log_hash": 3927060704,
+   "name": "Woodland Caribou",
+   "reserves": [
+    "alberta"
+   ]
+  },
+  "woolly_hare": {
+   "class": 1,
+   "harvest_hash": 1814885626,
+   "log_hash": 151169491,
+   "name": "Woolly Hare",
+   "reserves": [
+    "nepal"
+   ]
+  }
+ }
+}

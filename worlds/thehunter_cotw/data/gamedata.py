@@ -21,8 +21,9 @@ class Reserve:
     key: str
     name: str
     reserve_id: int
-    region_hash: Optional[int]
+    region_hashes: FrozenSet[int]
     dlc: str
+    towers: int = 0
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,7 @@ class GameData:
         self._sp_harvest = {s.harvest_hash: s.key for s in self.species.values()}
         self._sp_log = {s.log_hash: s.key for s in self.species.values() if s.log_hash is not None}
         self._res_id = {r.reserve_id: r.key for r in self.reserves.values()}
-        self._res_region = {r.region_hash: r.key for r in self.reserves.values() if r.region_hash is not None}
+        self._res_region = {h: r.key for r in self.reserves.values() for h in r.region_hashes}
 
     def by_hash(self, h: int) -> Optional[str]:
         return self._by_hash.get(h)
@@ -93,7 +94,7 @@ def load_gamedata() -> GameData:
     sp = {k: Species(k, v["name"], v["harvest_hash"], v.get("log_hash"), v["class"],
                      frozenset(v["reserves"]), v.get("max_medal", 0))
           for k, v in _load("species.json")["species"].items()}
-    rs = {k: Reserve(k, v["name"], v["reserve_id"], v.get("region_hash"), v["dlc"])
+    rs = {k: Reserve(k, v["name"], v["reserve_id"], frozenset(v["region_hashes"]), v["dlc"], v.get("towers", 0))
           for k, v in _load("reserves.json")["reserves"].items()}
     eq = _load("equipment.json")
     weapons = {k: Equip(k, v["name"], v["hash"], v["dlc"], v["price"]) for k, v in eq["weapons"].items()}

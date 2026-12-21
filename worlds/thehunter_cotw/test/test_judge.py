@@ -13,7 +13,7 @@ def data():
     return GameData(
         species={"saltwater_crocodile": Species("saltwater_crocodile", "Saltwater Crocodile", CROC_H, CROC_LOG, 8,
                                                 frozenset({"emerald_coast"}))},
-        reserves={"emerald_coast": Reserve("emerald_coast", "Emerald Coast", 16, EMERALD_REGION, "australia")},
+        reserves={"emerald_coast": Reserve("emerald_coast", "Emerald Coast", 16, frozenset({EMERALD_REGION}), "australia")},
         weapons={"arzyna": Equip("arzyna", "Arzyna .300 Mag Tactical", ARZYNA, "base", 0),
                  "rifle22": Equip("rifle22", ".22 Rifle", RIFLE22, "base", 0)},
         ammo={"pt300": Ammo("pt300", ".300 Magnum Polymer-Tip Bullet", PT300, "base", 950, frozenset({"arzyna"}))},

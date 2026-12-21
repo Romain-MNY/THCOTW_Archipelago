@@ -19,7 +19,15 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 
 **Rule chosen:** a tower is claimed when stat 2431309712 increases. Credit goes to the reserve whose `found_icons_<reserve_id>` gained a State-2 icon in the same tick, or to the player's current reserve if that is unclear. Locations are numbered per reserve: "Tower: <Reserve> <n>", n = 1..codex tower count. The fresh New Game profile starts at 0.
 
-## Step 2 — Medal mapping: PENDING (needs real kills)
+## Step 2 — Medal mapping (in progress)
+| Date | Species | Shown medal | ScoreRank / log TrophyScore | Score | Integrity |
+|---|---|---|---|---|---|
+| 2026-12-20 | Saltwater croc | bronze (earlier session) | 3 | 335 | 0 |
+| 2026-12-21 | Saltwater croc | SILVER (screenshot) | 2 | 845.23 | 8 (vital organ icon red) |
+| 2026-12-21 | Saltwater croc | SILVER (screenshot, all 4 icons green) | 2 | 751.30 | 0 (log only; LastHarvest already overwritten by the next kill) |
+| 2026-12-21 | Saltwater croc | silver (not shown) | 2 | 661.86 | 0, 2 shots |
+- A failed harvest check seems to lower the medal: 845 shows silver, while an earlier 765 croc is rank 1. The judge uses the shown rank.
+- Integrity is non-zero on failure; 8 = the vital-organ icon (the first croc's 1 was a different icon).
 ## Step 4 — Multiplayer detection: FOUND
 - Multiplayer (private hosted lobby): the game process owns **UDP 0.0.0.0:7777**.
 - Single-player (New Game session): the game process owns **no UDP socket** (only 17 TCP :443 connections).

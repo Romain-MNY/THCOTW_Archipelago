@@ -1,0 +1,2762 @@
+{
+ "ammo": {
+  "equipment_ammo_10ga_bird_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1567320632,
+   "name": "10 Ga Brass Birdshot",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_la_shotgun_1887_01",
+    "equipment_weapon_la_shotgun_1887_02",
+    "equipment_weapon_la_shotgun_1887_03"
+   ]
+  },
+  "equipment_ammo_10ga_bp_bird_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 215540462,
+   "name": "10 Ga Bp Birdshot",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_sbs_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_bp_buck_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 1981845933,
+   "name": "10 Ga Bp Buckshot",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_sbs_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_bp_slug_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 6,
+   "dlc": "base",
+   "hash": 1700821922,
+   "name": "10 Ga Bp Slug",
+   "price": 900,
+   "weapons": [
+    "equipment_weapon_sbs_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_buck_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3722018458,
+   "name": "10 Ga Brass Buckshot",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_la_shotgun_1887_01",
+    "equipment_weapon_la_shotgun_1887_02",
+    "equipment_weapon_la_shotgun_1887_03"
+   ]
+  },
+  "equipment_ammo_10ga_plastic_bird_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1342268546,
+   "name": "10 Ga Plastic Birdshot",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_10ga_01",
+    "equipment_weapon_sa_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_plastic_buck_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3048769342,
+   "name": "10 Ga Plastic Buckshot",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_10ga_01",
+    "equipment_weapon_sa_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_plastic_slug_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 6,
+   "dlc": "base",
+   "hash": 3911989946,
+   "name": "10 Ga Plastic Slug",
+   "price": 950,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_10ga_01",
+    "equipment_weapon_sa_shotgun_10ga_01"
+   ]
+  },
+  "equipment_ammo_10ga_slug_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 6,
+   "dlc": "base",
+   "hash": 197077119,
+   "name": "10 Ga Brass Slug",
+   "price": 950,
+   "weapons": [
+    "equipment_weapon_la_shotgun_1887_01",
+    "equipment_weapon_la_shotgun_1887_02",
+    "equipment_weapon_la_shotgun_1887_03"
+   ]
+  },
+  "equipment_ammo_10mm_fn_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1638999930,
+   "name": "10MM Auto Hard Cast Flat Nose",
+   "price": 350,
+   "weapons": [
+    "equipment_weapon_pistol_10mm_01",
+    "equipment_weapon_pistol_10mm_02"
+   ]
+  },
+  "equipment_ammo_10mm_jhp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1661530455,
+   "name": "10MM Auto Jacketed Hollow Point",
+   "price": 280,
+   "weapons": [
+    "equipment_weapon_pistol_10mm_01",
+    "equipment_weapon_pistol_10mm_02"
+   ]
+  },
+  "equipment_ammo_12ga_bird_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 236951054,
+   "name": "12 Ga Birdshot",
+   "price": 180,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_12ga_01",
+    "equipment_weapon_ou_shotgun_12ga_02",
+    "equipment_weapon_ou_shotgun_12ga_03",
+    "equipment_weapon_pa_shotgun_12ga_01",
+    "equipment_weapon_rifle_br_combination_01",
+    "equipment_weapon_sa_shotgun_12ga_type2_01"
+   ]
+  },
+  "equipment_ammo_12ga_buck_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 3204920558,
+   "name": "12 Ga Buckshot",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_12ga_01",
+    "equipment_weapon_ou_shotgun_12ga_02",
+    "equipment_weapon_ou_shotgun_12ga_03",
+    "equipment_weapon_pa_shotgun_12ga_01",
+    "equipment_weapon_rifle_br_combination_01",
+    "equipment_weapon_sa_shotgun_12ga_type2_01"
+   ]
+  },
+  "equipment_ammo_12ga_slug_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 1060532558,
+   "name": "12 Ga Slug",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_ou_shotgun_12ga_01",
+    "equipment_weapon_ou_shotgun_12ga_02",
+    "equipment_weapon_ou_shotgun_12ga_03",
+    "equipment_weapon_pa_shotgun_12ga_01",
+    "equipment_weapon_rifle_br_combination_01",
+    "equipment_weapon_sa_shotgun_12ga_type2_01"
+   ]
+  },
+  "equipment_ammo_16ga_bird_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 2126967251,
+   "name": "16 Ga Birdshot",
+   "price": 180,
+   "weapons": [
+    "equipment_weapon_drilling_combination_01",
+    "equipment_weapon_drilling_combination_02",
+    "equipment_weapon_drilling_combination_03",
+    "equipment_weapon_pa_shotgun_1897_16ga_01",
+    "equipment_weapon_pa_shotgun_1897_16ga_02",
+    "equipment_weapon_pa_shotgun_1897_16ga_03"
+   ]
+  },
+  "equipment_ammo_16ga_buck_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 846765606,
+   "name": "16 Ga Buckshot",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_drilling_combination_01",
+    "equipment_weapon_drilling_combination_02",
+    "equipment_weapon_drilling_combination_03",
+    "equipment_weapon_pa_shotgun_1897_16ga_01",
+    "equipment_weapon_pa_shotgun_1897_16ga_02",
+    "equipment_weapon_pa_shotgun_1897_16ga_03"
+   ]
+  },
+  "equipment_ammo_16ga_slug_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2652823397,
+   "name": "16 Ga Slug",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_drilling_combination_01",
+    "equipment_weapon_drilling_combination_02",
+    "equipment_weapon_drilling_combination_03",
+    "equipment_weapon_pa_shotgun_1897_16ga_01",
+    "equipment_weapon_pa_shotgun_1897_16ga_02",
+    "equipment_weapon_pa_shotgun_1897_16ga_03"
+   ]
+  },
+  "equipment_ammo_17mr_hp_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 3563995603,
+   "name": ".17HMR Polymer-Tip Bullet",
+   "price": 210,
+   "weapons": [
+    "equipment_weapon_ba_rifle_17mr_01"
+   ]
+  },
+  "equipment_ammo_17mr_jhp_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 758563295,
+   "name": ".17HMR Full Metal Jacket Bullet",
+   "price": 210,
+   "weapons": [
+    "equipment_weapon_ba_rifle_17mr_01"
+   ]
+  },
+  "equipment_ammo_20ga_bird_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1642705902,
+   "name": "20 Ga Birdshot",
+   "price": 150,
+   "weapons": [
+    "equipment_weapon_sa_shotgun_20ga_01",
+    "equipment_weapon_sa_shotgun_20ga_02",
+    "equipment_weapon_sa_shotgun_20ga_03",
+    "equipment_weapon_sa_shotgun_20ga_04",
+    "equipment_weapon_sa_shotgun_20ga_05",
+    "equipment_weapon_sa_shotgun_20ga_06",
+    "equipment_weapon_sbs_shotgun_20ga_01",
+    "equipment_weapon_sbs_shotgun_20ga_02",
+    "equipment_weapon_sbs_shotgun_20ga_03",
+    "equipment_weapon_sbs_shotgun_20ga_04"
+   ]
+  },
+  "equipment_ammo_20ga_buck_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1067153776,
+   "name": "20 Ga Buckshot",
+   "price": 500,
+   "weapons": [
+    "equipment_weapon_sa_shotgun_20ga_01",
+    "equipment_weapon_sa_shotgun_20ga_02",
+    "equipment_weapon_sa_shotgun_20ga_03",
+    "equipment_weapon_sa_shotgun_20ga_04",
+    "equipment_weapon_sa_shotgun_20ga_05",
+    "equipment_weapon_sa_shotgun_20ga_06",
+    "equipment_weapon_sbs_shotgun_20ga_01",
+    "equipment_weapon_sbs_shotgun_20ga_02",
+    "equipment_weapon_sbs_shotgun_20ga_03",
+    "equipment_weapon_sbs_shotgun_20ga_04"
+   ]
+  },
+  "equipment_ammo_20ga_slug_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3198516142,
+   "name": "20 Ga Slug",
+   "price": 800,
+   "weapons": [
+    "equipment_weapon_sa_shotgun_20ga_01",
+    "equipment_weapon_sa_shotgun_20ga_02",
+    "equipment_weapon_sa_shotgun_20ga_03",
+    "equipment_weapon_sa_shotgun_20ga_04",
+    "equipment_weapon_sa_shotgun_20ga_05",
+    "equipment_weapon_sa_shotgun_20ga_06",
+    "equipment_weapon_sbs_shotgun_20ga_01",
+    "equipment_weapon_sbs_shotgun_20ga_02",
+    "equipment_weapon_sbs_shotgun_20ga_03",
+    "equipment_weapon_sbs_shotgun_20ga_04"
+   ]
+  },
+  "equipment_ammo_20ga_steelbird_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1112706096,
+   "name": "20 Ga Steel Birdshot",
+   "price": 150,
+   "weapons": [
+    "equipment_weapon_sa_shotgun_20ga_01",
+    "equipment_weapon_sa_shotgun_20ga_02",
+    "equipment_weapon_sa_shotgun_20ga_03",
+    "equipment_weapon_sa_shotgun_20ga_04",
+    "equipment_weapon_sa_shotgun_20ga_05",
+    "equipment_weapon_sa_shotgun_20ga_06",
+    "equipment_weapon_sbs_shotgun_20ga_01",
+    "equipment_weapon_sbs_shotgun_20ga_02",
+    "equipment_weapon_sbs_shotgun_20ga_03",
+    "equipment_weapon_sbs_shotgun_20ga_04"
+   ]
+  },
+  "equipment_ammo_223_pt_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2617739872,
+   "name": ".223 Polymer-Tip Bullet",
+   "price": 350,
+   "weapons": [
+    "equipment_weapon_ba_rifle_223_01",
+    "equipment_weapon_sa_rifle_ar15_223_01",
+    "equipment_weapon_sa_rifle_ar15_223_02"
+   ]
+  },
+  "equipment_ammo_223_sp_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 279040483,
+   "name": ".223 Soft-Point Bullet",
+   "price": 220,
+   "weapons": [
+    "equipment_weapon_ba_rifle_223_01",
+    "equipment_weapon_sa_rifle_ar15_223_01",
+    "equipment_weapon_sa_rifle_ar15_223_02"
+   ]
+  },
+  "equipment_ammo_22_250_pt_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 247508536,
+   "name": ".22-250 Polymer-Tip Bullet",
+   "price": 375,
+   "weapons": [
+    "equipment_weapon_ba_rifle_22_250_01"
+   ]
+  },
+  "equipment_ammo_22_250_sp_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1187923076,
+   "name": ".22-250 Soft-Point Bullet",
+   "price": 230,
+   "weapons": [
+    "equipment_weapon_ba_rifle_22_250_01"
+   ]
+  },
+  "equipment_ammo_22h_pt_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 2956249701,
+   "name": ".22H Polymer-Tip Bullet",
+   "price": 300,
+   "weapons": [
+    "equipment_weapon_ba_rifle_22h_01",
+    "equipment_weapon_ba_rifle_22h_02",
+    "equipment_weapon_ba_rifle_22h_03"
+   ]
+  },
+  "equipment_ammo_22h_sp_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1049073426,
+   "name": ".22H Soft-Point Bullet",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_ba_rifle_22h_01",
+    "equipment_weapon_ba_rifle_22h_02",
+    "equipment_weapon_ba_rifle_22h_03"
+   ]
+  },
+  "equipment_ammo_22lr_jhp_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1459668542,
+   "name": ".22LR Jacketed Hollow-Point Bullet",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_pistol_sa_22_01",
+    "equipment_weapon_pistol_sa_22_02",
+    "equipment_weapon_pistol_sa_22_03",
+    "equipment_weapon_sa_rifle_22lr_01",
+    "equipment_weapon_sa_rifle_22lr_02",
+    "equipment_weapon_sa_rifle_ar15_22lr_01",
+    "equipment_weapon_sa_rifle_ar15_22lr_02"
+   ]
+  },
+  "equipment_ammo_22lr_pt_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 2750686191,
+   "name": ".22LR Truncated Cone Bullet",
+   "price": 250,
+   "weapons": [
+    "equipment_weapon_pistol_sa_22_01",
+    "equipment_weapon_pistol_sa_22_02",
+    "equipment_weapon_pistol_sa_22_03",
+    "equipment_weapon_sa_rifle_22lr_01",
+    "equipment_weapon_sa_rifle_22lr_02",
+    "equipment_weapon_sa_rifle_ar15_22lr_01",
+    "equipment_weapon_sa_rifle_ar15_22lr_02"
+   ]
+  },
+  "equipment_ammo_22m_hp_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 900312945,
+   "name": ".22 Mag Hollow-Point Bullet",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_la_rifle_22m_01",
+    "equipment_weapon_rifle_br_combination_01"
+   ]
+  },
+  "equipment_ammo_22m_jhp_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 2762118213,
+   "name": ".22 Mag Jacketed Hollow-Point Bullet",
+   "price": 220,
+   "weapons": [
+    "equipment_weapon_la_rifle_22m_01",
+    "equipment_weapon_rifle_br_combination_01"
+   ]
+  },
+  "equipment_ammo_243_pt_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2527171642,
+   "name": ".243 Polymer-Tip Bullet",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_ba_rifle_243_01",
+    "equipment_weapon_pistol_ss_243_01",
+    "equipment_weapon_pistol_ss_243_02"
+   ]
+  },
+  "equipment_ammo_243_sp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2081045029,
+   "name": ".243 Soft-Point Bullet",
+   "price": 0,
+   "weapons": [
+    "equipment_weapon_ba_rifle_243_01",
+    "equipment_weapon_pistol_ss_243_01",
+    "equipment_weapon_pistol_ss_243_02"
+   ]
+  },
+  "equipment_ammo_257_pt_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 191686724,
+   "name": ".257 Polymer-Tip Bullet",
+   "price": 670,
+   "weapons": [
+    "equipment_weapon_pa_rifle_257_01"
+   ]
+  },
+  "equipment_ammo_257_sp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2727501751,
+   "name": ".257 Soft-Point Bullet",
+   "price": 490,
+   "weapons": [
+    "equipment_weapon_pa_rifle_257_01"
+   ]
+  },
+  "equipment_ammo_25_06_pt_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 3909428287,
+   "name": ".25-06 Polymer-Tip Bullet",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_ba_rifle_25_06_01"
+   ]
+  },
+  "equipment_ammo_25_06_sp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 3546490604,
+   "name": ".25-06 Soft-Point Bullet",
+   "price": 450,
+   "weapons": [
+    "equipment_weapon_ba_rifle_25_06_01"
+   ]
+  },
+  "equipment_ammo_270_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 883458795,
+   "name": ".270 Polymer-Tip Bullet",
+   "price": 700,
+   "weapons": [
+    "equipment_weapon_ba_rifle_270_01",
+    "equipment_weapon_ba_rifle_270_02",
+    "equipment_weapon_ba_rifle_270_03"
+   ]
+  },
+  "equipment_ammo_270_sp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3233196944,
+   "name": ".270 Soft-Point Bullet",
+   "price": 440,
+   "weapons": [
+    "equipment_weapon_ba_rifle_270_01",
+    "equipment_weapon_ba_rifle_270_02",
+    "equipment_weapon_ba_rifle_270_03"
+   ]
+  },
+  "equipment_ammo_3006_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 549648752,
+   "name": ".30-06 Polymer-Tip Bullet",
+   "price": 850,
+   "weapons": [
+    "equipment_weapon_ba_rifle_3006_01",
+    "equipment_weapon_ba_rifle_3006_02",
+    "equipment_weapon_ba_rifle_3006_03",
+    "equipment_weapon_sa_rifle_30_06_01",
+    "equipment_weapon_sa_rifle_m1_garand_01",
+    "equipment_weapon_sa_rifle_m1_garand_02",
+    "equipment_weapon_sa_rifle_m1_garand_03"
+   ]
+  },
+  "equipment_ammo_3006_sp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2062266825,
+   "name": ".30-06 Soft-Point Bullet",
+   "price": 590,
+   "weapons": [
+    "equipment_weapon_ba_rifle_3006_01",
+    "equipment_weapon_ba_rifle_3006_02",
+    "equipment_weapon_ba_rifle_3006_03",
+    "equipment_weapon_sa_rifle_30_06_01",
+    "equipment_weapon_sa_rifle_m1_garand_01",
+    "equipment_weapon_sa_rifle_m1_garand_02",
+    "equipment_weapon_sa_rifle_m1_garand_03"
+   ]
+  },
+  "equipment_ammo_300_pt_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 4250795206,
+   "name": "7.62X35MM Polymer-Tip Bullet",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_ba_rifle_300_01"
+   ]
+  },
+  "equipment_ammo_300_sp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 2274520439,
+   "name": "7.62X35MM Soft-Point Bullet",
+   "price": 350,
+   "weapons": [
+    "equipment_weapon_ba_rifle_300_01"
+   ]
+  },
+  "equipment_ammo_300wby_pt_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 1763087831,
+   "name": ".300 Magnum Polymer-Tip Bullet",
+   "price": 950,
+   "weapons": [
+    "equipment_weapon_ba_rifle_300_wby_01",
+    "equipment_weapon_ba_rifle_300_wby_02",
+    "equipment_weapon_ba_rifle_300_wby_03",
+    "equipment_weapon_ba_rifle_300_wby_04",
+    "equipment_weapon_sa_rifle_ar15_300_01"
+   ]
+  },
+  "equipment_ammo_300wby_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 3668841130,
+   "name": ".300 Magnum Soft Point Bullet",
+   "price": 720,
+   "weapons": [
+    "equipment_weapon_ba_rifle_300_wby_01",
+    "equipment_weapon_ba_rifle_300_wby_02",
+    "equipment_weapon_ba_rifle_300_wby_03",
+    "equipment_weapon_ba_rifle_300_wby_04",
+    "equipment_weapon_sa_rifle_ar15_300_01"
+   ]
+  },
+  "equipment_ammo_3030_hp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1432086748,
+   "name": ".30-30 Hollow-Point Bullet",
+   "price": 480,
+   "weapons": [
+    "equipment_weapon_la_rifle_3030_01",
+    "equipment_weapon_la_rifle_3030_type2_01"
+   ]
+  },
+  "equipment_ammo_3030_sprn_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2596467586,
+   "name": ".30-30 Soft-Point Round Nose Bullet",
+   "price": 220,
+   "weapons": [
+    "equipment_weapon_la_rifle_3030_01",
+    "equipment_weapon_la_rifle_3030_type2_01"
+   ]
+  },
+  "equipment_ammo_303_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 1649186140,
+   "name": ".303 British Polymer-Tip Bullet",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_ba_rifle_303_01",
+    "equipment_weapon_ba_rifle_303_02",
+    "equipment_weapon_ba_rifle_303_03"
+   ]
+  },
+  "equipment_ammo_303_sp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 353875598,
+   "name": ".303 British Soft-Point Bullet",
+   "price": 610,
+   "weapons": [
+    "equipment_weapon_ba_rifle_303_01",
+    "equipment_weapon_ba_rifle_303_02",
+    "equipment_weapon_ba_rifle_303_03"
+   ]
+  },
+  "equipment_ammo_308_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 223253719,
+   "name": ".308 Polymer-Tip Bullet",
+   "price": 850,
+   "weapons": [
+    "equipment_weapon_ba_rifle_308_01",
+    "equipment_weapon_sa_rifle_308_01",
+    "equipment_weapon_sa_rifle_ar10_308_01",
+    "equipment_weapon_sa_rifle_ar10_308_02"
+   ]
+  },
+  "equipment_ammo_308_sp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2040752689,
+   "name": ".308 Soft-Point Bullet",
+   "price": 690,
+   "weapons": [
+    "equipment_weapon_ba_rifle_308_01",
+    "equipment_weapon_sa_rifle_308_01",
+    "equipment_weapon_sa_rifle_ar10_308_01",
+    "equipment_weapon_sa_rifle_ar10_308_02"
+   ]
+  },
+  "equipment_ammo_338_pt_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 514351995,
+   "name": ".338 MAG. Polymer-Tip Bullet",
+   "price": 1050,
+   "weapons": [
+    "equipment_weapon_ba_rifle_338_01",
+    "equipment_weapon_ss_rifle_338_01",
+    "equipment_weapon_ss_rifle_338_02"
+   ]
+  },
+  "equipment_ammo_338_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 1986106261,
+   "name": ".338 MAG. Soft-Point Bullet",
+   "price": 790,
+   "weapons": [
+    "equipment_weapon_ba_rifle_338_01",
+    "equipment_weapon_ss_rifle_338_01",
+    "equipment_weapon_ss_rifle_338_02"
+   ]
+  },
+  "equipment_ammo_357m_fnhc_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1505598961,
+   "name": ".357 Flat Nose Hard-Cast Bullet",
+   "price": 350,
+   "weapons": [
+    "equipment_weapon_revolver_357m_01"
+   ]
+  },
+  "equipment_ammo_357m_jhp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 3755577592,
+   "name": ".357 Jacketed Hollow-Point Bullet",
+   "price": 220,
+   "weapons": [
+    "equipment_weapon_revolver_357m_01"
+   ]
+  },
+  "equipment_ammo_375_pt_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 1564873049,
+   "name": ".375 Polymer-Tip Bullet",
+   "price": 950,
+   "weapons": [
+    "equipment_weapon_ba_rifle_375_01"
+   ]
+  },
+  "equipment_ammo_375_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 3201074555,
+   "name": ".375 Soft-Point Bullet",
+   "price": 720,
+   "weapons": [
+    "equipment_weapon_ba_rifle_375_01"
+   ]
+  },
+  "equipment_ammo_410ga_bird_01": {
+   "box_size": 10,
+   "class_max": 1,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 3921212938,
+   "name": ".410 Birdshot",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_revolver_410m_01",
+    "equipment_weapon_revolver_410m_02",
+    "equipment_weapon_revolver_410m_03",
+    "equipment_weapon_ss_shotgun_410_01"
+   ]
+  },
+  "equipment_ammo_410ga_buck_01": {
+   "box_size": 10,
+   "class_max": 3,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1140129935,
+   "name": ".410 Buckshot",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_ss_shotgun_410_01"
+   ]
+  },
+  "equipment_ammo_410ga_slug_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 889797083,
+   "name": ".410 Slug",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_ss_shotgun_410_01"
+   ]
+  },
+  "equipment_ammo_44_40_bp_rnfp_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1130307634,
+   "name": ".44-40 Bp Cowboy Load",
+   "price": 420,
+   "weapons": [
+    "equipment_weapon_revolver_44_40_01"
+   ]
+  },
+  "equipment_ammo_44_40_fmj_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1499080613,
+   "name": ".44-40 Full Metal Jacket",
+   "price": 550,
+   "weapons": [
+    "equipment_weapon_revolver_44_40_01"
+   ]
+  },
+  "equipment_ammo_44m_fnhc_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 3349002689,
+   "name": ".44 Flat Nose Hard-Cast Bullet",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_la_rifle_44_01",
+    "equipment_weapon_revolver_44m_01",
+    "equipment_weapon_revolver_44m_02",
+    "equipment_weapon_revolver_44m_03"
+   ]
+  },
+  "equipment_ammo_44m_jhp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 2590003531,
+   "name": ".44 Jacketed Hollow-Point Bullet",
+   "price": 260,
+   "weapons": [
+    "equipment_weapon_la_rifle_44_01",
+    "equipment_weapon_revolver_44m_01",
+    "equipment_weapon_revolver_44m_02",
+    "equipment_weapon_revolver_44m_03"
+   ]
+  },
+  "equipment_ammo_450_pt_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 434738062,
+   "name": ".450 Polymer-Tip Bullet",
+   "price": 650,
+   "weapons": [
+    "equipment_weapon_ba_rifle_450_01"
+   ]
+  },
+  "equipment_ammo_450_sp_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3354189105,
+   "name": ".450 Soft-Point Bullet",
+   "price": 400,
+   "weapons": [
+    "equipment_weapon_ba_rifle_450_01"
+   ]
+  },
+  "equipment_ammo_454_fnhc_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2221738997,
+   "name": ".454 Flat Nose Hard-Cast Bullet",
+   "price": 770,
+   "weapons": [
+    "equipment_weapon_revolver_454_01",
+    "equipment_weapon_revolver_454_02"
+   ]
+  },
+  "equipment_ammo_454_jhp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 1987046294,
+   "name": ".454 Jacketed Hollow-Point Bullet",
+   "price": 440,
+   "weapons": [
+    "equipment_weapon_revolver_454_01",
+    "equipment_weapon_revolver_454_02"
+   ]
+  },
+  "equipment_ammo_4570_hp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3315815264,
+   "name": ".45-70 Hollow-Point Bullet",
+   "price": 660,
+   "weapons": [
+    "equipment_weapon_la_rifle_4570_01",
+    "equipment_weapon_pistol_ss_4570_01"
+   ]
+  },
+  "equipment_ammo_4570_spfn_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 255350954,
+   "name": ".45-70 Soft-Point Flat Nose Bullet",
+   "price": 390,
+   "weapons": [
+    "equipment_weapon_la_rifle_4570_01",
+    "equipment_weapon_pistol_ss_4570_01"
+   ]
+  },
+  "equipment_ammo_45_90_bp_clfn_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3114429917,
+   "name": ".45-90 Bp Lead Flat Nose",
+   "price": 550,
+   "weapons": [
+    "equipment_weapon_la_rifle_45_90_01"
+   ]
+  },
+  "equipment_ammo_45_90_bp_sl_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 5,
+   "dlc": "base",
+   "hash": 2968643671,
+   "name": ".45-90 Bp Soft Lead",
+   "price": 730,
+   "weapons": [
+    "equipment_weapon_la_rifle_45_90_01"
+   ]
+  },
+  "equipment_ammo_45c_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 2944942451,
+   "name": ".45 Colt Flat Nose Hard-Cast Bullet",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_revolver_410m_01",
+    "equipment_weapon_revolver_410m_02",
+    "equipment_weapon_revolver_410m_03",
+    "equipment_weapon_revolver_45_01",
+    "equipment_weapon_revolver_45_02"
+   ]
+  },
+  "equipment_ammo_45c_fmj_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 4006569640,
+   "name": ".45 Colt Full Metal Jacket",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_revolver_410m_01",
+    "equipment_weapon_revolver_410m_02",
+    "equipment_weapon_revolver_410m_03",
+    "equipment_weapon_revolver_45_01",
+    "equipment_weapon_revolver_45_02"
+   ]
+  },
+  "equipment_ammo_45c_hp_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 694674759,
+   "name": ".45 Hollow-Point Air Rifle Pellet",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_ba_airrifle_45_01"
+   ]
+  },
+  "equipment_ammo_45c_rn_01": {
+   "box_size": 10,
+   "class_max": 4,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 3566665398,
+   "name": ".45 Round Nose Air Rifle Pellet",
+   "price": 300,
+   "weapons": [
+    "equipment_weapon_ba_airrifle_45_01"
+   ]
+  },
+  "equipment_ammo_470ne_fmj_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 9,
+   "dlc": "base",
+   "hash": 304460321,
+   "name": ".470 Nitro Express Full Metal Jacket Bullet",
+   "price": 2660,
+   "weapons": [
+    "equipment_weapon_sxs_rifle_470ne_01",
+    "equipment_weapon_sxs_rifle_470ne_02",
+    "equipment_weapon_sxs_rifle_470ne_03"
+   ]
+  },
+  "equipment_ammo_470ne_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 9,
+   "dlc": "base",
+   "hash": 3382056040,
+   "name": ".470 Nitro Express Soft Point Bullet",
+   "price": 2000,
+   "weapons": [
+    "equipment_weapon_sxs_rifle_470ne_01",
+    "equipment_weapon_sxs_rifle_470ne_02",
+    "equipment_weapon_sxs_rifle_470ne_03"
+   ]
+  },
+  "equipment_ammo_500_sb_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 8,
+   "dlc": "base",
+   "hash": 2111468234,
+   "name": ".500 Jeffery Solid Bullet",
+   "price": 1600,
+   "weapons": [
+    "equipment_weapon_ba_rifle_500_01"
+   ]
+  },
+  "equipment_ammo_500_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 8,
+   "dlc": "base",
+   "hash": 2220082250,
+   "name": ".500 Jeffery Soft-Point Bullet",
+   "price": 1200,
+   "weapons": [
+    "equipment_weapon_ba_rifle_500_01"
+   ]
+  },
+  "equipment_ammo_50c_hp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 631247483,
+   "name": ".50 Hollow Point Sabot Bullet",
+   "price": 450,
+   "weapons": [
+    "equipment_weapon_muzzleloader_50_01"
+   ]
+  },
+  "equipment_ammo_50c_lead_ball_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 0,
+   "dlc": "base",
+   "hash": 505675849,
+   "name": ".50 Caliber Round Ball",
+   "price": 300,
+   "weapons": [
+    "equipment_weapon_caplock_muzzleloader_01",
+    "equipment_weapon_caplock_muzzleloader_02",
+    "equipment_weapon_caplock_muzzleloader_03"
+   ]
+  },
+  "equipment_ammo_50c_minie_ball_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 0,
+   "dlc": "base",
+   "hash": 1878090066,
+   "name": ".50 Caliber Mini\u00e9 Ball",
+   "price": 450,
+   "weapons": [
+    "equipment_weapon_caplock_muzzleloader_01",
+    "equipment_weapon_caplock_muzzleloader_02",
+    "equipment_weapon_caplock_muzzleloader_03"
+   ]
+  },
+  "equipment_ammo_50c_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 945087341,
+   "name": ".50 Polymer Tip Sabot Bullet",
+   "price": 500,
+   "weapons": [
+    "equipment_weapon_muzzleloader_50_01"
+   ]
+  },
+  "equipment_ammo_577_450_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3825099193,
+   "name": ".577/450 Black Powder",
+   "price": 230,
+   "weapons": [
+    "equipment_weapon_la_rifle_577_450_01"
+   ]
+  },
+  "equipment_ammo_6_5mm_pt_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2066457248,
+   "name": "6.5MM Polymer-Tip Bullet",
+   "price": 650,
+   "weapons": [
+    "equipment_weapon_ba_rifle_6_5mm_01",
+    "equipment_weapon_ba_rifle_6_5mm_02",
+    "equipment_weapon_ba_rifle_6_5mm_03"
+   ]
+  },
+  "equipment_ammo_6_5mm_sp_01": {
+   "box_size": 10,
+   "class_max": 8,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3871082851,
+   "name": "6.5MM Soft-Point Bullet",
+   "price": 400,
+   "weapons": [
+    "equipment_weapon_ba_rifle_6_5mm_01",
+    "equipment_weapon_ba_rifle_6_5mm_02",
+    "equipment_weapon_ba_rifle_6_5mm_03"
+   ]
+  },
+  "equipment_ammo_762x54r_sp_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 3,
+   "dlc": "base",
+   "hash": 397746607,
+   "name": "7.62X54R Soft Point Bullet",
+   "price": 380,
+   "weapons": [
+    "equipment_weapon_ba_rifle_mosin_nagant_01",
+    "equipment_weapon_ba_rifle_mosin_nagant_02",
+    "equipment_weapon_ba_rifle_mosin_nagant_03"
+   ]
+  },
+  "equipment_ammo_7_62_pt_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 849482115,
+   "name": "7.62X39MM Polymer-Tip Bullet",
+   "price": 300,
+   "weapons": [
+    "equipment_weapon_sa_rifle_7_62_01"
+   ]
+  },
+  "equipment_ammo_7_62_sp_01": {
+   "box_size": 10,
+   "class_max": 6,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1853808611,
+   "name": "7.62X39MM Soft-Point Bullet",
+   "price": 200,
+   "weapons": [
+    "equipment_weapon_sa_rifle_7_62_01"
+   ]
+  },
+  "equipment_ammo_7mm_pt_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2729300690,
+   "name": "7MM MAG. Polymer-Tip Bullet",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_ba_rifle_7mm_01",
+    "equipment_weapon_ss_rifle_7mm_01",
+    "equipment_weapon_ss_rifle_7mm_02"
+   ]
+  },
+  "equipment_ammo_7mm_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 2851750641,
+   "name": "7MM MAG. Soft-Point Bullet",
+   "price": 610,
+   "weapons": [
+    "equipment_weapon_ba_rifle_7mm_01",
+    "equipment_weapon_ss_rifle_7mm_01",
+    "equipment_weapon_ss_rifle_7mm_02"
+   ]
+  },
+  "equipment_ammo_93x74r_pt_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 5,
+   "dlc": "base",
+   "hash": 2195774815,
+   "name": "9.3X74R Polymer-Tip Bullet",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_drilling_combination_01",
+    "equipment_weapon_drilling_combination_02",
+    "equipment_weapon_drilling_combination_03"
+   ]
+  },
+  "equipment_ammo_93x74r_sp_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 5,
+   "dlc": "base",
+   "hash": 765697825,
+   "name": "9.3X74R Soft Point Bullet",
+   "price": 610,
+   "weapons": [
+    "equipment_weapon_drilling_combination_01",
+    "equipment_weapon_drilling_combination_02",
+    "equipment_weapon_drilling_combination_03"
+   ]
+  },
+  "equipment_ammo_bh_bow_arrow_420gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 968892393,
+   "name": "420 GR. Broadhead Arrow",
+   "price": 700,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_bh_bow_arrow_600gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 1748329202,
+   "name": "600 GR. Broadhead Arrow",
+   "price": 880,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_bh_bow_tracer_arrow_420gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 950089026,
+   "name": "420 GR. Broadhead Tracer Arrow",
+   "price": 910,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_bh_bow_tracer_arrow_600gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 3181008135,
+   "name": "600 GR. Broadhead Tracer Arrow",
+   "price": 1140,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_arrow_420gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 4007166643,
+   "name": "420 GR. Broadhead Bolt",
+   "price": 770,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_arrow_600gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 3950432616,
+   "name": "600 GR. Broadhead Bolt",
+   "price": 950,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_bolt_170gr_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 668276496,
+   "name": "170 GR. Crossbow Bolt",
+   "price": 350,
+   "weapons": [
+    "equipment_weapon_pistol_crossbow_01"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_bolt_395gr_01": {
+   "box_size": 10,
+   "class_max": 5,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1681468677,
+   "name": "395 GR. Crossbow Bolt",
+   "price": 550,
+   "weapons": [
+    "equipment_weapon_pistol_crossbow_01"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_tracer_arrow_420gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 2,
+   "dlc": "base",
+   "hash": 1723996375,
+   "name": "420 GR. Broadhead Tracer Bolt",
+   "price": 1000,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  },
+  "equipment_ammo_bh_crossbow_tracer_arrow_600gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 7,
+   "dlc": "base",
+   "hash": 766288140,
+   "name": "600 GR. Broadhead Tracer Bolt",
+   "price": 1200,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  },
+  "equipment_ammo_bh_longbow_arrow_350gr_01": {
+   "box_size": 10,
+   "class_max": 3,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 3339200128,
+   "name": "350 GR. Broadhead Traditional Arrow",
+   "price": 500,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_bh_longbow_arrow_540gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 3221326270,
+   "name": "540 GR. Broadhead Traditional Arrow",
+   "price": 750,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_bh_longbow_arrow_700gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 8,
+   "dlc": "base",
+   "hash": 4199505729,
+   "name": "700 GR. Broadhead Traditional Arrow",
+   "price": 900,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_bh_longbow_tracer_arrow_350gr_01": {
+   "box_size": 10,
+   "class_max": 3,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 480113519,
+   "name": "350 GR. Broadhead Traditional Tracer Arrow",
+   "price": 750,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_bh_longbow_tracer_arrow_540gr_01": {
+   "box_size": 10,
+   "class_max": 7,
+   "class_min": 4,
+   "dlc": "base",
+   "hash": 139876578,
+   "name": "540 GR. Broadhead Traditional Tracer Arrow",
+   "price": 900,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_bh_longbow_tracer_arrow_700gr_01": {
+   "box_size": 10,
+   "class_max": 9,
+   "class_min": 8,
+   "dlc": "base",
+   "hash": 1712758950,
+   "name": "700 GR. Broadhead Traditional Tracer Arrow",
+   "price": 1100,
+   "weapons": [
+    "equipment_weapon_longbow_01",
+    "equipment_weapon_longbow_02",
+    "equipment_weapon_longbow_03",
+    "equipment_weapon_longbow_04",
+    "equipment_weapon_traditional_longbow_01",
+    "equipment_weapon_traditional_longbow_02",
+    "equipment_weapon_traditional_longbow_03"
+   ]
+  },
+  "equipment_ammo_jp_bow_arrow_300gr_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 3926360921,
+   "name": "300 GR. Small Game Point Arrow",
+   "price": 530,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_jp_bow_tracer_arrow_300gr_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 2752862310,
+   "name": "300 GR. Small Game Point Tracer Arrow",
+   "price": 690,
+   "weapons": [
+    "equipment_weapon_compound_bow_60lb_01",
+    "equipment_weapon_compound_bow_60lb_02",
+    "equipment_weapon_compound_bow_70lb_01",
+    "equipment_weapon_compound_bow_orpheus_01",
+    "equipment_weapon_compound_bow_orpheus_02",
+    "equipment_weapon_compound_bow_orpheus_03",
+    "equipment_weapon_recurve_bow_01"
+   ]
+  },
+  "equipment_ammo_jp_crossbow_arrow_300gr_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 3734965596,
+   "name": "300 GR. Small Game Point Bolt",
+   "price": 600,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  },
+  "equipment_ammo_jp_crossbow_tracer_arrow_300gr_01": {
+   "box_size": 10,
+   "class_max": 2,
+   "class_min": 1,
+   "dlc": "base",
+   "hash": 1927140064,
+   "name": "300 GR. Small Game Point Tracer Bolt",
+   "price": 780,
+   "weapons": [
+    "equipment_weapon_crossbow_165lb_01",
+    "equipment_weapon_crossbow_165lb_02",
+    "equipment_weapon_crossbow_165lb_03",
+    "equipment_weapon_crossbow_165lb_04"
+   ]
+  }
+ },
+ "scopes": {
+  "equipment_scope_3-7x_33mm_01": {
+   "dlc": "base",
+   "hash": 1172999492,
+   "name": "Hermes 3-7X33 Handgun-Shotgun Scope",
+   "price": 0
+  },
+  "equipment_scope_muzzleloader_4-8x32_01": {
+   "dlc": "base",
+   "hash": 3251298092,
+   "name": "Galileo 4-8X32 Muzzleloader Scope",
+   "price": 0
+  },
+  "equipment_sight_ba_rifle_6_5mm_illuminated_iron_01": {
+   "dlc": "base",
+   "hash": 1180376501,
+   "name": "Tru-Vision Tritium Sights (MODEL R65)",
+   "price": 3000
+  },
+  "equipment_sight_compound_bow_1pin_01": {
+   "dlc": "base",
+   "hash": 923694937,
+   "name": "Swift-Mark 1 Bow Sight",
+   "price": 0
+  },
+  "equipment_sight_compound_bow_1pin_illum_01": {
+   "dlc": "base",
+   "hash": 1831675429,
+   "name": "Brightsight Single-Pin Sight",
+   "price": 3000
+  },
+  "equipment_sight_compound_bow_3pin_01": {
+   "dlc": "base",
+   "hash": 3149888191,
+   "name": "Swift-Mark 3 Bow Sight",
+   "price": 12000
+  },
+  "equipment_sight_compound_bow_5pin_01": {
+   "dlc": "base",
+   "hash": 2404823937,
+   "name": "Swift-Mark 5 Bow Sight",
+   "price": 24000
+  },
+  "equipment_sight_compound_bow_rangefinder_01": {
+   "dlc": "base",
+   "hash": 3713999198,
+   "name": "Brightsight Rangefinder Bow Sight",
+   "price": 0
+  },
+  "equipment_sight_crossbow_scope_1-5x_30mm_01": {
+   "dlc": "base",
+   "hash": 2407301674,
+   "name": "Hawken 1-5X30 Crossbow Scope",
+   "price": 0
+  },
+  "equipment_sight_handgun_illum_iron_re_22_01": {
+   "dlc": "base",
+   "hash": 2067486383,
+   "name": "Tru-Vision Tritium Sights (MODEL H22)",
+   "price": 3000
+  },
+  "equipment_sight_handgun_illum_iron_re_357m_01": {
+   "dlc": "base",
+   "hash": 2501463857,
+   "name": "Tru-Vision Tritium Sights (MODEL H357)",
+   "price": 3000
+  },
+  "equipment_sight_handgun_illum_iron_re_44m_01": {
+   "dlc": "base",
+   "hash": 2294134857,
+   "name": "Tru-Vision Tritium Sights (MODEL H44)",
+   "price": 3000
+  },
+  "equipment_sight_handgun_illum_iron_re_454_01": {
+   "dlc": "base",
+   "hash": 764299082,
+   "name": "Tru-Vision Tritium Sights (MODEL H454)",
+   "price": 3000
+  },
+  "equipment_sight_handgun_scope_2-4x_20mm_01": {
+   "dlc": "base",
+   "hash": 862275976,
+   "name": "Goshawk Redeye 2-4X20 Handgun Scope",
+   "price": 12000
+  },
+  "equipment_sight_reflex_01": {
+   "dlc": "base",
+   "hash": 4199258041,
+   "name": "Marksman Exakt Reflex Sight",
+   "price": 8500
+  },
+  "equipment_sight_reflex_02": {
+   "dlc": "base",
+   "hash": 2633968466,
+   "name": "Marksman Davani Reflex Sight",
+   "price": 0
+  },
+  "equipment_sight_rifle_illum_iron_airrifle_45_01": {
+   "dlc": "base",
+   "hash": 4292605325,
+   "name": "Tru-Vision Tritium Sights (MODEL AR45)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_223_01": {
+   "dlc": "base",
+   "hash": 2839922637,
+   "name": "Tru-Vision Tritium Sights (MODEL R223)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_22_250_01": {
+   "dlc": "base",
+   "hash": 1535836030,
+   "name": "Tru-Vision Tritium Sights (MODEL R250)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_243_01": {
+   "dlc": "base",
+   "hash": 81413212,
+   "name": "Tru-Vision Tritium Sights (MODEL R243)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_270_01": {
+   "dlc": "base",
+   "hash": 3235699875,
+   "name": "Tru-Vision Tritium Sights (MODEL R270)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_3006_01": {
+   "dlc": "base",
+   "hash": 2496970465,
+   "name": "Tru-Vision Tritium Sights (MODEL R3006)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_308_01": {
+   "dlc": "base",
+   "hash": 2170301429,
+   "name": "Tru-Vision Tritium Sights (MODEL R308)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_338_01": {
+   "dlc": "base",
+   "hash": 3280627735,
+   "name": "Tru-Vision Tritium Sights (MODEL LRR338)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ba_rifle_7mm_01": {
+   "dlc": "base",
+   "hash": 995447732,
+   "name": "Tru-Vision Tritium Sights (MODEL 7MM)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_la_rifle_3030_01": {
+   "dlc": "base",
+   "hash": 2558172049,
+   "name": "Tru-Vision Tritium Sights (MODEL R30)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_la_rifle_44_01": {
+   "dlc": "base",
+   "hash": 3198884990,
+   "name": "Tru-Vision Tritium Sights (MODEL R44)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_la_rifle_4570_01": {
+   "dlc": "base",
+   "hash": 2785734168,
+   "name": "Tru-Vision Tritium Sights (MODEL R4570)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ss_rifle_338_01": {
+   "dlc": "base",
+   "hash": 3985959833,
+   "name": "Tru-Vision Tritium Sights (MODEL R338)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_illum_iron_ss_rifle_7mm_01": {
+   "dlc": "base",
+   "hash": 615583359,
+   "name": "Tru-Vision Tritium Sights (MODEL R7)",
+   "price": 3000
+  },
+  "equipment_sight_rifle_red_dot_01": {
+   "dlc": "base",
+   "hash": 3633481420,
+   "name": "Red Raptor Reflex Sight",
+   "price": 6000
+  },
+  "equipment_sight_rifle_scope_1-4x_24mm_01": {
+   "dlc": "base",
+   "hash": 1246934072,
+   "name": "Ascent 1-4X24 Rifle Scope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_3_9x44mm_01": {
+   "dlc": "base",
+   "hash": 786970274,
+   "name": "Falcon 3-9X44 Drilling Scope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_4-12x_33mm_01": {
+   "dlc": "base",
+   "hash": 1511083182,
+   "name": "Odin 4-12X33 Rifle Scope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_4-8x_32mm_01": {
+   "dlc": "base",
+   "hash": 1279076754,
+   "name": "Helios 4-8X32 Rifle Scope",
+   "price": 24000
+  },
+  "equipment_sight_rifle_scope_4-8x_42mm_01": {
+   "dlc": "base",
+   "hash": 4025987281,
+   "name": "Hyperion 4-8X42 Rifle Scope",
+   "price": 12000
+  },
+  "equipment_sight_rifle_scope_8-16x_50mm_01": {
+   "dlc": "base",
+   "hash": 3772279743,
+   "name": "Argus 8-16X50 Rifle Scope",
+   "price": 36000
+  },
+  "equipment_sight_rifle_scope_night_vision_1-4x_24mm_01": {
+   "dlc": "base",
+   "hash": 3974400813,
+   "name": "Genzero 1-4X20 Night Vision Rifle Scope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_night_vision_4-8x_100mm_01": {
+   "dlc": "base",
+   "hash": 3318609907,
+   "name": "Angler 4-8X100 Night Vision Rifle Scope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_vintage_10x17mm_01": {
+   "dlc": "base",
+   "hash": 2849291406,
+   "name": "Flavus 10X17 Rifle Telescope",
+   "price": 0
+  },
+  "equipment_sight_rifle_scope_vintage_6x17mm_01": {
+   "dlc": "base",
+   "hash": 108190205,
+   "name": "Flavus 6X17 Rifle Telescope",
+   "price": 0
+  },
+  "equipment_sight_shotgun_illum_iron_ou_12ga_01": {
+   "dlc": "base",
+   "hash": 3621065600,
+   "name": "Tru-Vision Tritium Sights (MODEL SOU12)",
+   "price": 3000
+  },
+  "equipment_sight_shotgun_illum_iron_pa_12ga_01": {
+   "dlc": "base",
+   "hash": 4154582793,
+   "name": "Tru-Vision Tritium Sights (MODEL SPA12)",
+   "price": 3000
+  },
+  "equipment_sight_shotgun_scope_1-4x_20mm_01": {
+   "dlc": "base",
+   "hash": 1110096025,
+   "name": "Meridian 1-4X20 Shotgun Scope",
+   "price": 12000
+  }
+ },
+ "weapons": {
+  "equipment_weapon_ba_airrifle_45_01": {
+   "dlc": "base",
+   "hash": 1588452539,
+   "name": "Vasquez Cyclone .45",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_17mr_01": {
+   "dlc": "base",
+   "hash": 2857059131,
+   "name": "Joneros .17HMR",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_223_01": {
+   "dlc": "base",
+   "hash": 2336131318,
+   "name": ".223 Docent",
+   "price": 6000
+  },
+  "equipment_weapon_ba_rifle_22_250_01": {
+   "dlc": "base",
+   "hash": 564750704,
+   "name": "Zagan Varminter .22-250",
+   "price": 7000
+  },
+  "equipment_weapon_ba_rifle_22h_01": {
+   "dlc": "base",
+   "hash": 403766215,
+   "name": "Kullman .22H Wasp",
+   "price": 5500
+  },
+  "equipment_weapon_ba_rifle_22h_02": {
+   "dlc": "base",
+   "hash": 2978246940,
+   "name": "Kullman .22H Yellowjacket",
+   "price": 5500
+  },
+  "equipment_weapon_ba_rifle_22h_03": {
+   "dlc": "base",
+   "hash": 2017178531,
+   "name": "Kullman .22H Hornet",
+   "price": 5500
+  },
+  "equipment_weapon_ba_rifle_243_01": {
+   "dlc": "base",
+   "hash": 846411716,
+   "name": "Ranger .243",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_25_06_01": {
+   "dlc": "base",
+   "hash": 3464946352,
+   "name": "Alis Precision Shot .25-06",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_270_01": {
+   "dlc": "base",
+   "hash": 696751612,
+   "name": ".270 Huntsman",
+   "price": 12000
+  },
+  "equipment_weapon_ba_rifle_270_02": {
+   "dlc": "base",
+   "hash": 2031268352,
+   "name": ".270 Warden",
+   "price": 12000
+  },
+  "equipment_weapon_ba_rifle_270_03": {
+   "dlc": "base",
+   "hash": 2208468366,
+   "name": ".270 Stradivarius",
+   "price": 12000
+  },
+  "equipment_weapon_ba_rifle_3006_01": {
+   "dlc": "base",
+   "hash": 367924241,
+   "name": "Eckers .30-06 Prestige",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_3006_02": {
+   "dlc": "base",
+   "hash": 2676711336,
+   "name": "Eckers .30-06 Elegance",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_3006_03": {
+   "dlc": "base",
+   "hash": 3269621966,
+   "name": "Eckers .30-06 Eminence",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_300_01": {
+   "dlc": "base",
+   "hash": 3837286311,
+   "name": "Fors Elite .300",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_300_wby_01": {
+   "dlc": "base",
+   "hash": 4152475994,
+   "name": ".300 Canning Magnum Frontier",
+   "price": 75000
+  },
+  "equipment_weapon_ba_rifle_300_wby_02": {
+   "dlc": "base",
+   "hash": 2969673762,
+   "name": ".300 Canning Magnum Marches",
+   "price": 75000
+  },
+  "equipment_weapon_ba_rifle_300_wby_03": {
+   "dlc": "base",
+   "hash": 2832392834,
+   "name": ".300 Canning Magnum Hinterlands",
+   "price": 75000
+  },
+  "equipment_weapon_ba_rifle_300_wby_04": {
+   "dlc": "base",
+   "hash": 4052671389,
+   "name": ".300 Canning Magnum Borealis",
+   "price": 75000
+  },
+  "equipment_weapon_ba_rifle_303_01": {
+   "dlc": "base",
+   "hash": 1440580670,
+   "name": "F.L. Sporter .303 Burnished",
+   "price": 40000
+  },
+  "equipment_weapon_ba_rifle_303_02": {
+   "dlc": "base",
+   "hash": 578222374,
+   "name": "F.L. Sporter .303 Polymer",
+   "price": 40000
+  },
+  "equipment_weapon_ba_rifle_303_03": {
+   "dlc": "base",
+   "hash": 3846257830,
+   "name": "F.L. Sporter .303 Laminated",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_308_01": {
+   "dlc": "base",
+   "hash": 1185418808,
+   "name": "Olsson Model 23 .308",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_338_01": {
+   "dlc": "base",
+   "hash": 4150581617,
+   "name": "Tsurugi Lrr .338",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_375_01": {
+   "dlc": "base",
+   "hash": 2330756248,
+   "name": "Vallgarda .375",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_450_01": {
+   "dlc": "base",
+   "hash": 3855933508,
+   "name": "Johansson .450",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_500_01": {
+   "dlc": "base",
+   "hash": 2117057303,
+   "name": "Richardsson .500",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_6_5mm_01": {
+   "dlc": "base",
+   "hash": 2254556384,
+   "name": "M\u00e5rtensson 6.5MM Lightning",
+   "price": 10000
+  },
+  "equipment_weapon_ba_rifle_6_5mm_02": {
+   "dlc": "base",
+   "hash": 2696799973,
+   "name": "M\u00e5rtensson 6.5MM Thunder",
+   "price": 10000
+  },
+  "equipment_weapon_ba_rifle_6_5mm_03": {
+   "dlc": "base",
+   "hash": 488882038,
+   "name": "M\u00e5rtensson 6.5MM Rayo",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_7mm_01": {
+   "dlc": "base",
+   "hash": 692949810,
+   "name": "Malmer 7MM Magnum",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_mosin_nagant_01": {
+   "dlc": "base",
+   "hash": 110388358,
+   "name": "Solokhin MN1890 Assembly Line",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_mosin_nagant_02": {
+   "dlc": "base",
+   "hash": 3813379795,
+   "name": "Solokhin MN1890 Frontline",
+   "price": 0
+  },
+  "equipment_weapon_ba_rifle_mosin_nagant_03": {
+   "dlc": "base",
+   "hash": 1206418674,
+   "name": "Solokhin MN1890 Defense Line",
+   "price": 0
+  },
+  "equipment_weapon_caplock_muzzleloader_01": {
+   "dlc": "base",
+   "hash": 2694173445,
+   "name": "Hudzik .50 Caplock Terra",
+   "price": 0
+  },
+  "equipment_weapon_caplock_muzzleloader_02": {
+   "dlc": "base",
+   "hash": 2479424737,
+   "name": "Hudzik .50 Caplock Luna",
+   "price": 0
+  },
+  "equipment_weapon_caplock_muzzleloader_03": {
+   "dlc": "base",
+   "hash": 1100448882,
+   "name": "Hudzik .50 Caplock Sol",
+   "price": 0
+  },
+  "equipment_weapon_compound_bow_60lb_01": {
+   "dlc": "base",
+   "hash": 3925857326,
+   "name": "Razorback Lite Cb-60",
+   "price": 6000
+  },
+  "equipment_weapon_compound_bow_60lb_02": {
+   "dlc": "base",
+   "hash": 937474807,
+   "name": "Bearclaw Lite Cb-60",
+   "price": 6000
+  },
+  "equipment_weapon_compound_bow_70lb_01": {
+   "dlc": "base",
+   "hash": 1294205923,
+   "name": "Hawk Edge Cb-70",
+   "price": 48000
+  },
+  "equipment_weapon_compound_bow_orpheus_01": {
+   "dlc": "base",
+   "hash": 1577614061,
+   "name": "Koter Cb-65 Orpheus",
+   "price": 0
+  },
+  "equipment_weapon_compound_bow_orpheus_02": {
+   "dlc": "base",
+   "hash": 2207091502,
+   "name": "Koter Cb-65 Hephaestus",
+   "price": 0
+  },
+  "equipment_weapon_compound_bow_orpheus_03": {
+   "dlc": "base",
+   "hash": 1075791653,
+   "name": "Koter Cb-65 Artemis",
+   "price": 0
+  },
+  "equipment_weapon_crossbow_165lb_01": {
+   "dlc": "base",
+   "hash": 1599710804,
+   "name": "Crosspoint Cb-165 Classic",
+   "price": 0
+  },
+  "equipment_weapon_crossbow_165lb_02": {
+   "dlc": "base",
+   "hash": 757715578,
+   "name": "Crosspoint Cb-165 Arctic",
+   "price": 0
+  },
+  "equipment_weapon_crossbow_165lb_03": {
+   "dlc": "base",
+   "hash": 1271153901,
+   "name": "Crosspoint Cb-165 Warden",
+   "price": 0
+  },
+  "equipment_weapon_crossbow_165lb_04": {
+   "dlc": "base",
+   "hash": 1782885381,
+   "name": "Crosspoint Cb-165 Dark Star",
+   "price": 0
+  },
+  "equipment_weapon_drilling_combination_01": {
+   "dlc": "base",
+   "hash": 3983710329,
+   "name": "Grelck Drilling Rifle Classic",
+   "price": 0
+  },
+  "equipment_weapon_drilling_combination_02": {
+   "dlc": "base",
+   "hash": 131772772,
+   "name": "Grelck Drilling Rifle Carbon Fiber",
+   "price": 0
+  },
+  "equipment_weapon_drilling_combination_03": {
+   "dlc": "base",
+   "hash": 927871811,
+   "name": "Grelck Drilling Rifle Select",
+   "price": 0
+  },
+  "equipment_weapon_la_rifle_22m_01": {
+   "dlc": "base",
+   "hash": 2047810115,
+   "name": "Anantha Action .22MAG",
+   "price": 0
+  },
+  "equipment_weapon_la_rifle_3030_01": {
+   "dlc": "base",
+   "hash": 318093852,
+   "name": "Whitlock Model 86",
+   "price": 24000
+  },
+  "equipment_weapon_la_rifle_3030_type2_01": {
+   "dlc": "base",
+   "hash": 806783416,
+   "name": "Laperriere Outrider .30-30",
+   "price": 5000
+  },
+  "equipment_weapon_la_rifle_44_01": {
+   "dlc": "base",
+   "hash": 4145644319,
+   "name": "Moradi Model 1894",
+   "price": 0
+  },
+  "equipment_weapon_la_rifle_4570_01": {
+   "dlc": "base",
+   "hash": 2031101808,
+   "name": "Coachmate Lever .45-70",
+   "price": 48000
+  },
+  "equipment_weapon_la_rifle_45_90_01": {
+   "dlc": "base",
+   "hash": 1147672165,
+   "name": "Hween .45-90 Buffalo",
+   "price": 0
+  },
+  "equipment_weapon_la_rifle_577_450_01": {
+   "dlc": "base",
+   "hash": 1258550827,
+   "name": "Gandhare Rifle",
+   "price": 36000
+  },
+  "equipment_weapon_la_shotgun_1887_01": {
+   "dlc": "base",
+   "hash": 746002140,
+   "name": "Miller Model 1891 Rancher",
+   "price": 0
+  },
+  "equipment_weapon_la_shotgun_1887_02": {
+   "dlc": "base",
+   "hash": 3702428308,
+   "name": "Miller Model 1891 Deputy",
+   "price": 0
+  },
+  "equipment_weapon_la_shotgun_1887_03": {
+   "dlc": "base",
+   "hash": 876847267,
+   "name": "Miller Model 1891 Sheriff",
+   "price": 0
+  },
+  "equipment_weapon_longbow_01": {
+   "dlc": "base",
+   "hash": 3180685477,
+   "name": "Houyi Recurve Bow Hidden Dragon",
+   "price": 0
+  },
+  "equipment_weapon_longbow_02": {
+   "dlc": "base",
+   "hash": 3718971630,
+   "name": "Houyi Recurve Bow Moonlight",
+   "price": 0
+  },
+  "equipment_weapon_longbow_03": {
+   "dlc": "base",
+   "hash": 3343841508,
+   "name": "Houyi Recurve Bow Snakeskin",
+   "price": 0
+  },
+  "equipment_weapon_longbow_04": {
+   "dlc": "base",
+   "hash": 1951132168,
+   "name": "Houyi Recurve Bow",
+   "price": 0
+  },
+  "equipment_weapon_muzzleloader_50_01": {
+   "dlc": "base",
+   "hash": 3955286841,
+   "name": "Curman .50 Inline",
+   "price": 0
+  },
+  "equipment_weapon_ou_shotgun_10ga_01": {
+   "dlc": "base",
+   "hash": 1685858431,
+   "name": "Gopi 10G Grand",
+   "price": 0
+  },
+  "equipment_weapon_ou_shotgun_12ga_01": {
+   "dlc": "base",
+   "hash": 3899036656,
+   "name": "Caversham Steward 12G",
+   "price": 0
+  },
+  "equipment_weapon_ou_shotgun_12ga_02": {
+   "dlc": "base",
+   "hash": 2890301616,
+   "name": "Gamekeeper 12G",
+   "price": 6000
+  },
+  "equipment_weapon_ou_shotgun_12ga_03": {
+   "dlc": "base",
+   "hash": 599445581,
+   "name": "GRANKIN'S Shotgun",
+   "price": 0
+  },
+  "equipment_weapon_pa_rifle_257_01": {
+   "dlc": "base",
+   "hash": 4133739200,
+   "name": "Frost .257",
+   "price": 0
+  },
+  "equipment_weapon_pa_shotgun_12ga_01": {
+   "dlc": "base",
+   "hash": 532885084,
+   "name": "Cacciatore 12G",
+   "price": 48000
+  },
+  "equipment_weapon_pa_shotgun_1897_16ga_01": {
+   "dlc": "base",
+   "hash": 2731766986,
+   "name": "Couso Model 1897 Vaquero",
+   "price": 45000
+  },
+  "equipment_weapon_pa_shotgun_1897_16ga_02": {
+   "dlc": "base",
+   "hash": 3075690939,
+   "name": "Couso Model 1897 Soldado",
+   "price": 0
+  },
+  "equipment_weapon_pa_shotgun_1897_16ga_03": {
+   "dlc": "base",
+   "hash": 1399213808,
+   "name": "Couso Model 1897 Ranchero",
+   "price": 45000
+  },
+  "equipment_weapon_pistol_10mm_01": {
+   "dlc": "base",
+   "hash": 3764852302,
+   "name": "10MM Davani 40A",
+   "price": 0
+  },
+  "equipment_weapon_pistol_10mm_02": {
+   "dlc": "base",
+   "hash": 1569675772,
+   "name": "10MM Davani G4LS",
+   "price": 0
+  },
+  "equipment_weapon_pistol_crossbow_01": {
+   "dlc": "base",
+   "hash": 2379278084,
+   "name": "Dahler Reverse Draw Cb-150",
+   "price": 18000
+  },
+  "equipment_weapon_pistol_sa_22_01": {
+   "dlc": "base",
+   "hash": 4059007083,
+   "name": "Andersson .22LR Woodsman",
+   "price": 0
+  },
+  "equipment_weapon_pistol_sa_22_02": {
+   "dlc": "base",
+   "hash": 2060353463,
+   "name": "Andersson .22LR Marksman",
+   "price": 0
+  },
+  "equipment_weapon_pistol_sa_22_03": {
+   "dlc": "base",
+   "hash": 3742010808,
+   "name": "Andersson .22LR Defender",
+   "price": 0
+  },
+  "equipment_weapon_pistol_ss_243_01": {
+   "dlc": "base",
+   "hash": 41627029,
+   "name": ".243 R.CUOMO Competitor",
+   "price": 0
+  },
+  "equipment_weapon_pistol_ss_243_02": {
+   "dlc": "base",
+   "hash": 3038302622,
+   "name": ".243 R.CUOMO Champion",
+   "price": 0
+  },
+  "equipment_weapon_pistol_ss_4570_01": {
+   "dlc": "base",
+   "hash": 1147957736,
+   "name": ".45-70 Jernberg Superior",
+   "price": 0
+  },
+  "equipment_weapon_recurve_bow_01": {
+   "dlc": "base",
+   "hash": 2803561732,
+   "name": "Stenberg Takedown Recurve Bow",
+   "price": 0
+  },
+  "equipment_weapon_revolver_357m_01": {
+   "dlc": "base",
+   "hash": 427006492,
+   "name": "Focoso 357",
+   "price": 0
+  },
+  "equipment_weapon_revolver_410m_01": {
+   "dlc": "base",
+   "hash": 3220940403,
+   "name": "Mangiafico 410 / 45 Colt Flat Black",
+   "price": 0
+  },
+  "equipment_weapon_revolver_410m_02": {
+   "dlc": "base",
+   "hash": 3538953254,
+   "name": "Mangiafico 410 / 45 Colt Muertos",
+   "price": 0
+  },
+  "equipment_weapon_revolver_410m_03": {
+   "dlc": "base",
+   "hash": 1130157819,
+   "name": "Mangiafico 410 / 45 Colt Polished Steel",
+   "price": 0
+  },
+  "equipment_weapon_revolver_44_40_01": {
+   "dlc": "base",
+   "hash": 4228336932,
+   "name": "Maijo .44-40 Special",
+   "price": 0
+  },
+  "equipment_weapon_revolver_44m_01": {
+   "dlc": "base",
+   "hash": 2846010034,
+   "name": ".44 Panther Magnum",
+   "price": 24000
+  },
+  "equipment_weapon_revolver_44m_02": {
+   "dlc": "base",
+   "hash": 3919101278,
+   "name": ".44 Wildcat Magnum",
+   "price": 24000
+  },
+  "equipment_weapon_revolver_44m_03": {
+   "dlc": "base",
+   "hash": 3406133703,
+   "name": ".44 Gaucho Magnum",
+   "price": 0
+  },
+  "equipment_weapon_revolver_454_01": {
+   "dlc": "base",
+   "hash": 1918745523,
+   "name": "Rhino 454",
+   "price": 48000
+  },
+  "equipment_weapon_revolver_454_02": {
+   "dlc": "base",
+   "hash": 2146866903,
+   "name": "Sundberg 454",
+   "price": 0
+  },
+  "equipment_weapon_revolver_45_01": {
+   "dlc": "base",
+   "hash": 1223708399,
+   "name": ".45 Rolleston Cavalry",
+   "price": 0
+  },
+  "equipment_weapon_revolver_45_02": {
+   "dlc": "base",
+   "hash": 2477431394,
+   "name": ".45 Rolleston Frontier",
+   "price": 0
+  },
+  "equipment_weapon_rifle_br_combination_01": {
+   "dlc": "base",
+   "hash": 4143490774,
+   "name": "Cassidy Combination Shotgun",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_22lr_01": {
+   "dlc": "base",
+   "hash": 432602678,
+   "name": "Virant .22LR Express",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_22lr_02": {
+   "dlc": "base",
+   "hash": 660495358,
+   "name": "Virant .22LR Klasika",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_308_01": {
+   "dlc": "base",
+   "hash": 456410996,
+   "name": "Perry .308",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_30_06_01": {
+   "dlc": "base",
+   "hash": 839134,
+   "name": "Hansson .30-06",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_7_62_01": {
+   "dlc": "base",
+   "hash": 3547978393,
+   "name": "Quist Reaper 7.62X39",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar10_308_01": {
+   "dlc": "base",
+   "hash": 3128485587,
+   "name": "Zarza-10 .308 Moonlight",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar10_308_02": {
+   "dlc": "base",
+   "hash": 4235041717,
+   "name": "Zarza-10 .308 Stalker",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar15_223_01": {
+   "dlc": "base",
+   "hash": 349900363,
+   "name": "Zarza-15 .223 Midnight",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar15_223_02": {
+   "dlc": "base",
+   "hash": 3993648952,
+   "name": "Zarza-15 .223 Ambusher",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar15_22lr_01": {
+   "dlc": "base",
+   "hash": 398715478,
+   "name": "Zarza-15 .22LR Shadow",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar15_22lr_02": {
+   "dlc": "base",
+   "hash": 2394186689,
+   "name": "Zarza-15 .22LR Predator",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_ar15_300_01": {
+   "dlc": "base",
+   "hash": 1114073058,
+   "name": "Arzyna .300 Mag Tactical",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_m1_garand_01": {
+   "dlc": "base",
+   "hash": 596659291,
+   "name": "M1 Iwaniec Veteran",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_m1_garand_02": {
+   "dlc": "base",
+   "hash": 1793456114,
+   "name": "M1 Iwaniec Reserve",
+   "price": 0
+  },
+  "equipment_weapon_sa_rifle_m1_garand_03": {
+   "dlc": "base",
+   "hash": 679774549,
+   "name": "M1 Iwaniec Collection",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_10ga_01": {
+   "dlc": "base",
+   "hash": 1422191504,
+   "name": "Strandberg 10SA Executive",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_12ga_type2_01": {
+   "dlc": "base",
+   "hash": 3598873076,
+   "name": "Benelhag 12G",
+   "price": 12000
+  },
+  "equipment_weapon_sa_shotgun_20ga_01": {
+   "dlc": "base",
+   "hash": 3132742959,
+   "name": "Nordin 20SA Serviceman",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_20ga_02": {
+   "dlc": "base",
+   "hash": 50608204,
+   "name": "Nordin 20SA Clandestine",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_20ga_03": {
+   "dlc": "base",
+   "hash": 782353999,
+   "name": "Nordin 20SA Artisan",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_20ga_04": {
+   "dlc": "base",
+   "hash": 1193442985,
+   "name": "Nordin 20SA Empress",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_20ga_05": {
+   "dlc": "base",
+   "hash": 1214651499,
+   "name": "PLACEHOLDER 20 ga semi-auto xmas",
+   "price": 0
+  },
+  "equipment_weapon_sa_shotgun_20ga_06": {
+   "dlc": "base",
+   "hash": 1964167523,
+   "name": "PLACEHOLDER 20 ga semi-auto halloween",
+   "price": 0
+  },
+  "equipment_weapon_sbs_shotgun_10ga_01": {
+   "dlc": "base",
+   "hash": 3197902716,
+   "name": "Humphrey 10G Coach Gun",
+   "price": 0
+  },
+  "equipment_weapon_sbs_shotgun_20ga_01": {
+   "dlc": "base",
+   "hash": 1433093155,
+   "name": "Strecker Sxs 20G Scarlett",
+   "price": 0
+  },
+  "equipment_weapon_sbs_shotgun_20ga_02": {
+   "dlc": "base",
+   "hash": 2992917398,
+   "name": "Strecker Sxs 20G Fiona",
+   "price": 0
+  },
+  "equipment_weapon_sbs_shotgun_20ga_03": {
+   "dlc": "base",
+   "hash": 268381695,
+   "name": "Strecker Sxs 20G Hazel",
+   "price": 0
+  },
+  "equipment_weapon_sbs_shotgun_20ga_04": {
+   "dlc": "base",
+   "hash": 2966735822,
+   "name": "Strecker Sxs 20G Raven",
+   "price": 0
+  },
+  "equipment_weapon_ss_rifle_338_01": {
+   "dlc": "base",
+   "hash": 584693076,
+   "name": "Rangemaster 338",
+   "price": 60000
+  },
+  "equipment_weapon_ss_rifle_338_02": {
+   "dlc": "base",
+   "hash": 4262666389,
+   "name": "Rangemaster 338 Championship",
+   "price": 0
+  },
+  "equipment_weapon_ss_rifle_7mm_01": {
+   "dlc": "base",
+   "hash": 2512767734,
+   "name": "7MM Regent Magnum",
+   "price": 36000
+  },
+  "equipment_weapon_ss_rifle_7mm_02": {
+   "dlc": "base",
+   "hash": 3132702176,
+   "name": "7MM Empress Magnum",
+   "price": 36000
+  },
+  "equipment_weapon_ss_shotgun_410_01": {
+   "dlc": "base",
+   "hash": 721970984,
+   "name": "Giddings Ssc .410 Coyote",
+   "price": 0
+  },
+  "equipment_weapon_sxs_rifle_470ne_01": {
+   "dlc": "base",
+   "hash": 2620642440,
+   "name": "King 470DB Zenith",
+   "price": 90000
+  },
+  "equipment_weapon_sxs_rifle_470ne_02": {
+   "dlc": "base",
+   "hash": 2983978265,
+   "name": "King 470DB Apex",
+   "price": 90000
+  },
+  "equipment_weapon_sxs_rifle_470ne_03": {
+   "dlc": "base",
+   "hash": 2759949988,
+   "name": "King 470DB Summit",
+   "price": 90000
+  },
+  "equipment_weapon_traditional_longbow_01": {
+   "dlc": "base",
+   "hash": 692624243,
+   "name": "Alexander Longbow Lacquered",
+   "price": 0
+  },
+  "equipment_weapon_traditional_longbow_02": {
+   "dlc": "base",
+   "hash": 3099539535,
+   "name": "Alexander Longbow Rough",
+   "price": 0
+  },
+  "equipment_weapon_traditional_longbow_03": {
+   "dlc": "base",
+   "hash": 1716602464,
+   "name": "Alexander Longbow Ash",
+   "price": 0
+  }
+ }
+}
