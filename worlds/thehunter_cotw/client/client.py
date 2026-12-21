@@ -201,7 +201,8 @@ def _give_back_missing(tk, ram: ProfileRam) -> None:
     owned = dict(ram.owned())
     for name in tk.names[:tk.run.applied_index]:
         for h in _hashes(name, tk.slot):
-            if h not in owned and DATA.by_hash(h) not in DATA.ammo:
+            key = DATA.by_hash(h)  # not a tent: it leaves the inventory when placed
+            if h not in owned and (key in DATA.weapons or key in DATA.scopes):
                 ram.add_item(h, 1)
 
 

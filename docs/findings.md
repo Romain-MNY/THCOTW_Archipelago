@@ -66,3 +66,7 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - `EquipmentBackPack[1024]` follows `EquipmentAmount` in the save (Owned + 0x2000). `InventorySlot` holds what is in hand, at no fixed offset: not cleared. **To check live:** does the equipped starter gun leave the hands?
 - Starter wipe: PASS live. AP save holds only the bow and 20 arrows; the game emptied the weapon slots itself.
 - Live bug: New Game picked before `/startrun` -> the level 1 profile was backed up as the real save. Real save restored from the 19:17 backup and verified. `/startrun` now refuses a new-game profile, or one behind the game's own `slots/*` saves (`/startrun force` overrides).
+
+## Backpack and tents (2026-12-21)
+- `EquipmentBackPack[1024]` follows `EquipmentAmount`: a packed list, no doubles, only owned hashes (5 real saves). Adding a hash there puts the item in the backpack: PASS live (Caversham 12G + 12 Ga Buckshot).
+- Tents are normal items in equipment_data group 0xCAA5145E: `equipment_tent_01`..`05` (camo, green, pink, simple camo, white), 6 kg, not hidden. DLC owners get one of each in storage with every New Game. A placed tent leaves `EquipmentOwned`.

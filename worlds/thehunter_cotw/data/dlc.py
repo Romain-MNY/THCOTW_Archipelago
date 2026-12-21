@@ -30,6 +30,8 @@ WEAPON_PACKS: Dict[str, List[str]] = {
     "Old West Weapon Pack": ["hween", "humphrey", "maijo"],  # maijo: unconfirmed on the wiki
 }
 
+TENT_PACK = "Tents & Ground Blinds"  # no guns or scopes; only used by start_with_tent
+
 # The gun each reserve DLC comes with (reserve keys from reserves.json).
 RESERVE_GUNS: Dict[str, List[str]] = {
     "africa": ["king 470db", "marksman exakt"],

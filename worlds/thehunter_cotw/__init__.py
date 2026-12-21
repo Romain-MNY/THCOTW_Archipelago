@@ -6,8 +6,9 @@ from BaseClasses import Region, Tutorial
 from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch as launch_component
 
+from .data.dlc import TENT_PACK
 from .data.gamedata import load_gamedata
-from .items import (FILLER, FILLER_WEIGHTS, GAME, COTWItem, ammo_for, bundle_item, classification,
+from .items import (FILLER, FILLER_WEIGHTS, GAME, TENT, COTWItem, ammo_for, bundle_item, classification,
                     item_hashes, item_table, reserve_item)
 from .locations import (MEDALS, SPECIES_PER_TROPHY, COTWLocation, kill_location, location_table,
                         medal_location, tower_location)
@@ -115,6 +116,11 @@ class COTWWorld(World):
         else:
             self.precollect += [DATA.weapons[start_w].name, DATA.ammo[start_a].name]
             self.pool = res_items + [DATA.weapons[w].name for w in weapons] + ammo + scopes
+        if o.start_with_tent:
+            if TENT_PACK in self.packs:
+                self.precollect.append(TENT)
+            else:
+                log.warning(f"{self.player_name}: start_with_tent needs \"{TENT_PACK}\" in owned_weapon_packs; no tent.")
         self.weapons = set(weapons) | {start_w}
         self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok)
         self.n_locations = n_locations

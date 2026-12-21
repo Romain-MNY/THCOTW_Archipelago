@@ -96,3 +96,39 @@ class TestReserveGun(DlcBase):
         tracer = {a.hash for a in d.ammo.values() if a.dlc != "base"}
         hashes = self.world.fill_slot_data()["item_hash"]
         self.assertFalse([n for n, hs in hashes.items() if tracer & set(hs)])
+
+
+class TentCase(COTWTestBase):
+    __test__ = False
+
+    def has_tent(self):
+        names = [i.name for i in self.multiworld.precollected_items[self.player]]
+        slot = self.world.fill_slot_data()
+        self.assertEqual("Tent" in names, "Tent" in slot["start_kit"])
+        self.assertNotIn("Tent", [i.name for i in self.multiworld.itempool])
+        return "Tent" in names
+
+
+class TestTent(TentCase):
+    __test__ = True
+    options = {"start_with_tent": True, "owned_weapon_packs": ["Tents & Ground Blinds"]}
+
+    def test_tent(self):
+        self.assertTrue(self.has_tent())
+        self.assertEqual(self.world.fill_slot_data()["item_hash"]["Tent"], [1536931832])
+
+
+class TestTentWithoutDlc(TentCase):
+    __test__ = True
+    options = {"start_with_tent": True}
+
+    def test_no_tent(self):
+        self.assertFalse(self.has_tent())
+
+
+class TestTentOff(TentCase):
+    __test__ = True
+    options = {"owned_weapon_packs": ["Tents & Ground Blinds"]}
+
+    def test_no_tent(self):
+        self.assertFalse(self.has_tent())

@@ -2,7 +2,8 @@
 
 ## What is randomized?
 Your gear and your hunting grounds. A run starts on a fresh **New Game** profile with one reserve, one gun and
-its ammo. Everything else arrives as Archipelago items, put **straight into your storage** while you play:
+its ammo. The gun and ammo are in your backpack, with a tent if you
+turned on `start_with_tent`. Everything else arrives as Archipelago items, put **straight into your storage** while you play:
 
 - **Reserves** ("Reserve: Emerald Coast Australia") — you may only hunt in reserves you have received.
 - **Guns** and **ammo** — or, with `bundle_ammo_with_weapon`, one item per gun that brings all its ammo.

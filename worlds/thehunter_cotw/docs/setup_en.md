@@ -7,6 +7,7 @@
 ## Install
 1. Put `thehunter_cotw.apworld` in Archipelago's `custom_worlds` folder (or double-click it).
 2. In your YAML, list the DLC reserves you own under `owned_dlc` and the weapon packs you own under `owned_weapon_packs` (the template lists every name). Gear from DLC you do not list is never given to you.
+   To start with a tent in your backpack, set `start_with_tent: true` and list `Tents & Ground Blinds` under `owned_weapon_packs`.
 
 ## Start a run
 1. Open **theHunter COTW Client** from the Archipelago Launcher and connect to the room.

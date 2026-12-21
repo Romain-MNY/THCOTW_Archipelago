@@ -245,6 +245,20 @@ class TestStarterGear(TickTest):
         self.assertIn(f"Put in your backpack: {gun.name}", ctx.logs)
         self.assertIn(f"Put in storage: {later.name}", ctx.logs)
 
+    def test_tent_goes_in_the_backpack_once(self):
+        """New Game already puts one in storage for owners; a placed tent leaves the inventory."""
+        tent = 1536931832
+        self.start([OTHER, tent])
+        self.mem.write(OA + 8192, struct.pack("<I", OTHER))
+        ctx = FakeCtx(self.tmp.name, ["Tent"])
+        ctx.slot_data["start_kit"] = ["Tent"]
+        self.tick(ctx)
+        self.assertEqual((self.owned()[tent], self.backpack()), (1, [OTHER, tent]))
+        self.assertIn("Put in your backpack: Tent", ctx.logs)
+        ProfileRam(self.mem, lambda: profile(self.now())).remove_item(tent)  # placed on the map
+        self.tick(ctx)
+        self.assertNotIn(tent, self.owned())
+
     def test_later_ammo_is_one_box(self):
         ammo = DATA.ammo[STARTER[1]]
         ctx = FakeCtx(self.tmp.name, [ammo.name])

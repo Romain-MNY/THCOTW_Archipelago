@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from Options import Choice, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
 
-from .data.dlc import RESERVE_GUNS, WEAPON_PACKS, _hit
+from .data.dlc import RESERVE_GUNS, TENT_PACK, WEAPON_PACKS, _hit
 from .data.gamedata import load_gamedata
 
 _DATA = load_gamedata()
@@ -43,6 +43,7 @@ def _pack_doc():
              "are never given to you. Base game guns are always in. Use these exact names:"]
     for pack, pats in WEAPON_PACKS.items():
         lines.append(f"  {pack}: {_family(pats)}")
+    lines.append(f"  {TENT_PACK}: needed for start_with_tent")
     return "\n".join(lines)
 
 
@@ -80,10 +81,16 @@ OwnedDlc.__doc__ = _reserve_doc()
 
 class OwnedWeaponPacks(OptionSet):
     display_name = "Owned Weapon Packs"
-    valid_keys = list(WEAPON_PACKS)
+    valid_keys = [*WEAPON_PACKS, TENT_PACK]
 
 
 OwnedWeaponPacks.__doc__ = _pack_doc()
+
+
+class StartWithTent(Toggle):
+    """Start with a tent in your backpack, so you can fast travel to a spot of your choice.
+    Only works if you own the DLC and list "Tents & Ground Blinds" under owned_weapon_packs."""
+    display_name = "Start With Tent"
 
 
 _attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one you own.",
@@ -119,6 +126,7 @@ class COTWOptions(PerGameCommonOptions):
     owned_dlc: OwnedDlc
     owned_weapon_packs: OwnedWeaponPacks
     starting_reserve: StartingReserve
+    start_with_tent: StartWithTent
     medal_milestones: MedalMilestones
     lookout_towers: LookoutTowers
     cash_filler_amount: CashFiller
