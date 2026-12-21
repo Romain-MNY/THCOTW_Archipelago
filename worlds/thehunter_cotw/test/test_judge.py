@@ -86,6 +86,14 @@ class TestJudge(unittest.TestCase):
         self.assertFalse(v.ok)
         self.assertIn("harvest check failed", v.reasons)
 
+    def test_harvest_check_can_be_off(self):
+        v = judge(Kill(log(1797800897, 4), croc(1797800882, integrity=1)), ALL, data(), harvest_check=False)
+        self.assertTrue(v.ok, v.reasons)
+
+    def test_harvest_check_off_still_needs_the_harvest_record(self):
+        v = judge(Kill(log(1797800897, 4), None), ALL, data(), harvest_check=False)
+        self.assertFalse(v.ok)
+
     def test_ammo_not_received(self):
         g = Granted({"arzyna"}, set(), {"scope"}, {"emerald_coast"})
         v = judge(Kill(log(10), croc(5)), g, data())

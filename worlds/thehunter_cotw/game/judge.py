@@ -39,7 +39,7 @@ def _check_gear(h, granted: Granted, data: GameData, reasons: List[str]) -> None
                 reasons.append(msg)
 
 
-def judge(kill: Kill, granted: Granted, data: GameData) -> Verdict:
+def judge(kill: Kill, granted: Granted, data: GameData, harvest_check: bool = True) -> Verdict:
     reasons: List[str] = []
     h, e = kill.harvest, kill.log
     species = (data.species_by_harvest_hash(h.species_hash) if h else None) or data.species_by_log_hash(e.species_hash)
@@ -51,7 +51,7 @@ def judge(kill: Kill, granted: Granted, data: GameData) -> Verdict:
     elif reserve not in granted.reserves:
         reasons.append(f"reserve not received: {data.reserves[reserve].name}")
     if h:
-        if h.integrity != 0:
+        if harvest_check and h.integrity != 0:
             reasons.append("harvest check failed")
         _check_gear(h, granted, data, reasons)
     else:  # the game keeps the details of the last kill only

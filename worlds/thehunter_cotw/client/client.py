@@ -317,7 +317,7 @@ async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
     granted = granted_from(names)
 
     for kill in core.tracker.update(log, last, saved):
-        v = judge(kill, granted, DATA)
+        v = judge(kill, granted, DATA, slot.get("harvest_check", True))  # older seeds: always on
         sp_name = DATA.species[v.species].name if v.species else "unknown animal"
         if v.ok:
             run.clean_kills.append([v.species, kill.harvest.score_rank])

@@ -11,7 +11,8 @@ It has `thehunter_cotw.apworld` and a default YAML.
 - **Checks:** a **Clean Kill** of each species, a **Weapon Kill** with each gun in your seed, each **lookout tower**
   you claim, and **trophy milestones** (1/5/10/20 bronze, silver and gold, 1/2/5 diamonds).
 - A kill is clean when it passes the game's harvest check and you used only gear you have received,
-  in a reserve you have received. Iron sights are always allowed.
+  in a reserve you have received. Iron sights are always allowed. With `harvest_check: false`, the harvest
+  check no longer matters.
 - **Items:** reserves, guns (with their ammo by default), ammo, scopes, an optional starting tent, and cash,
   skill points and perk points as filler. They go straight into your storage while you play.
 - Locked gear bought in the shop is taken back and refunded.
@@ -44,14 +45,15 @@ Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worl
 |---|---|---|
 | `goal` | `unique_species` | Win by clean kills on N species, or N gold-or-better trophies, or N diamonds. |
 | `goal_amount` | 15 | N for the goal. Lowered if your reserves cannot reach it. |
-| `owned_dlc` | none | Numbers of the DLC reserves you own, for example `[2, 12]`. The YAML lists them. |
-| `owned_weapon_packs` | none | Numbers of the weapon packs you own; 20 is `Tents & Ground Blinds`. |
+| `reserves` | `[1, 2]` (base game) | Numbers of the reserves in your seed, base game included, for example `[1, 2, 14]`. The YAML lists them. |
+| `owned_weapon_packs` | none | Numbers of the weapon packs you own. |
 | `starting_reserve` | `random_owned` | The reserve you start in. |
 | `bundle_ammo_with_weapon` | on | A gun comes with all its ammo. Off: guns and ammo are separate items. |
 | `weapon_kills` | on | A check for the first clean kill with each gun. |
 | `lookout_towers` | on | A check for each lookout tower claimed. |
 | `medal_milestones` | on | Checks for trophy counts. |
-| `start_with_tent` | off | Start with a tent in your backpack (needs the tent DLC). |
+| `start_with_tent` | off | You own the Tents & Ground Blinds DLC: start with a tent in your backpack. |
+| `harvest_check` | on | Off: kills count without a green harvest check. Way easier. |
 | `cash_filler_amount` | 5000 | Cash given by one Cash item. |
 
 ## Known limits

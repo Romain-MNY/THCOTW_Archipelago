@@ -3,13 +3,12 @@ from dataclasses import dataclass
 
 from typing import Dict
 
-from Options import Choice, DefaultOnToggle, OptionError, OptionSet, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, OptionError, OptionSet, PerGameCommonOptions, Range, Toggle, Visibility
 
-from .data.dlc import PACK_IDS, RESERVE_GUNS, RESERVE_IDS, TENT_PACK, WEAPON_PACKS, _hit
+from .data.dlc import PACK_IDS, RESERVE_GUNS, RESERVE_IDS, WEAPON_PACKS, _hit
 from .data.gamedata import load_gamedata
 
 _DATA = load_gamedata()
-DLC_RESERVES = sorted(r.name for r in _DATA.reserves.values() if r.dlc != "base")
 
 
 def _family(pats):
@@ -31,8 +30,8 @@ def _family(pats):
 
 
 def _reserve_doc():
-    lines = ["DLC reserves you own. The two base reserves (Hirschfelden, Layton Lake) are always in.",
-             "Owning a reserve also unlocks the gun it comes with. List the numbers, for example: [2, 12]"]
+    lines = ["Reserves in your seed: only these are played. Pick at least one; DLC reserves only if you own them.",
+             "A DLC reserve also brings the gun it comes with. List the numbers, for example: [1, 2, 14]"]
     for n, key in RESERVE_IDS.items():
         gun = _family(RESERVE_GUNS.get(key, []))
         lines.append(f"  {n}: {_DATA.reserves[key].name}" + (f" (gun: {gun})" if gun else ""))
@@ -41,9 +40,9 @@ def _reserve_doc():
 
 def _pack_doc():
     lines = ["Weapon and equipment packs you own. Guns, scopes and ammo from packs you do not list",
-             "are never given to you. Base game guns are always in. List the numbers, for example: [12, 20]"]
+             "are never given to you. Base game guns are always in. List the numbers, for example: [12, 15]"]
     for n, pack in PACK_IDS.items():
-        lines.append(f"  {n}: {pack} ({_family(WEAPON_PACKS[pack]) if pack in WEAPON_PACKS else 'needed for start_with_tent'})")
+        lines.append(f"  {n}: {pack} ({_family(WEAPON_PACKS[pack])})")
     return "\n".join(lines)
 
 
@@ -86,18 +85,35 @@ class BundleAmmo(DefaultOnToggle):
     display_name = "Bundle Ammo With Weapon"
 
 
-class OwnedDlc(_NumberedSet):
-    display_name = "Owned DLC Reserves"
-    valid_keys = DLC_RESERVES
+class Reserves(_NumberedSet):
+    display_name = "Reserves"
     ids = {n: _DATA.reserves[key].name for n, key in RESERVE_IDS.items()}
+    valid_keys = sorted(ids.values())
+    default = frozenset({1, 2})  # the base game
+
+    def verify_keys(self) -> None:
+        super().verify_keys()
+        if not self.value:
+            raise OptionError("reserves is empty: list at least one reserve.")
 
 
-OwnedDlc.__doc__ = _reserve_doc()
+Reserves.__doc__ = _reserve_doc()
+
+
+class OwnedDlc(OptionSet):
+    """Replaced by reserves (new numbers, base reserves included). Kept only to stop old YAMLs."""
+    display_name = "Owned DLC Reserves (old)"
+    visibility = Visibility.none
+
+    def verify_keys(self) -> None:
+        if self.value:
+            raise OptionError("owned_dlc was replaced by reserves, with new numbers that include the base "
+                              "reserves. Move your list to reserves (see the default YAML) and empty owned_dlc.")
 
 
 class OwnedWeaponPacks(_NumberedSet):
     display_name = "Owned Weapon Packs"
-    valid_keys = [*WEAPON_PACKS, TENT_PACK]
+    valid_keys = list(WEAPON_PACKS)
     ids = PACK_IDS
 
 
@@ -106,11 +122,11 @@ OwnedWeaponPacks.__doc__ = _pack_doc()
 
 class StartWithTent(Toggle):
     """Start with a tent in your backpack, so you can fast travel to a spot of your choice.
-    Only works if you own the DLC and add 20 (Tents & Ground Blinds) to owned_weapon_packs."""
+    true means you own the Tents & Ground Blinds DLC."""
     display_name = "Start With Tent"
 
 
-_attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one you own.",
+_attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one of your reserves.",
           "display_name": "Starting Reserve", "option_random_owned": 0, "default": 0}
 for _i, _k in enumerate(sorted(_DATA.reserves)):
     _attrs[f"option_{_k}"] = _i + 1
@@ -132,6 +148,13 @@ class WeaponKills(DefaultOnToggle):
     display_name = "Weapon Kills"
 
 
+class HarvestCheck(DefaultOnToggle):
+    """true: a kill counts only if the harvest check is all green (a clean kill).
+    false: any harvested kill counts for species, trophies, guns and the goal. Way easier when set to false.
+    Either way, harvest the animal: the game only records the gun and trophy when you do."""
+    display_name = "Harvest Check"
+
+
 class CashFiller(Range):
     """Cash given by one Cash filler item."""
     display_name = "Cash Filler Amount"
@@ -145,11 +168,13 @@ class COTWOptions(PerGameCommonOptions):
     goal: Goal
     goal_amount: GoalAmount
     bundle_ammo_with_weapon: BundleAmmo
-    owned_dlc: OwnedDlc
+    reserves: Reserves
     owned_weapon_packs: OwnedWeaponPacks
     starting_reserve: StartingReserve
     start_with_tent: StartWithTent
     medal_milestones: MedalMilestones
     lookout_towers: LookoutTowers
     weapon_kills: WeaponKills
+    harvest_check: HarvestCheck
     cash_filler_amount: CashFiller
+    owned_dlc: OwnedDlc

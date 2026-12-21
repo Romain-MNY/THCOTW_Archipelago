@@ -15,7 +15,8 @@ Ammo types you have received can be bought again freely.
 
 ## What are the checks?
 - **Clean Kill: <species>** — the first kill of each species that passes the harvest check (all four icons green),
-  made in a received reserve with received gun, ammo and scope (iron sights always allowed).
+  made in a received reserve with received gun, ammo and scope (iron sights always allowed). With YAML
+  `harvest_check: false`, the harvest check is skipped: any harvested kill counts, for every check and the goal.
   Keep the client open while you hunt: the game keeps the details of your last kill only, and a kill without details does not count.
 - **Weapon Kill: <gun>** — the first clean kill with each gun in your seed (YAML `weapon_kills`, on by default).
   A kill that used two guns counts for neither gun, but still counts for the animal.

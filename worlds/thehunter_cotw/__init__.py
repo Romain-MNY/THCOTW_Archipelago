@@ -6,7 +6,6 @@ from BaseClasses import Region, Tutorial
 from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch as launch_component
 
-from .data.dlc import TENT_PACK
 from .data.gamedata import load_gamedata
 from .items import (FILLER, FILLER_WEIGHTS, GAME, TENT, COTWItem, ammo_for, bundle_item, classification,
                     item_hashes, item_table, reserve_item)
@@ -57,12 +56,12 @@ class COTWWorld(World):
 
     def generate_early(self) -> None:
         o = self.options
-        owned_dlc = set(o.owned_dlc.value)
-        self.reserves: Set[str] = {k for k, r in DATA.reserves.items() if r.dlc == "base" or r.name in owned_dlc}
+        chosen = set(o.reserves.value)
+        self.reserves: Set[str] = {k for k, r in DATA.reserves.items() if r.name in chosen}
         start = o.starting_reserve.current_key
         if start == "random_owned" or start not in self.reserves:
             if start != "random_owned":
-                log.warning(f"{self.player_name}: starting reserve {start} not owned; picking one at random.")
+                log.warning(f"{self.player_name}: starting reserve {start} not in reserves; picking one at random.")
             start = self.random.choice(sorted(self.reserves))
         self.packs: Set[str] = set(o.owned_weapon_packs.value)
         self.ammo_ok: Set[str] = {k for k, a in DATA.ammo.items() if self._ok(a)}
@@ -120,10 +119,7 @@ class COTWWorld(World):
             self.precollect += [DATA.weapons[start_w].name, DATA.ammo[start_a].name]
             self.pool = res_items + [DATA.weapons[w].name for w in weapons] + ammo + scopes
         if o.start_with_tent:
-            if TENT_PACK in self.packs:
-                self.precollect.append(TENT)
-            else:
-                log.warning(f"{self.player_name}: start_with_tent needs \"{TENT_PACK}\" in owned_weapon_packs; no tent.")
+            self.precollect.append(TENT)
         self.weapons = set(weapons) | {start_w}
         self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok)
         self.weapon_reqs = weapon_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok) \
@@ -199,6 +195,7 @@ class COTWWorld(World):
         return {
             "goal": self.options.goal.current_key,
             "goal_amount": self.options.goal_amount.value,
+            "harvest_check": bool(self.options.harvest_check),
             "cash_filler_amount": self.options.cash_filler_amount.value,
             "start_kit": self.precollect,
             "item_hash": {n: hashes[n] for n in set(self.pool) | set(self.precollect) if n in hashes},

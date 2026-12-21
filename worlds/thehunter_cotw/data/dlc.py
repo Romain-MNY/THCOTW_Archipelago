@@ -30,15 +30,13 @@ WEAPON_PACKS: Dict[str, List[str]] = {
     "Old West Weapon Pack": ["hween", "humphrey", "maijo"],  # maijo: unconfirmed on the wiki
 }
 
-TENT_PACK = "Tents & Ground Blinds"  # no guns or scopes; only used by start_with_tent
-
 # YAML numbers. Fixed for good: a new DLC gets the next free number, never an old one.
 RESERVE_IDS: Dict[int, str] = {  # reserve keys from reserves.json, in release order
-    1: "siberia", 2: "africa", 3: "patagonia", 4: "yukon", 5: "iberia", 6: "rockies", 7: "nz", 8: "mexico",
-    9: "delta", 10: "finland", 11: "nh", 12: "australia", 13: "nepal", 14: "sh", 15: "alberta", 16: "scotland",
-    17: "peru", 18: "texas",
+    1: "hirschfelden", 2: "layton_lake_district", 3: "siberia", 4: "africa", 5: "patagonia", 6: "yukon",
+    7: "iberia", 8: "rockies", 9: "nz", 10: "mexico", 11: "delta", 12: "finland", 13: "nh", 14: "australia",
+    15: "nepal", 16: "sh", 17: "alberta", 18: "scotland", 19: "peru", 20: "texas",
 }
-PACK_IDS: Dict[int, str] = {i: name for i, name in enumerate([*WEAPON_PACKS, TENT_PACK], 1)}  # pinned by a test
+PACK_IDS: Dict[int, str] = {i: name for i, name in enumerate(WEAPON_PACKS, 1)}  # pinned by a test
 
 # The gun each reserve DLC comes with (reserve keys from reserves.json).
 RESERVE_GUNS: Dict[str, List[str]] = {

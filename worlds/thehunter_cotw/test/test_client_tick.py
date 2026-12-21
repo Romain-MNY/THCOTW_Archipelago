@@ -130,6 +130,13 @@ class TestKills(TickTest):
         self.assertIn(CROC_KILL, self.checks(ctx))
         self.assertFalse([i for i in self.checks(ctx) if i in WEAPON_KILLS])
 
+    def test_harvest_check_off_counts_the_failed_croc(self):
+        on, off = FakeCtx(self.tmp.name, gear()), FakeCtx(os.path.join(self.tmp.name, "off"), gear())
+        off.slot_data["harvest_check"] = False
+        self.tick(on, sp=False)
+        self.tick(off, sp=False)
+        self.assertEqual((len(on.run.clean_kills), len(off.run.clean_kills)), (1, 2))
+
     def test_failed_kill_counts_for_no_gun(self):
         ctx = FakeCtx(self.tmp.name, gear()[:1])
         self.tick(ctx, sp=False)

@@ -41,6 +41,18 @@ class TestGoalClamp(COTWTestBase):
         self.assertLessEqual(self.world.options.goal_amount.value, 18)
 
 
+class TestHarvestCheck(COTWTestBase):
+    def test_on_by_default(self):
+        self.assertIs(self.world.fill_slot_data()["harvest_check"], True)
+
+
+class TestHarvestCheckOff(COTWTestBase):
+    options = {"harvest_check": False}
+
+    def test_sent_to_the_client(self):
+        self.assertIs(self.world.fill_slot_data()["harvest_check"], False)
+
+
 class TestTowersOff(COTWTestBase):
     options = {"lookout_towers": False}
 
@@ -49,7 +61,7 @@ class TestTowersOff(COTWTestBase):
 
 
 class TestAllDlc(COTWTestBase):
-    options = {"owned_dlc": ["Emerald Coast Australia", "Revontuli Coast", "Te Awaroa National Park"],
+    options = {"reserves": ["Emerald Coast Australia", "Revontuli Coast", "Te Awaroa National Park"],
                "starting_reserve": "australia"}
 
     def test_start_reserve_precollected(self):
@@ -92,7 +104,7 @@ class TestWithPack(DlcBase):
 
 
 class TestReserveGun(DlcBase):
-    options = {"owned_dlc": ["Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
+    options = {"reserves": [1, 2, "Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
 
     def test_reserve_gun_in(self):
         self.assertIn("Zagan Varminter .22-250 + Ammo", self.gear())
@@ -119,24 +131,15 @@ class TentCase(COTWTestBase):
 
 class TestTent(TentCase):
     __test__ = True
-    options = {"start_with_tent": True, "owned_weapon_packs": ["Tents & Ground Blinds"]}
+    options = {"start_with_tent": True}  # true = the player owns Tents & Ground Blinds
 
     def test_tent(self):
         self.assertTrue(self.has_tent())
         self.assertEqual(self.world.fill_slot_data()["item_hash"]["Tent"], [1536931832])
 
 
-class TestTentWithoutDlc(TentCase):
-    __test__ = True
-    options = {"start_with_tent": True}
-
-    def test_no_tent(self):
-        self.assertFalse(self.has_tent())
-
-
 class TestTentOff(TentCase):
     __test__ = True
-    options = {"owned_weapon_packs": ["Tents & Ground Blinds"]}
 
     def test_no_tent(self):
         self.assertFalse(self.has_tent())

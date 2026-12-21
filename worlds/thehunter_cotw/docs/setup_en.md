@@ -6,8 +6,8 @@
 
 ## Install
 1. Put `thehunter_cotw.apworld` in Archipelago's `custom_worlds` folder (or double-click it).
-2. In your YAML, list the DLC reserves you own under `owned_dlc` and the weapon packs you own under `owned_weapon_packs` by number, for example `owned_dlc: [2, 12]` (the template lists every number; names work too). Gear from DLC you do not list is never given to you.
-   To start with a tent in your backpack, set `start_with_tent: true` and add `20` (Tents & Ground Blinds) to `owned_weapon_packs`.
+2. In your YAML, list the reserves to play under `reserves` and the weapon packs you own under `owned_weapon_packs` by number, for example `reserves: [1, 2, 14]` (the template lists every number; names work too). Gear from a pack you don't list is never given to you.
+   If you own Tents & Ground Blinds, set `start_with_tent: true` to start with a tent in your backpack. Set `harvest_check: false` for an easier game: kills then count without a green harvest check.
 
 ## Start a run
 1. Open **theHunter COTW Client** from the Archipelago Launcher and connect to the room.

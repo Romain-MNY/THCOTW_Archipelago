@@ -87,3 +87,8 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 
 ## Which Steam account /startrun backs up (2026-12-21)
 - The account typed (end of the Steam ID, or Steam name from Steam's config/loginusers.vdf), else the one logged in to Steam (registry HKCU Software\Valve\Steam\ActiveProcess ActiveUser), else ask. The Archipelago slot name cannot pick it: it has no link to a Steam account.
+
+## Reserves list, tent, harvest check (2026-12-22)
+- reserves replaces owned_dlc: the player picks the maps of the seed, base game included, numbered 1-20 in release order (Hirschfelden 1, Layton 2). owned_dlc stays as a hidden option that stops generation when not empty, so its old numbers are never read as new ones.
+- The tent left owned_weapon_packs (numbers 1-19 unchanged). start_with_tent: true means the player owns the tent DLC.
+- harvest_check (default on). Off: the integrity field is ignored; a harvest record is still needed, since only it holds the gun, ammo, scope and trophy rank. Older seeds have no harvest_check in slot_data and keep it on.
