@@ -69,4 +69,5 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 
 ## Backpack and tents (2026-12-21)
 - `EquipmentBackPack[1024]` follows `EquipmentAmount`: a packed list, no doubles, only owned hashes (5 real saves). Adding a hash there puts the item in the backpack: PASS live (Caversham 12G + 12 Ga Buckshot).
+- Live: tent from `start_with_tent` can be placed and fast travelled to; the client does not give a second one.
 - Tents are normal items in equipment_data group 0xCAA5145E: `equipment_tent_01`..`05` (camo, green, pink, simple camo, white), 6 kg, not hidden. DLC owners get one of each in storage with every New Game. A placed tent leaves `EquipmentOwned`.
