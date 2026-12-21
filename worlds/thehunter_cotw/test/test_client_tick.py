@@ -248,7 +248,7 @@ class TestStarterGear(TickTest):
     def test_tent_goes_in_the_backpack_once(self):
         """New Game already puts one in storage for owners; a placed tent leaves the inventory."""
         tent = 1536931832
-        self.start([OTHER, tent])
+        self.start([OTHER, *range(5000, 5020), tent])  # a real profile owns 40+ things
         self.mem.write(OA + 8192, struct.pack("<I", OTHER))
         ctx = FakeCtx(self.tmp.name, ["Tent"])
         ctx.slot_data["start_kit"] = ["Tent"]
