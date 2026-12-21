@@ -5,16 +5,22 @@ which makes a clean level-1 profile with $0. End: keep a copy of the AP save, mo
 files New Game added, and put every backup file back.
 """
 import filecmp
+import glob
 import os
 import shutil
 import time
 
 from ..game.memory import find_pid
 from ..savegame.model import read_profile
+from ..savegame.savefile import SaveBusy
 
 
 class GameRunning(Exception):
     pass
+
+
+class NotRealSave(Exception):
+    """The current profile looks like a New Game, so backing it up would lose track of the real one."""
 
 
 def is_game_running() -> bool:
@@ -30,10 +36,27 @@ def _same_tree(a: str, b: str) -> bool:
     return all(_same_tree(os.path.join(a, s), os.path.join(b, s)) for s in c.common_dirs)
 
 
-def start_run(save_dir: str, state_dir: str) -> str:
+def _check_real(save_dir: str) -> None:
+    if is_fresh(save_dir):
+        raise NotRealSave("The current profile is a new game (level 1, nothing earned).")
+    now = read_profile(save_dir)
+    for slot in sorted(glob.glob(os.path.join(glob.escape(save_dir), "slots", "*"))):  # the game's older saves
+        if os.path.exists(os.path.join(slot, "thp_player_profile_adf")):
+            try:
+                old = read_profile(slot)
+            except (SaveBusy, OSError):
+                continue
+            if (old.level, old.xp) > (now.level, now.xp):
+                raise NotRealSave(f"The current profile is level {now.level}, but the game's older save "
+                                  f"in {slot} is level {old.level}.")
+
+
+def start_run(save_dir: str, state_dir: str, force: bool = False) -> str:
     """Copy the save folder to <state_dir>/backup_<time>; returns that path. Changes nothing in save_dir."""
     if is_game_running():
         raise GameRunning()
+    if not force:
+        _check_real(save_dir)
     backup = os.path.join(state_dir, time.strftime("backup_%Y%m%d_%H%M%S"))
     shutil.copytree(save_dir, backup)
     if not _same_tree(save_dir, backup):

@@ -182,7 +182,8 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
     if not run.backup_dir:  # before /startrun or after /endrun: this is the player's real profile
         if not core.held_warned:
             core.held_warned = True
-            _say(ctx, "No run started: close the game and type /startrun. Nothing is sent or given until then.")
+            _say(ctx, "No run started: close the game and type /startrun before you pick New Game. "
+                      "Nothing is sent or given until then.")
         return
     if pid != core.pid:
         core.pid, core.ram, core.last_owned = pid, None, None
@@ -275,8 +276,8 @@ def launch(*args) -> None:
         handle_url_arg, server_loop
 
     class COTWCommandProcessor(ClientCommandProcessor):
-        def _cmd_startrun(self) -> bool:
-            """Back up your real save, then pick New Game in the game to start the AP run."""
+        def _cmd_startrun(self, force: str = "") -> bool:
+            """Back up your real save. Do this BEFORE you pick New Game."""
             ctx = self.ctx
             if not ctx.run:
                 self.output("Connect to the server first.")
@@ -288,9 +289,13 @@ def launch(*args) -> None:
                 return False
             try:
                 p = read_profile(ctx.save_dir)
-                backup = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path))
+                backup = runctl.start_run(ctx.save_dir, os.path.dirname(ctx.state_path), force == "force")
             except runctl.GameRunning:
                 self.output("Close the game first.")
+                return False
+            except runctl.NotRealSave as e:
+                self.output(f"{e} Nothing was backed up. Put your real save back first, then type /startrun "
+                            "again before you pick New Game. If this really is your own save, type /startrun force.")
                 return False
             ctx.run.begin(backup, [p.level, p.xp], int(time.time()))
             ctx.run.save(ctx.state_path)
@@ -362,7 +367,7 @@ def launch(*args) -> None:
                 self.slot_data = args.get("slot_data", {})
                 self.state_path, self.run, new = open_run(self.server_seed_name, self.auth or str(self.slot))
                 if new:
-                    logger.info("New run: close the game and type /startrun.")
+                    logger.info("New run: close the game and type /startrun BEFORE you pick New Game.")
                 self.__dict__.pop("_cotw", None)
 
     async def poll(ctx):
