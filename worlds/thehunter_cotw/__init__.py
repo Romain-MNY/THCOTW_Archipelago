@@ -11,9 +11,9 @@ from .data.gamedata import load_gamedata
 from .items import (FILLER, FILLER_WEIGHTS, GAME, TENT, COTWItem, ammo_for, bundle_item, classification,
                     item_hashes, item_table, reserve_item)
 from .locations import (MEDALS, SPECIES_PER_TROPHY, COTWLocation, kill_location, location_table,
-                        medal_location, tower_location)
+                        medal_location, tower_location, weapon_location)
 from .options import COTWOptions
-from .rules import count_rule, kill_requirements, species_rule
+from .rules import any_kill_rule, count_rule, kill_requirements, species_rule, weapon_requirements
 
 DATA = load_gamedata()
 log = logging.getLogger(__name__)
@@ -81,7 +81,10 @@ class COTWWorld(World):
         self.medals = [(m, n) for m, _, ns in MEDALS for n in ns
                        if o.medal_milestones and n * SPECIES_PER_TROPHY[m] <= n_species]
         self.towers = sorted(t for t, v in DATA.towers.items() if o.lookout_towers and v.reserve in self.reserves)
-        n_locations = len(reqs_all) + len(self.medals) + len(self.towers)
+        base_locations = len(reqs_all) + len(self.medals) + len(self.towers)
+
+        def n_locations_with(guns: int) -> int:  # with weapon_kills, every gun (and the start gun) is a check too
+            return base_locations + (guns + 1 if o.weapon_kills else 0)
 
         # goal clamp
         per = 2 if o.goal.current_key == "diamond_trophies" else 1
@@ -93,6 +96,7 @@ class COTWWorld(World):
         # item pool, shrinking per spec §5.8 until it fits
         res_items = [reserve_item(DATA, r) for r in sorted(self.reserves - {start})]
         weapons = [w for w in all_w if w != start_w]
+        n_locations = n_locations_with(len(weapons))
         scopes = sorted(s.name for s in DATA.scopes.values() if self._ok(s))
         self.bundle = bool(o.bundle_ammo_with_weapon)
         if not self.bundle:
@@ -105,7 +109,7 @@ class COTWWorld(World):
         if self.bundle:
             self.precollect.append(bundle_item(DATA, start_w))
             room = n_locations - len(res_items)
-            if len(weapons) > room:
+            if len(weapons) > room:  # only without weapon_kills: with it every gun brings its own check
                 weapons = self._trim(weapons, room, start_w, species)
             keep_scopes = max(0, room - len(weapons))
             self.random.shuffle(scopes)
@@ -122,6 +126,8 @@ class COTWWorld(World):
                 log.warning(f"{self.player_name}: start_with_tent needs \"{TENT_PACK}\" in owned_weapon_packs; no tent.")
         self.weapons = set(weapons) | {start_w}
         self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok)
+        self.weapon_reqs = weapon_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok) \
+            if o.weapon_kills else {}
         self.n_locations = n_locations
 
     def _trim(self, weapons: List[str], room: int, start_w: str, species: Set[str]) -> List[str]:
@@ -164,6 +170,11 @@ class COTWWorld(World):
             loc = COTWLocation(p, name, self.location_name_to_id[name], menu)
             item = reserve_item(DATA, DATA.towers[t].reserve)
             loc.access_rule = lambda state, item=item: state.has(item, p)
+            menu.locations.append(loc)
+        for w, reqs in self.weapon_reqs.items():
+            name = weapon_location(DATA, w)
+            loc = COTWLocation(p, name, self.location_name_to_id[name], menu)
+            loc.access_rule = any_kill_rule(p, reqs)
             menu.locations.append(loc)
         for m, n in self.medals:
             name = medal_location(m, n)

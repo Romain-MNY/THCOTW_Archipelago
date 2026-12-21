@@ -23,6 +23,8 @@ DATA = cl.DATA
 IDS = item_table(DATA)
 LOCS = location_table(DATA)
 CROC_KILL = LOCS["Clean Kill: Saltwater Crocodile"]
+ARZYNA_KILL = LOCS["Weapon Kill: Arzyna .300 Mag Tactical"]
+WEAPON_KILLS = {i for n, i in LOCS.items() if n.startswith("Weapon Kill: ")}
 
 
 def gear():
@@ -99,6 +101,39 @@ class TestKills(TickTest):
         self.tick(ctx, sp=False)
         self.assertNotIn(CROC_KILL, self.checks(ctx))
         self.assertTrue(any("not received" in m for m in ctx.logs))
+
+    def test_clean_kill_also_counts_for_its_gun(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+        self.tick(ctx, sp=False)
+        self.assertIn(ARZYNA_KILL, self.checks(ctx))
+        self.assertEqual(load(ctx.state_path).weapon_kills, ["equipment_weapon_sa_rifle_ar15_300_01"])
+
+    def test_second_kill_with_the_same_gun_is_counted_once(self):
+        ctx = FakeCtx(self.tmp.name, gear())
+        last, saved = cl.read_harvests(self.save)
+        log = cl.read_hunting_log(self.save)
+        again = replace(saved[-1], harvested_at=saved[-1].harvested_at + 500)
+        later = [replace(log[0], timestamp=log[0].timestamp + 500)] + log
+        with mock.patch.object(cl, "read_harvests", return_value=(last, saved + [again])), \
+                mock.patch.object(cl, "read_hunting_log", return_value=later):
+            self.tick(ctx, sp=False)
+        self.assertEqual(len(ctx.run.clean_kills), 2)
+        self.assertEqual(ctx.run.weapon_kills, ["equipment_weapon_sa_rifle_ar15_300_01"])
+
+    def test_kill_with_two_guns_counts_for_no_gun(self):
+        other = DATA.weapons["equipment_weapon_ba_rifle_243_01"]
+        ctx = FakeCtx(self.tmp.name, gear() + [other.name])
+        last, saved = cl.read_harvests(self.save)
+        mixed = replace(saved[-1], shots=(saved[-1].shots[0], replace(saved[-1].shots[0], weapon=other.hash)))
+        with mock.patch.object(cl, "read_harvests", return_value=(last, saved[:-1] + [mixed])):
+            self.tick(ctx, sp=False)
+        self.assertIn(CROC_KILL, self.checks(ctx))
+        self.assertFalse([i for i in self.checks(ctx) if i in WEAPON_KILLS])
+
+    def test_failed_kill_counts_for_no_gun(self):
+        ctx = FakeCtx(self.tmp.name, gear()[:1])
+        self.tick(ctx, sp=False)
+        self.assertNotIn(ARZYNA_KILL, self.checks(ctx))
 
     def test_save_busy(self):
         ctx = FakeCtx(self.tmp.name, gear())

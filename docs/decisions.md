@@ -76,3 +76,8 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 - Tests use made-up saves (test/fixtures.py). Set COTW_FIXTURES to a folder of real saves to check the reader against the game's own files; do that after a game update.
 - Removed: towers.json (built from tower_icons.json, same IDs), tools/live_ram.py, tools/compare_with_deca.py, unused seed and state fields.
 - The client writes a log file (Archipelago logs folder, COTWClient_<time>.txt).
+
+## Weapon kills (2026-12-21)
+- Weapon Kill: <gun> for each gun in the seed (start gun too), YAML weapon_kills, on by default. Logic: the gun, ammo for it, and a reserve with an animal that ammo is legal on.
+- A kill that used two guns counts for no gun (stops wound-with-one, finish-with-another). Still counts for the species.
+- With weapon_kills each gun brings its own check, so no gun is trimmed from small seeds. Location IDs in a new block (0x3000); older IDs unchanged.

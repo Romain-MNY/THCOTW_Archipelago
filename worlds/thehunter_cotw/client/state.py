@@ -54,6 +54,7 @@ class RunState:
     backup_dir: str
     seen_kills: Set[int] = field(default_factory=set)
     clean_kills: List[List] = field(default_factory=list)  # [species key, save medal rank]
+    weapon_kills: List[str] = field(default_factory=list)  # guns with a clean kill made by that gun alone
     old_profile: List[int] = field(default_factory=list)  # [level, xp] of the backed-up real profile
     starter_wiped: bool = False  # New Game's own guns, ammo and scopes were taken out
     save_dir: str = ""           # the account folder backed up by /startrun; the only one the run touches

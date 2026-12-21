@@ -1,4 +1,9 @@
+from BaseClasses import CollectionState
 from test.bases import WorldTestBase
+
+from ..data.gamedata import load_gamedata
+
+DATA = load_gamedata()
 
 
 class COTWTestBase(WorldTestBase):
@@ -135,3 +140,60 @@ class TestTentOff(TentCase):
 
     def test_no_tent(self):
         self.assertFalse(self.has_tent())
+
+
+class WeaponKillCase(COTWTestBase):
+    __test__ = False
+
+    def guns(self):
+        """Guns in this seed: received at the start or placed in the pool."""
+        names = [i.name for i in self.multiworld.itempool if i.player == self.player]
+        names += [i.name for i in self.multiworld.precollected_items[self.player]]
+        return sorted({e.name for n in names for e in DATA.weapons.values() if n in (e.name, f"{e.name} + Ammo")})
+
+    def weapon_checks(self):
+        return sorted(n.removeprefix("Weapon Kill: ") for n in self.location_names() if n.startswith("Weapon Kill: "))
+
+    def test_pool_fits(self):
+        items = [i for i in self.multiworld.itempool if i.player == self.player]
+        self.assertEqual(len(items), len(self.location_names()))
+
+
+class TestWeaponKills(WeaponKillCase):
+    __test__ = True
+
+    def test_one_check_per_gun_in_the_seed(self):
+        self.assertTrue(self.world.options.weapon_kills)  # on by default
+        self.assertEqual(self.weapon_checks(), self.guns())
+
+    def test_needs_its_own_gun(self):
+        start = [i.name for i in self.multiworld.precollected_items[self.player]]
+        gun = next(g for g in self.guns() if f"{g} + Ammo" not in start)
+        loc = self.multiworld.get_location(f"Weapon Kill: {gun}", self.player)
+        others = [i for i in self.multiworld.itempool if i.player == self.player and i.name != f"{gun} + Ammo"]
+        state = self.multiworld.get_all_state(False)
+        for item in others:
+            state.collect(item, True)
+        reserves = [i for i in self.multiworld.itempool if i.name.startswith("Reserve: ")]
+        empty = CollectionState(self.multiworld)
+        for item in reserves + [i for i in others if i.name in start]:
+            empty.collect(item, True)
+        self.assertFalse(loc.can_reach(empty))
+        empty.collect(self.world.create_item(f"{gun} + Ammo"), True)
+        self.assertTrue(loc.can_reach(empty))
+
+
+class TestWeaponKillsOff(WeaponKillCase):
+    __test__ = True
+    options = {"weapon_kills": False}
+
+    def test_no_weapon_checks(self):
+        self.assertEqual(self.weapon_checks(), [])
+
+
+class TestWeaponKillsSeparateAmmo(WeaponKillCase):
+    __test__ = True
+    options = {"bundle_ammo_with_weapon": False}
+
+    def test_one_check_per_gun_in_the_seed(self):
+        self.assertEqual(self.weapon_checks(), self.guns())

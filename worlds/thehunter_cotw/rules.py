@@ -34,6 +34,16 @@ def kill_requirements(data: GameData, reserves: Set[str], weapons: Set[str], bun
     return out
 
 
+def weapon_requirements(data: GameData, reserves: Set[str], weapons: Set[str], bundle: bool,
+                        ammo: Optional[Set[str]] = None) -> Dict[str, List[KillReq]]:
+    """Per gun: the kills it can make. Any one of them earns its check."""
+    return {w: list(kill_requirements(data, reserves, {w}, bundle, ammo).values()) for w in sorted(weapons)}
+
+
+def any_kill_rule(player: int, reqs: List[KillReq]) -> Callable[[CollectionState], bool]:
+    return lambda state: any(can_kill(state, player, r) for r in reqs)
+
+
 def can_kill(state: CollectionState, player: int, req: KillReq) -> bool:
     res, pairs = req
     if not state.has_any(res, player):

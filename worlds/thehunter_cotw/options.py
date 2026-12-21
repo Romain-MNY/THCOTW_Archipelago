@@ -111,6 +111,11 @@ class LookoutTowers(DefaultOnToggle):
     display_name = "Lookout Towers"
 
 
+class WeaponKills(DefaultOnToggle):
+    """A check for the first clean kill with each gun in your seed. A kill that used two guns counts for neither."""
+    display_name = "Weapon Kills"
+
+
 class CashFiller(Range):
     """Cash given by one Cash filler item."""
     display_name = "Cash Filler Amount"
@@ -130,4 +135,5 @@ class COTWOptions(PerGameCommonOptions):
     start_with_tent: StartWithTent
     medal_milestones: MedalMilestones
     lookout_towers: LookoutTowers
+    weapon_kills: WeaponKills
     cash_filler_amount: CashFiller

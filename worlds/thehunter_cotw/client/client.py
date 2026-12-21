@@ -13,7 +13,7 @@ from ..game.ram import InventoryFull, NotFound, ProfileRam
 from ..game.shopguard import check_owned
 from ..game.tracker import KillTracker
 from ..items import FILLER, ammo_for, bundle_item, item_hashes, item_table, reserve_item
-from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location
+from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location, weapon_location
 from ..savegame.model import PROFILE_FILE, LogEntry, Profile, claimed_icons, read_harvests, read_hunting_log, \
     read_profile
 from ..savegame.savefile import SaveBusy
@@ -305,12 +305,16 @@ async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
         sp_name = DATA.species[v.species].name if v.species else "unknown animal"
         if v.ok:
             run.clean_kills.append([v.species, kill.harvest.score_rank])
+            guns = {DATA.by_hash(s.weapon) for s in kill.harvest.shots}
+            if len(guns) == 1 and guns <= set(DATA.weapons) - set(run.weapon_kills):  # two guns: neither counts
+                run.weapon_kills += guns
         else:
             _say(ctx, f"Kill not counted ({sp_name}): " + "; ".join(v.reasons))
     run.seen_kills = set(core.tracker.seen)
     run.save(tk.path)
     medals, goal_done = medal_and_goal(run, slot)
     earned = [kill_location(DATA, s) for s, _ in run.clean_kills] + medals + check_towers(save_dir, granted.reserves)
+    earned += [weapon_location(DATA, w) for w in run.weapon_kills]
 
     # Compare with what the server has, not with what was sent: a message can get lost on the way.
     allowed = set(slot.get("location_ids", []))
