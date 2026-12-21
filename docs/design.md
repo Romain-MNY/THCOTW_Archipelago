@@ -173,7 +173,7 @@ main profile and gives it back afterwards.
   RAM writes in multiplayer.
 - Poll save files every few seconds (retry on partial writes):
   new `hunting_log` entry → match by time to `LastHarvest`/`SavedHarvests` → judge → send
-  check. If weapon details are lost (two kills between polls), trust the kill.
+  check. If weapon details are lost (two kills between polls), the kill does not count.
 - Received items: queue; when in a single-player session, locate RAM blocks by fingerprint
   (re-locate after any save change), write. Re-check that granted items are still there.
 - Shop guard (B1): diff `Owned` each poll; remove + refund ungranted guns/scopes/ammo types.
@@ -201,7 +201,7 @@ main profile and gives it back afterwards.
 - **Clean kill = every hit** in `ProjectileHitInfo` used granted weapon + ammo + (scope
   or none) (my call). This stops "wound with locked gear, finish with granted gear".
   The reserve check always uses `hunting_log` region, so it still works if weapon
-  details are lost. Only weapon/ammo/scope are trusted when lost.
+  details are lost. A kill whose details are lost does not count.
 - **Offline kills count** if they happened after the run started (by timestamp) (my call).
   Kills from before the run never count.
 - **Diamond logic** (my call): diamond milestones and a diamond goal need at least
