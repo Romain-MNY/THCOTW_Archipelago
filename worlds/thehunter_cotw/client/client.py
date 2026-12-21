@@ -374,8 +374,8 @@ def launch(*args) -> None:
 
     class COTWCommandProcessor(ClientCommandProcessor):
         def _cmd_startrun(self, *args: str) -> None:
-            """Back up your real save. Do this BEFORE you pick New Game. With two Steam accounts, add the
-            end of the Steam ID: /startrun 1234"""
+            """Back up your real save. Do this BEFORE you pick New Game. It backs up the account logged in
+            to Steam. If it cannot tell, add your Steam name: /startrun YourName"""
             self.output(commands.start(self.ctx, *args))
 
         def _cmd_endrun(self, *args: str) -> None:

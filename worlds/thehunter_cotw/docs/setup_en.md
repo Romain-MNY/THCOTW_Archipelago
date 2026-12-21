@@ -12,7 +12,7 @@
 ## Start a run
 1. Open **theHunter COTW Client** from the Archipelago Launcher and connect to the room.
 2. **Close the game**, then type `/startrun`. Do this **before** you pick New Game. Your save folder is backed up outside OneDrive.
-   If this PC has saves for more than one Steam account, the client lists them: type `/startrun` and the last digits of yours.
+   If this PC has saves for more than one Steam account, the client backs up the one logged in to Steam. If Steam is closed, it lists the accounts: type `/startrun` and your Steam name (or the last digits of the ID).
 3. Start the game. If Steam asks about cloud saves, keep the **local** files. Pick **New Game** and play single-player.
 4. Leave the client open (one window only): it reads your kills from the save files and puts received items in your storage.
    If items do not arrive, type `/sp` to confirm you are in single-player. This ends when you restart the game or its network use changes.

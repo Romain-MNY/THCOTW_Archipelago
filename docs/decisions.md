@@ -84,3 +84,6 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 
 ## YAML numbers (2026-12-21)
 - owned_dlc and owned_weapon_packs take numbers (data/dlc.py RESERVE_IDS, PACK_IDS: release order, fixed for good, pinned by test_option_ids). Names still work for old YAMLs and the web options page. A new DLC gets the next free number.
+
+## Which Steam account /startrun backs up (2026-12-21)
+- The account typed (end of the Steam ID, or Steam name from Steam's config/loginusers.vdf), else the one logged in to Steam (registry HKCU Software\Valve\Steam\ActiveProcess ActiveUser), else ask. The Archipelago slot name cannot pick it: it has no link to a Steam account.

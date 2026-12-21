@@ -247,10 +247,13 @@ class TestCommands(unittest.TestCase):
         self.root = os.path.join(self.tmp.name, "Saves")
         self.a, self.b = self.account("76561190000001111"), self.account("76561190000002222")
         for p in (mock.patch.dict(os.environ, {"LOCALAPPDATA": self.tmp.name}),
-                  mock.patch.object(commands, "save_dirs", lambda: self.dirs)):
+                  mock.patch.object(commands, "save_dirs", lambda: self.dirs),
+                  mock.patch.object(commands, "steam_accounts", lambda: self.names),
+                  mock.patch.object(commands, "_registry", lambda key, name: self.reg.get(name))):
             p.start()
             self.addCleanup(p.stop)
         self.dirs = [self.a, self.b]
+        self.names, self.reg = {}, {}
         self.ctx = FakeCtx(self.tmp.name)
         self.ctx.run, self.ctx.state_path = None, ""
         cl.connect_run(self.ctx, "111", "Hunter")
@@ -277,6 +280,41 @@ class TestCommands(unittest.TestCase):
         msg = commands.start(self.ctx, "1111")
         self.assertIn("level 37", msg)
         self.assertEqual(self.ctx.run.save_dir, self.a)
+
+    def test_the_account_logged_in_to_steam_is_picked(self, _):
+        self.reg["ActiveUser"] = 76561190000002222 - commands.STEAM_ID_BASE
+        self.names = {"76561190000002222": "Romain"}
+        msg = commands.start(self.ctx)
+        self.assertIn("Romain", msg)
+        self.assertEqual(self.ctx.run.save_dir, self.b)
+
+    def test_steam_closed_asks_by_steam_name(self, _):
+        self.reg["ActiveUser"] = 0  # Steam writes 0 when nobody is logged in
+        self.names = {"76561190000001111": "Romain", "76561190000002222": "Other Guy"}
+        msg = commands.start(self.ctx)
+        self.assertEqual(self.ctx.run.backup_dir, "")
+        self.assertIn("Romain (76561190000001111): level 37", msg)
+        self.assertIn("/startrun Romain", msg)
+
+    def test_steam_name_picks_the_account(self, _):
+        self.names = {"76561190000001111": "Romain", "76561190000002222": "Other Guy"}
+        commands.start(self.ctx, "other", "GUY")
+        self.assertEqual(self.ctx.run.save_dir, self.b)
+
+    def test_unknown_logged_in_account_still_asks(self, _):
+        self.reg["ActiveUser"] = 42  # logged in on an account that never played COTW here
+        self.assertIn("Which Steam account", commands.start(self.ctx))
+        self.assertEqual(self.ctx.run.backup_dir, "")
+
+    def test_steam_names_come_from_loginusers(self, _):
+        vdf = os.path.join(self.tmp.name, "loginusers.vdf")
+        with open(vdf, "w", encoding="utf-8") as f:
+            f.write('"users"\n{\n\t"76561190000001111"\n\t{\n\t\t"AccountName"\t\t"login1"\n'
+                    '\t\t"PersonaName"\t\t"Romain \\"R\\" M"\n\t}\n\t"76561190000002222"\n\t{\n'
+                    '\t\t"PersonaName"\t\t"Élise"\n\t}\n}\n')
+        self.assertEqual(commands.read_loginusers(vdf),
+                         {"76561190000001111": 'Romain "R" M', "76561190000002222": "Élise"})
+        self.assertEqual(commands.read_loginusers(vdf + "_missing"), {})
 
     def test_end_restores_the_account_that_was_backed_up(self, _):
         commands.start(self.ctx, "1111")
