@@ -1,9 +1,11 @@
 import os
 from dataclasses import dataclass
 
-from Options import Choice, DefaultOnToggle, OptionSet, PerGameCommonOptions, Range, Toggle
+from typing import Dict
 
-from .data.dlc import RESERVE_GUNS, TENT_PACK, WEAPON_PACKS, _hit
+from Options import Choice, DefaultOnToggle, OptionError, OptionSet, PerGameCommonOptions, Range, Toggle
+
+from .data.dlc import PACK_IDS, RESERVE_GUNS, RESERVE_IDS, TENT_PACK, WEAPON_PACKS, _hit
 from .data.gamedata import load_gamedata
 
 _DATA = load_gamedata()
@@ -30,21 +32,33 @@ def _family(pats):
 
 def _reserve_doc():
     lines = ["DLC reserves you own. The two base reserves (Hirschfelden, Layton Lake) are always in.",
-             "Owning a reserve also unlocks the gun it comes with. Use these exact names:"]
-    for r in sorted(_DATA.reserves.values(), key=lambda r: r.reserve_id):
-        if r.dlc != "base":
-            gun = _family(RESERVE_GUNS.get(r.key, []))
-            lines.append(f"  {r.name}" + (f" (gun: {gun})" if gun else ""))
+             "Owning a reserve also unlocks the gun it comes with. List the numbers, for example: [2, 12]"]
+    for n, key in RESERVE_IDS.items():
+        gun = _family(RESERVE_GUNS.get(key, []))
+        lines.append(f"  {n}: {_DATA.reserves[key].name}" + (f" (gun: {gun})" if gun else ""))
     return "\n".join(lines)
 
 
 def _pack_doc():
     lines = ["Weapon and equipment packs you own. Guns, scopes and ammo from packs you do not list",
-             "are never given to you. Base game guns are always in. Use these exact names:"]
-    for pack, pats in WEAPON_PACKS.items():
-        lines.append(f"  {pack}: {_family(pats)}")
-    lines.append(f"  {TENT_PACK}: needed for start_with_tent")
+             "are never given to you. Base game guns are always in. List the numbers, for example: [12, 20]"]
+    for n, pack in PACK_IDS.items():
+        lines.append(f"  {n}: {pack} ({_family(WEAPON_PACKS[pack]) if pack in WEAPON_PACKS else 'needed for start_with_tent'})")
     return "\n".join(lines)
+
+
+class _NumberedSet(OptionSet):
+    """A list of DLC by number. Names still work: older YAMLs and the options web page use them."""
+    ids: Dict[int, str] = {}
+
+    def __init__(self, value, random_str=None):
+        super().__init__([self.ids.get(int(v), str(v)) if str(v).strip().isdigit() else v for v in value], random_str)
+
+    def verify_keys(self) -> None:
+        bad = sorted(str(v) for v in self.value if v not in self._valid_keys)
+        if bad:
+            raise OptionError(f"Unknown {self.display_name}: {', '.join(bad)}. Use these numbers:\n" +
+                              "\n".join(f"  {n}: {name}" for n, name in self.ids.items()))
 
 
 class Goal(Choice):
@@ -72,17 +86,19 @@ class BundleAmmo(DefaultOnToggle):
     display_name = "Bundle Ammo With Weapon"
 
 
-class OwnedDlc(OptionSet):
+class OwnedDlc(_NumberedSet):
     display_name = "Owned DLC Reserves"
     valid_keys = DLC_RESERVES
+    ids = {n: _DATA.reserves[key].name for n, key in RESERVE_IDS.items()}
 
 
 OwnedDlc.__doc__ = _reserve_doc()
 
 
-class OwnedWeaponPacks(OptionSet):
+class OwnedWeaponPacks(_NumberedSet):
     display_name = "Owned Weapon Packs"
     valid_keys = [*WEAPON_PACKS, TENT_PACK]
+    ids = PACK_IDS
 
 
 OwnedWeaponPacks.__doc__ = _pack_doc()
@@ -90,7 +106,7 @@ OwnedWeaponPacks.__doc__ = _pack_doc()
 
 class StartWithTent(Toggle):
     """Start with a tent in your backpack, so you can fast travel to a spot of your choice.
-    Only works if you own the DLC and list "Tents & Ground Blinds" under owned_weapon_packs."""
+    Only works if you own the DLC and add 20 (Tents & Ground Blinds) to owned_weapon_packs."""
     display_name = "Start With Tent"
 
 

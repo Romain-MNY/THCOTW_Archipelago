@@ -81,3 +81,6 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 - Weapon Kill: <gun> for each gun in the seed (start gun too), YAML weapon_kills, on by default. Logic: the gun, ammo for it, and a reserve with an animal that ammo is legal on.
 - A kill that used two guns counts for no gun (stops wound-with-one, finish-with-another). Still counts for the species.
 - With weapon_kills each gun brings its own check, so no gun is trimmed from small seeds. Location IDs in a new block (0x3000); older IDs unchanged.
+
+## YAML numbers (2026-12-21)
+- owned_dlc and owned_weapon_packs take numbers (data/dlc.py RESERVE_IDS, PACK_IDS: release order, fixed for good, pinned by test_option_ids). Names still work for old YAMLs and the web options page. A new DLC gets the next free number.

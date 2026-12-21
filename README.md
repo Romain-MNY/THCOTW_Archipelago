@@ -44,8 +44,8 @@ Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worl
 |---|---|---|
 | `goal` | `unique_species` | Win by clean kills on N species, or N gold-or-better trophies, or N diamonds. |
 | `goal_amount` | 15 | N for the goal. Lowered if your reserves cannot reach it. |
-| `owned_dlc` | none | DLC reserves you own. |
-| `owned_weapon_packs` | none | Weapon packs you own, and `Tents & Ground Blinds`. |
+| `owned_dlc` | none | Numbers of the DLC reserves you own, for example `[2, 12]`. The YAML lists them. |
+| `owned_weapon_packs` | none | Numbers of the weapon packs you own; 20 is `Tents & Ground Blinds`. |
 | `starting_reserve` | `random_owned` | The reserve you start in. |
 | `bundle_ammo_with_weapon` | on | A gun comes with all its ammo. Off: guns and ammo are separate items. |
 | `weapon_kills` | on | A check for the first clean kill with each gun. |
