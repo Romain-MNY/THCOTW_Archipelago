@@ -61,7 +61,7 @@ class TestTowersOff(COTWTestBase):
 
 
 class TestAllDlc(COTWTestBase):
-    options = {"reserves": ["Emerald Coast Australia", "Revontuli Coast", "Te Awaroa National Park"],
+    options = {"selected_reserve": ["Emerald Coast Australia", "Revontuli Coast", "Te Awaroa National Park"],
                "starting_reserve": "australia"}
 
     def test_start_reserve_precollected(self):
@@ -94,7 +94,7 @@ class TestNoPacks(DlcBase):
 
 
 class TestWithPack(DlcBase):
-    options = {"owned_weapon_packs": ["Hunter Power Pack", "Scopes & Crosshairs Pack"]}
+    options = {"own_dlc": ["Hunter Power Pack", "Scopes & Crosshairs Pack"]}
 
     def test_pack_gear_in(self):
         dlcs = set(self.gear().values())
@@ -104,7 +104,7 @@ class TestWithPack(DlcBase):
 
 
 class TestReserveGun(DlcBase):
-    options = {"reserves": [1, 2, "Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
+    options = {"selected_reserve": [1, 2, "Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
 
     def test_reserve_gun_in(self):
         self.assertIn("Zagan Varminter .22-250 + Ammo", self.gear())

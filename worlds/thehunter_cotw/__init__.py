@@ -56,14 +56,14 @@ class COTWWorld(World):
 
     def generate_early(self) -> None:
         o = self.options
-        chosen = set(o.reserves.value)
+        chosen = set(o.selected_reserve.value)
         self.reserves: Set[str] = {k for k, r in DATA.reserves.items() if r.name in chosen}
         start = o.starting_reserve.current_key
         if start == "random_owned" or start not in self.reserves:
             if start != "random_owned":
-                log.warning(f"{self.player_name}: starting reserve {start} not in reserves; picking one at random.")
+                log.warning(f"{self.player_name}: starting reserve {start} not in selected_reserve; picking one at random.")
             start = self.random.choice(sorted(self.reserves))
-        self.packs: Set[str] = set(o.owned_weapon_packs.value)
+        self.packs: Set[str] = set(o.own_dlc.value)
         self.ammo_ok: Set[str] = {k for k, a in DATA.ammo.items() if self._ok(a)}
         species = {k for k, s in DATA.species.items() if s.reserves & self.reserves}
         start_species = {k for k in species if start in DATA.species[k].reserves}

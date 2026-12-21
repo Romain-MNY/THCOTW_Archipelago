@@ -92,3 +92,4 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 - reserves replaces owned_dlc: the player picks the maps of the seed, base game included, numbered 1-20 in release order (Hirschfelden 1, Layton 2). owned_dlc stays as a hidden option that stops generation when not empty, so its old numbers are never read as new ones.
 - The tent left owned_weapon_packs (numbers 1-19 unchanged). start_with_tent: true means the player owns the tent DLC.
 - harvest_check (default on). Off: the integrity field is ignored; a harvest record is still needed, since only it holds the gun, ammo, scope and trophy rank. Older seeds have no harvest_check in slot_data and keep it on.
+- Renamed at the user's request: reserves -> selected_reserve, owned_weapon_packs -> own_dlc (same numbers). owned_weapon_packs stays hidden and stops generation when not empty, so an old YAML never silently loses its DLC guns.

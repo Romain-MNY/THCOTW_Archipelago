@@ -85,8 +85,8 @@ class BundleAmmo(DefaultOnToggle):
     display_name = "Bundle Ammo With Weapon"
 
 
-class Reserves(_NumberedSet):
-    display_name = "Reserves"
+class SelectedReserve(_NumberedSet):
+    display_name = "Selected Reserves"
     ids = {n: _DATA.reserves[key].name for n, key in RESERVE_IDS.items()}
     valid_keys = sorted(ids.values())
     default = frozenset({1, 2})  # the base game
@@ -94,30 +94,41 @@ class Reserves(_NumberedSet):
     def verify_keys(self) -> None:
         super().verify_keys()
         if not self.value:
-            raise OptionError("reserves is empty: list at least one reserve.")
+            raise OptionError("selected_reserve is empty: list at least one reserve.")
 
 
-Reserves.__doc__ = _reserve_doc()
+SelectedReserve.__doc__ = _reserve_doc()
 
 
-class OwnedDlc(OptionSet):
-    """Replaced by reserves (new numbers, base reserves included). Kept only to stop old YAMLs."""
+class OldOwnedDlc(OptionSet):
+    """Replaced by selected_reserve (new numbers, base reserves included). Kept only to stop old YAMLs."""
     display_name = "Owned DLC Reserves (old)"
     visibility = Visibility.none
 
     def verify_keys(self) -> None:
         if self.value:
-            raise OptionError("owned_dlc was replaced by reserves, with new numbers that include the base "
-                              "reserves. Move your list to reserves (see the default YAML) and empty owned_dlc.")
+            raise OptionError("owned_dlc was replaced by selected_reserve, with new numbers that include the base "
+                              "reserves. Move your list to selected_reserve (see the default YAML) and empty owned_dlc.")
 
 
-class OwnedWeaponPacks(_NumberedSet):
-    display_name = "Owned Weapon Packs"
+class OldOwnedWeaponPacks(OptionSet):
+    """Renamed to own_dlc (same numbers). Kept only to stop old YAMLs."""
+    display_name = "Owned Weapon Packs (old)"
+    visibility = Visibility.none
+
+    def verify_keys(self) -> None:
+        if self.value:
+            raise OptionError("owned_weapon_packs was renamed to own_dlc (same numbers; the tent is now "
+                              "start_with_tent). Move your list to own_dlc and empty owned_weapon_packs.")
+
+
+class OwnDlc(_NumberedSet):
+    display_name = "Own DLC"
     valid_keys = list(WEAPON_PACKS)
     ids = PACK_IDS
 
 
-OwnedWeaponPacks.__doc__ = _pack_doc()
+OwnDlc.__doc__ = _pack_doc()
 
 
 class StartWithTent(Toggle):
@@ -126,7 +137,7 @@ class StartWithTent(Toggle):
     display_name = "Start With Tent"
 
 
-_attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one of your reserves.",
+_attrs = {"__module__": __name__, "__doc__": "Reserve you start with. random_owned picks one from selected_reserve.",
           "display_name": "Starting Reserve", "option_random_owned": 0, "default": 0}
 for _i, _k in enumerate(sorted(_DATA.reserves)):
     _attrs[f"option_{_k}"] = _i + 1
@@ -168,8 +179,8 @@ class COTWOptions(PerGameCommonOptions):
     goal: Goal
     goal_amount: GoalAmount
     bundle_ammo_with_weapon: BundleAmmo
-    reserves: Reserves
-    owned_weapon_packs: OwnedWeaponPacks
+    selected_reserve: SelectedReserve
+    own_dlc: OwnDlc
     starting_reserve: StartingReserve
     start_with_tent: StartWithTent
     medal_milestones: MedalMilestones
@@ -177,4 +188,5 @@ class COTWOptions(PerGameCommonOptions):
     weapon_kills: WeaponKills
     harvest_check: HarvestCheck
     cash_filler_amount: CashFiller
-    owned_dlc: OwnedDlc
+    owned_dlc: OldOwnedDlc
+    owned_weapon_packs: OldOwnedWeaponPacks

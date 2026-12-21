@@ -6,7 +6,7 @@
 
 ## Install
 1. Put `thehunter_cotw.apworld` in Archipelago's `custom_worlds` folder (or double-click it).
-2. In your YAML, list the reserves to play under `reserves` and the weapon packs you own under `owned_weapon_packs` by number, for example `reserves: [1, 2, 14]` (the template lists every number; names work too). Gear from a pack you don't list is never given to you.
+2. In your YAML, list the reserves to play under `selected_reserve` and the weapon packs you own under `own_dlc` by number, for example `selected_reserve: [1, 2, 14]` (the template lists every number; names work too). Gear from a pack you don't list is never given to you.
    If you own Tents & Ground Blinds, set `start_with_tent: true` to start with a tent in your backpack. Set `harvest_check: false` for an easier game: kills then count without a green harvest check.
 
 ## Start a run
