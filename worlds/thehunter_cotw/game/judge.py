@@ -57,5 +57,8 @@ def judge(kill: Kill, granted: Granted, data: GameData) -> Verdict:
         if h.integrity != 0:
             reasons.append("harvest check failed")
         _check_gear(h, granted, data, reasons)
+    else:  # the game keeps the details of the last kill only
+        reasons.append("could not be checked: the game kept no harvest details (another kill came after it, "
+                       "or the client was closed)")
     rank = h.score_rank if h else e.medal_rank
     return Verdict(not reasons, species, MEDAL.get(rank), reasons)

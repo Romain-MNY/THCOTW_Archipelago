@@ -8,7 +8,7 @@ from typing import List, Tuple
 from ..savegame.model import read_profile
 from ..savegame.savefile import SaveBusy
 from . import runctl
-from .state import active_run, last_ended, load
+from .state import active_run, damaged_runs, last_ended, load
 
 BUSY = "Busy with the game right now; try again in a few seconds."
 
@@ -54,6 +54,12 @@ def pick(command: str, account: str) -> Tuple[str, str]:
                 f"for example: {command} {os.path.basename(dirs[0])[-4:]}\n{lines}")
 
 
+def damaged_note(folders: List[str]) -> str:
+    return ("The state.json file here is damaged, but the folder holds a save backup:\n" +
+            "\n".join(f"  {f}" for f in folders) +
+            "\nIf that is your real save and it is not back yet, copy the backup folder's files into your save folder (see 'Restore by hand' in the setup guide). Then delete that state.json.")
+
+
 def start(ctx, *args: str) -> str:
     """Back up the real save; returns the message for the player."""
     if getattr(ctx, "ticking", False):
@@ -62,6 +68,8 @@ def start(ctx, *args: str) -> str:
         return "Connect to the server first."
     if active_run():
         return "A run is already active. Type /endrun first, so your real save is put back."
+    if damaged_runs():
+        return "No run started. " + damaged_note(damaged_runs())
     save_dir, ask = pick("/startrun", next((a for a in args if a != "force"), ""))
     if ask:
         return ask
@@ -87,6 +95,8 @@ def end(ctx, *args: str) -> str:
         return BUSY
     again = "again" in args
     path = last_ended() if again else active_run()
+    if not path and damaged_runs():
+        return "No readable run to end. " + damaged_note(damaged_runs())
     if not path:
         return "No run to end. If Steam put the run's save back after /endrun, type /endrun again (both words)."
     run = ctx.run if ctx.run and ctx.state_path == path else load(path)

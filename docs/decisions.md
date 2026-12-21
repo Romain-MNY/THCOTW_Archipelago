@@ -63,10 +63,13 @@ Later lines replace earlier ones: towers are now read per map icon (not the stat
 
 ## Known small issues (not fixed)
 - _valid does not compare level/xp
-- kill whose harvest record is not on disk yet is judged at once; tracker.used lost on restart
+- tracker.used lost on restart
 - interrupted bundle re-adds ammo boxes every 2 s while storage is full
 - refund lost if add_cash fails after remove_item
-- locked gear bought while the client is closed is kept
-- corrupt state.json of another seed breaks commands; slot name not cleaned for Windows paths
 - find_pid blocks the loop ~100 ms per tick; "could not find your profile" can repeat
 - kills paired by time only, not species
+
+## After the audit (2026-12-21)
+- A kill with no harvest record does not count (waits 10 s for the record first). Replaces the old rule that trusted it. Cost: a good kill made while the client is closed can be lost if another kill follows it.
+- After the starter wipe every locked gun, ammo and scope is taken back and refunded, whenever it was bought.
+- One client at a time (client.lock). A damaged state.json is skipped, and /startrun refuses if its folder holds a backup.

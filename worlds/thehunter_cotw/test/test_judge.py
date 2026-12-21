@@ -50,9 +50,22 @@ class TestTracker(unittest.TestCase):
         kills = t.update([log(110), log(210)], croc(200), [])
         self.assertEqual({k.log.timestamp: k.harvest.harvested_at for k in kills}, {110: 100, 210: 200})
 
-    def test_no_harvest_within_600s(self):
-        kills = KillTracker(run_start=0).update([log(2000)], croc(1000), [])
-        self.assertIsNone(kills[0].harvest)
+    def test_kill_without_a_record_waits_a_moment_for_it(self):
+        now = [0.0]
+        t = KillTracker(run_start=0, clock=lambda: now[0])
+        self.assertEqual(t.update([log(2000)], croc(1000), []), [])
+        now[0] = 4
+        kills = t.update([log(2000)], croc(1995), [])  # the record reached the disk a little later
+        self.assertEqual(kills[0].harvest.harvested_at, 1995)
+
+    def test_record_that_never_comes(self):
+        now = [0.0]
+        t = KillTracker(run_start=0, clock=lambda: now[0])
+        t.update([log(2000)], croc(1000), [])
+        self.assertEqual(t.seen, set())  # a client restart now must not lose the kill
+        now[0] = 11
+        self.assertIsNone(t.update([log(2000)], croc(1000), [])[0].harvest)
+        self.assertEqual(t.update([log(2000)], croc(1000), []), [])
 
     def test_before_run_start_ignored(self):
         self.assertEqual(KillTracker(run_start=500).update([log(400)], croc(390), []), [])
@@ -96,7 +109,8 @@ class TestJudge(unittest.TestCase):
         self.assertFalse(v.ok)
         self.assertTrue(any("reserve" in r for r in v.reasons))
 
-    def test_lost_details_trusted_gear(self):
-        g = Granted(set(), set(), set(), {"emerald_coast"})
-        v = judge(Kill(log(10), None), g, data())
-        self.assertEqual((v.ok, v.species), (True, "saltwater_crocodile"))
+    def test_lost_details_do_not_count(self):
+        """No record = no way to tell the gun or the harvest check, so a locked gun could slip through."""
+        v = judge(Kill(log(10), None), ALL, data())
+        self.assertEqual((v.ok, v.species), (False, "saltwater_crocodile"))
+        self.assertTrue(any("could not be checked" in r for r in v.reasons))

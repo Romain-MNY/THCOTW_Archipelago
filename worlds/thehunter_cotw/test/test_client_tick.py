@@ -267,7 +267,8 @@ class TestStarterGear(TickTest):
         self.assertEqual(self.owned()[ammo.hash], ammo.box_size)
 
     def test_only_once(self):
-        ctx = FakeCtx(self.tmp.name)
+        names = [next(t[k].name for t in (DATA.weapons, DATA.ammo, DATA.scopes) if k in t) for k in STARTER]
+        ctx = FakeCtx(self.tmp.name, names)  # received again as items, so not locked
         ctx.run.starter_wiped = True
         self.tick(ctx)
         self.assertEqual(set(self.owned()), {OTHER, *self.gear})
@@ -284,6 +285,16 @@ class TestStarterGear(TickTest):
         self.level = 37
         self.tick(ctx)
         self.assertEqual(set(self.owned()), {OTHER, *self.gear})
+
+    def test_locked_gear_bought_while_the_client_was_closed(self):
+        bow = DATA.weapons["equipment_weapon_compound_bow_60lb_02"]
+        self.start([5000 + i for i in range(20)] + [bow.hash])
+        ctx = FakeCtx(self.tmp.name)  # just started: it never saw the storage before
+        ctx.run.starter_wiped = True
+        before = self.cash()
+        self.tick(ctx)
+        self.assertNotIn(bow.hash, self.now())
+        self.assertEqual(self.cash(), before + bow.price)
 
     def test_refund_message_uses_the_real_name(self):
         ctx = FakeCtx(self.tmp.name)

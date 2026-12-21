@@ -1,10 +1,13 @@
 """Per-seed client state, kept outside OneDrive in %LOCALAPPDATA%\\COTW_AP."""
 import glob
+import hashlib
 import json
 import os
+import re
+import sys
 import time
 from dataclasses import asdict, dataclass, field, fields
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Iterator, List, Optional, Set, Tuple
 
 from ..game.judge import Granted
 
@@ -14,7 +17,33 @@ def state_root() -> str:
 
 
 def state_path(seed: str, slot: str) -> str:
-    return os.path.join(state_root(), f"{seed}_{slot}", "state.json")
+    name = slot
+    if not re.fullmatch(r"[A-Za-z0-9 _-]*[A-Za-z0-9_-]", slot):  # not safe as a Windows folder name
+        name = re.sub(r"[^A-Za-z0-9_-]", "_", slot) + "_" + hashlib.sha256(slot.encode()).hexdigest()[:8]
+    return os.path.join(state_root(), f"{seed}_{name}", "state.json")
+
+
+def lock_client():
+    """An open file only one client can hold, or None. Two clients would give every item twice.
+    Windows drops the lock when the client ends, however it ends."""
+    os.makedirs(state_root(), exist_ok=True)
+    f = open(os.path.join(state_root(), "client.lock"), "a")
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
+class StateDamaged(Exception):
+    """A state.json that cannot be read. Its folder may still hold a real save."""
 
 
 @dataclass
@@ -75,17 +104,22 @@ class RunState:
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=1)
+            f.flush()
+            os.fsync(f.fileno())  # a power cut must not leave an empty file
         os.replace(tmp, path)
 
 
 def load(path: str) -> RunState:
-    with open(path, encoding="utf-8") as f:
-        d = json.load(f)
-    d["granted"] = Granted(**{k: set(v) for k, v in d["granted"].items()})
-    for k in ("unlocked_ammo", "seen_kills"):
-        d[k] = set(d.get(k, []))
-    known = {f.name for f in fields(RunState)}  # skip fields older clients wrote
-    return RunState(**{k: v for k, v in d.items() if k in known})
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        d["granted"] = Granted(**{k: set(v) for k, v in d["granted"].items()})
+        for k in ("unlocked_ammo", "seen_kills"):
+            d[k] = set(d.get(k, []))
+        known = {f.name for f in fields(RunState)}  # skip fields older clients wrote
+        return RunState(**{k: v for k, v in d.items() if k in known})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise StateDamaged(f"{path}: {e}") from e
 
 
 def open_run(seed: str, slot: str) -> Tuple[str, RunState, bool]:
@@ -98,15 +132,36 @@ def open_run(seed: str, slot: str) -> Tuple[str, RunState, bool]:
     return path, run, True
 
 
+def _state_files() -> List[str]:
+    return sorted(glob.glob(os.path.join(glob.escape(state_root()), "*", "state.json")))
+
+
+def _runs() -> Iterator[Tuple[str, RunState]]:
+    for path in _state_files():
+        try:
+            yield path, load(path)
+        except StateDamaged:
+            continue  # damaged_runs() reports it
+
+
+def damaged_runs() -> List[str]:
+    """Run folders whose state cannot be read but that hold a backup: maybe a real save waiting."""
+    out = []
+    for path in _state_files():
+        folder = os.path.dirname(path)
+        try:
+            load(path)
+        except StateDamaged:
+            if glob.glob(os.path.join(glob.escape(folder), "backup_*")):
+                out.append(folder)
+    return out
+
+
 def last_ended() -> Optional[str]:
     """State file of the run that was ended last."""
-    runs = [(load(p).ended_at, p) for p in glob.glob(os.path.join(glob.escape(state_root()), "*", "state.json"))]
-    return max((r for r in runs if r[0]), default=(0, None))[1]
+    return max(((run.ended_at, path) for path, run in _runs() if run.ended_at), default=(0, None))[1]
 
 
 def active_run() -> Optional[str]:
     """State file of a run (any seed) whose real save is still waiting in a backup."""
-    for path in glob.glob(os.path.join(glob.escape(state_root()), "*", "state.json")):
-        if load(path).backup_dir:
-            return path
-    return None
+    return next((path for path, run in _runs() if run.backup_dir), None)

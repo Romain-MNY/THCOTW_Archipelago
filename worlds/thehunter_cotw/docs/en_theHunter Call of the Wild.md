@@ -16,6 +16,7 @@ Ammo types you have received can be bought again freely.
 ## What are the checks?
 - **Clean Kill: <species>** — the first kill of each species that passes the harvest check (all four icons green),
   made in a received reserve with received gun, ammo and scope (iron sights always allowed).
+  Keep the client open while you hunt: the game keeps the details of your last kill only, and a kill without details does not count.
 - **Tower: <reserve> #n** — each lookout tower you claim in a received reserve. Towers claimed earlier count once the reserve arrives.
 - **Bronze/Silver/Gold Trophies: 1/5/10/20** and **Diamond Trophies: 1/2/5** — clean kills at that medal or better.
 

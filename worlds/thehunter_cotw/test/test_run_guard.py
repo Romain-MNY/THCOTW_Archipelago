@@ -60,3 +60,49 @@ class TestRunGuard(unittest.TestCase):
         run.starter_wiped = True
         run.begin("C:/save", "b", [1, 0], 5)
         self.assertFalse(run.starter_wiped)
+
+    def test_player_names_windows_cannot_use(self):
+        paths = set()
+        for name in ("Bob?", "a:b", "a/b", "a\\b", "Hunter.", "..", "Zoë", "Hunter"):
+            path, run, _ = state.open_run("111", name)
+            run.begin("C:/save", "b", [37, 1], 5)
+            run.save(path)
+            self.assertEqual(os.path.realpath(state.active_run()), os.path.realpath(path), name)
+            self.assertEqual(state.load(path).slot, name)
+            run.end()
+            run.save(path)
+            paths.add(os.path.realpath(path))
+        self.assertEqual(len(paths), 8)
+
+    def test_normal_names_keep_their_folder(self):
+        self.assertEqual(os.path.basename(os.path.dirname(state.state_path("111", "Hunter_2 b"))), "111_Hunter_2 b")
+
+    def damage(self, seed, backup):
+        d = os.path.dirname(state.state_path(seed, "Old"))
+        os.makedirs(os.path.join(d, "backup_1") if backup else d)
+        open(os.path.join(d, "state.json"), "w").close()
+        return d
+
+    def test_a_damaged_old_state_does_not_hide_the_active_run(self):
+        path, run, _ = state.open_run("111", "Hunter")
+        run.begin("C:/save", "b", [37, 1], 5)
+        run.save(path)
+        self.damage("000", False)
+        self.assertEqual(state.active_run(), path)
+        run.end()
+        run.save(path)
+        self.assertEqual(state.last_ended(), path)
+
+    def test_damaged_state_with_a_backup_is_reported(self):
+        self.damage("000", False)
+        d = self.damage("222", True)
+        self.assertEqual(state.damaged_runs(), [d])
+
+    def test_only_one_client_at_a_time(self):
+        first = state.lock_client()
+        self.assertIsNotNone(first)
+        self.assertIsNone(state.lock_client())
+        first.close()
+        again = state.lock_client()
+        self.assertIsNotNone(again)
+        again.close()

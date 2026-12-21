@@ -18,7 +18,7 @@ from ..savegame.model import PROFILE_FILE, LogEntry, Profile, claimed_icons, rea
     read_profile
 from ..savegame.savefile import SaveBusy
 from . import commands
-from .state import RunState, open_run, state_path
+from .state import RunState, StateDamaged, lock_client, open_run, state_path
 
 logger = logging.getLogger("Client")  # the only logger the client window shows
 DATA = load_gamedata()
@@ -172,8 +172,13 @@ def connect_run(ctx, seed: str, slot: str) -> None:
     """Load the run for this seed. A reconnect keeps the same object: a tick may be using it."""
     if ctx.run is not None and ctx.state_path == state_path(seed, slot):
         return
-    ctx.state_path, ctx.run, new = open_run(seed, slot)
     ctx.__dict__.pop("_cotw", None)
+    try:
+        ctx.state_path, ctx.run, new = open_run(seed, slot)
+    except StateDamaged as e:  # do not start over: that would forget where the real save is
+        ctx.state_path, ctx.run = "", None
+        _say(ctx, f"This run's state file is damaged, so nothing is sent or given ({e}). Type /endrun for help.")
+        return
     if new:
         _say(ctx, "New run: close the game and type /startrun BEFORE you pick New Game.")
 
@@ -220,8 +225,10 @@ def _apply_items(ctx, tk, granted: Granted, level: int) -> None:
             if name and name not in FILLER and not name.startswith("Reserve: "):
                 _say(ctx, f"Put in {where}: {name}")
         owned = dict(ram.owned())
-        if core.last_owned is not None:
-            for act in check_owned(core.last_owned, owned, granted, granted.ammo, DATA):
+        # After the wipe everything locked is a shop buy, also one made while the client was closed.
+        before = {} if run.starter_wiped else core.last_owned
+        if before is not None:
+            for act in check_owned(before, owned, granted, granted.ammo, DATA):
                 ram.remove_item(act.hash)
                 ram.add_cash(act.refund)
                 _say(ctx, f"Locked item taken back and refunded ${act.refund}: {_gear(DATA.by_hash(act.hash)).name}")
@@ -248,6 +255,11 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
 async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
     run, slot = getattr(ctx, "run", None), getattr(ctx, "slot_data", None)
     if run is None or not slot or not online(ctx):
+        if run is not None and run.backup_dir:  # the game keeps the last kill's details only: collect them now
+            try:
+                _core(ctx).tracker.remember(*read_harvests(save_dir))
+            except (SaveBusy, OSError):
+                pass
         return
     # One snapshot for the whole tick: a disconnect, a new item or another seed can arrive during any await.
     names = [ITEM_NAMES.get(i.item, "") for i in ctx.items_received]
@@ -293,8 +305,7 @@ async def _tick(ctx, save_dir, game_pid, ports, ram_factory) -> None:
         v = judge(kill, granted, DATA)
         sp_name = DATA.species[v.species].name if v.species else "unknown animal"
         if v.ok:
-            rank = kill.harvest.score_rank if kill.harvest else kill.log.medal_rank
-            run.clean_kills.append([v.species, rank])
+            run.clean_kills.append([v.species, kill.harvest.score_rank])
         else:
             _say(ctx, f"Kill not counted ({sp_name}): " + "; ".join(v.reasons))
     run.seen_kills = set(core.tracker.seen)
@@ -335,11 +346,16 @@ def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
 def launch(*args) -> None:
     from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, \
         handle_url_arg, server_loop
+    lock = lock_client()  # held until this function returns
+    if lock is None:
+        from Utils import messagebox
+        messagebox("theHunter COTW Client", "The client is already open. Use that window.", error=True)
+        return
 
     class COTWCommandProcessor(ClientCommandProcessor):
         def _cmd_startrun(self, *args: str) -> None:
             """Back up your real save. Do this BEFORE you pick New Game. With two Steam accounts, add the
-            end of the Steam ID: /startrun 3652"""
+            end of the Steam ID: /startrun 1234"""
             self.output(commands.start(self.ctx, *args))
 
         def _cmd_endrun(self, *args: str) -> None:

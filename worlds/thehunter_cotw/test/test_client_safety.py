@@ -48,6 +48,25 @@ class TestDisconnected(TickTest):
         self.assertIn(CROC_KILL, self.checks(ctx))
 
 
+class TestTwoKillsWhileOffline(TickTest):
+    def test_both_keep_their_harvest_record(self):
+        _, saved = cl.read_harvests(self.save)
+        first = replace(cl.read_harvests(self.save)[0], harvested_at=1797900000)
+        second = replace(first, harvested_at=1797900100)
+        real = cl.read_hunting_log(self.save)[0]
+        log = [replace(real, timestamp=t) for t in (1797900005, 1797900105)]
+        ctx = FakeCtx(self.tmp.name, gear())
+        server, ctx.server = ctx.server, None
+        with mock.patch.object(cl, "read_harvests", return_value=(first, saved)):
+            self.tick(ctx, sp=False)
+        ctx.server = server
+        with mock.patch.object(cl, "read_harvests", return_value=(second, saved)), \
+                mock.patch.object(cl, "read_hunting_log", return_value=log):
+            self.tick(ctx, sp=False)
+        self.assertEqual(ctx.run.seen_kills, {1797900005, 1797900105})
+        self.assertFalse([m for m in ctx.logs if "could not be checked" in m])
+
+
 class TestSnapshots(TickTest):
     def test_item_arriving_mid_tick_waits_for_the_next(self):
         gun = DATA.weapons["equipment_weapon_ba_rifle_243_01"]
@@ -306,3 +325,37 @@ class TestCommands(unittest.TestCase):
         self.ctx.ticking = True
         self.assertIn("Busy", commands.start(self.ctx, "1111"))
         self.assertIn("Busy", commands.end(self.ctx))
+
+    def damaged(self):
+        d = os.path.join(state.state_root(), "000_Old")
+        os.makedirs(os.path.join(d, "backup_1"))
+        open(os.path.join(d, "state.json"), "w").close()
+        return d
+
+    def test_start_refuses_when_a_damaged_run_may_hold_the_real_save(self, _):
+        d = self.damaged()
+        self.assertIn(d, commands.start(self.ctx, "1111"))
+        self.assertEqual(self.ctx.run.backup_dir, "")
+
+    def test_end_works_next_to_a_damaged_run(self, _):
+        commands.start(self.ctx, "1111")
+        self.play(self.a)
+        d = self.damaged()
+        commands.end(self.ctx)
+        self.assertEqual(self.level(self.a), 37)
+        self.assertIn(d, commands.end(self.ctx))  # nothing else to end: say where the backup is
+
+    def test_connecting_to_a_run_with_a_damaged_state(self, _):
+        with open(self.ctx.state_path, "w") as f:
+            f.write("{")
+        again = FakeCtx(self.tmp.name)
+        again.run, again.state_path = None, ""
+        cl.connect_run(again, "111", "Hunter")
+        self.assertIsNone(again.run)  # never a fresh state: that would forget the backup
+        self.assertTrue(any("damaged" in m for m in again.logs))
+
+
+class TestHelpText(unittest.TestCase):
+    def test_no_real_steam_id_digits(self):
+        import inspect
+        self.assertNotIn("3652", inspect.getsource(cl))
