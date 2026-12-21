@@ -9,7 +9,10 @@ class COTWTestBase(WorldTestBase):
 
 
 class TestDefault(COTWTestBase):
-    pass
+    def test_guns_come_with_their_ammo(self):
+        self.assertTrue(self.world.options.bundle_ammo_with_weapon)  # by default, not only when the seed is too small
+        items = [i.name for i in self.multiworld.itempool]
+        self.assertTrue([n for n in items if n.endswith(" + Ammo")])
 
 
 class TestBaseGameNoBundle(COTWTestBase):

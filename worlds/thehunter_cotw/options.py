@@ -66,8 +66,9 @@ class GoalAmount(Range):
     default = 15
 
 
-class BundleAmmo(Toggle):
-    """One item gives a gun together with all its ammo, instead of separate gun and ammo items."""
+class BundleAmmo(DefaultOnToggle):
+    """One item gives a gun together with all its ammo. Off: guns and ammo are separate items, so you can
+    get a gun you cannot fire yet."""
     display_name = "Bundle Ammo With Weapon"
 
 

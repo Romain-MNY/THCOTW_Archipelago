@@ -138,7 +138,7 @@ check; the client prints why.
 ### 5.4 Player options (YAML)
 
 - `goal`, `goal_amount` (see 5.3).
-- `bundle_ammo_with_weapon`: yes/no.
+- `bundle_ammo_with_weapon`: yes (default)/no.
 - `owned_dlc`: list of reserves / weapon packs the player owns. Generation only uses those.
 - `starting_reserve`: random among owned, or a fixed one.
 - Medal milestones on/off (my call: on by default).
