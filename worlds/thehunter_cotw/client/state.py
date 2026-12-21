@@ -3,7 +3,7 @@ import glob
 import json
 import os
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Dict, List, Optional, Set, Tuple
 
 from ..game.judge import Granted
@@ -31,9 +31,6 @@ class RunState:
     backup_dir: str
     seen_kills: Set[int] = field(default_factory=set)
     clean_kills: List[List] = field(default_factory=list)  # [species key, save medal rank]
-    tower_stat: Optional[int] = None  # last seen value of the tower stat
-    icon_counts: Dict[str, int] = field(default_factory=dict)  # reserve key -> claimed icons
-    towers_done: Dict[str, int] = field(default_factory=dict)  # reserve key -> towers credited
     old_profile: List[int] = field(default_factory=list)  # [level, xp] of the backed-up real profile
 
     @classmethod
@@ -44,7 +41,6 @@ class RunState:
         """/startrun: New Game wipes storage, so every received item is due again."""
         self.backup_dir, self.old_profile, self.run_start = backup_dir, old_profile, now
         self.applied_index, self.pending = 0, []
-        self.tower_stat, self.icon_counts = 0, {}
 
     def end(self) -> None:
         """/endrun: the real save is back; nothing may touch it."""
@@ -68,7 +64,8 @@ def load(path: str) -> RunState:
     d["granted"] = Granted(**{k: set(v) for k, v in d["granted"].items()})
     for k in ("checks_sent", "unlocked_ammo", "seen_kills"):
         d[k] = set(d.get(k, []))
-    return RunState(**d)
+    known = {f.name for f in fields(RunState)}  # skip fields older clients wrote
+    return RunState(**{k: v for k, v in d.items() if k in known})
 
 
 def open_run(seed: str, slot: str) -> Tuple[str, RunState, bool]:

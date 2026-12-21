@@ -57,13 +57,12 @@ class TestModel(unittest.TestCase):
 
 
 class TestTowerReaders(unittest.TestCase):
-    def test_stat_and_icons(self):
-        from ..savegame.model import TOWER_STAT, count_claimed_icons, read_stat
-        for stats, icons, n_stat, n_icons in (("stats_towers2_adf", "found_icons0_before_adf", 2, 8),
-                                              ("stats_towers3_adf", "found_icons0_after_adf", 3, 9)):
-            with tempfile.TemporaryDirectory() as d:
-                shutil.copy(fixture(stats), os.path.join(d, "statistics_adf"))
-                shutil.copy(fixture(icons), os.path.join(d, "found_icons_0"))
-                self.assertEqual(read_stat(d, TOWER_STAT), n_stat)
-                self.assertEqual(count_claimed_icons(d, 0), n_icons)
-                self.assertEqual(count_claimed_icons(d, 5), 0)
+    def test_claimed_icons(self):
+        from ..savegame.model import claimed_icons
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "found_icons_0")
+            shutil.copy(fixture("found_icons0_before_adf"), path)
+            before = claimed_icons(d, 0)
+            shutil.copy(fixture("found_icons0_after_adf"), path)
+            self.assertEqual(claimed_icons(d, 0) - before, {7390077638695452672})  # Rathenfeldt Northern tower
+            self.assertEqual(claimed_icons(d, 5), set())

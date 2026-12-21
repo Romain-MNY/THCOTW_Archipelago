@@ -40,7 +40,17 @@ class TestRunGuard(unittest.TestCase):
     def test_begin_gives_items_again(self):
         """New Game wipes storage, so a restarted run must get every item again."""
         _, run, _ = state.open_run("111", "Hunter")
-        run.applied_index, run.tower_stat, run.icon_counts = 7, 4, {"delta": 2}
+        run.applied_index = 7
         run.begin("b", [37, 1], 5)
         self.assertEqual((run.backup_dir, run.old_profile, run.run_start), ("b", [37, 1], 5))
-        self.assertEqual((run.applied_index, run.tower_stat, run.icon_counts), (0, 0, {}))
+        self.assertEqual(run.applied_index, 0)
+
+    def test_state_from_an_older_client_still_loads(self):
+        import json
+        path, _, _ = state.open_run("111", "Hunter")
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        d.update(tower_stat=3, icon_counts={}, towers_done={}, applied_index=2)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        self.assertEqual(state.load(path).applied_index, 2)

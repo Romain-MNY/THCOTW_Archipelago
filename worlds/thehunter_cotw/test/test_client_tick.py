@@ -149,3 +149,24 @@ class TestOnlyDuringRun(TickTest):
         self.assertEqual(bytes(self.mem.buf), before)
         self.assertEqual((ctx.run.applied_index, ctx.sent), (0, []))
         self.assertTrue(any("/startrun" in m for m in ctx.logs))
+
+
+class TestTowers(unittest.TestCase):
+    """Towers are read from their own map icons; the tower statistic is a lifetime total."""
+
+    def check(self, icons):
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copy(fixture(icons), os.path.join(d, "found_icons_0"))
+            shutil.copy(fixture("stats_towers3_adf"), os.path.join(d, "statistics_adf"))
+            return cl.check_towers(d)
+
+    def test_only_tower_icons_count(self):
+        h = DATA.reserves["hirschfelden"].name  # 8 and 9 claimed icons, but 2 and 3 towers
+        self.assertEqual(self.check("found_icons0_before_adf"), [f"Tower: {h} #1", f"Tower: {h} #2"])
+        self.assertEqual(self.check("found_icons0_after_adf"), [f"Tower: {h} #{n}" for n in (1, 2, 3)])
+
+    def test_lifetime_statistic_alone_gives_nothing(self):
+        """Live, 2026-12-21: a New Game's counter jumped 0 -> 3 from the real profile's towers."""
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copy(fixture("stats_towers3_adf"), os.path.join(d, "statistics_adf"))
+            self.assertEqual(cl.check_towers(d), [])

@@ -61,6 +61,7 @@ class GameData:
     ammo: Dict[str, Ammo]
     scopes: Dict[str, Equip]
     towers: Dict[str, Tower] = field(default_factory=dict)
+    tower_icons: Dict[str, FrozenSet[int]] = field(default_factory=dict)  # reserve key -> map icon ids
 
     def __post_init__(self):
         self._by_hash = {}
@@ -105,4 +106,5 @@ def load_gamedata() -> GameData:
                     v["class_min"], v["class_max"], v["box_size"]) for k, v in eq["ammo"].items()}
     towers = {k: Tower(k, v["name"], v["reserve"], v.get("detect", {}))
               for k, v in _load("towers.json")["towers"].items()}
-    return GameData(sp, rs, weapons, ammo, scopes, towers)
+    icons = {k: frozenset(v) for k, v in _load("tower_icons.json")["tower_icons"].items()}
+    return GameData(sp, rs, weapons, ammo, scopes, towers, icons)

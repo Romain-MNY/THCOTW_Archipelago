@@ -2,7 +2,7 @@
 import os
 import struct
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Set
 
 from .adf import parse_adf
 from .savefile import read_save
@@ -100,20 +100,9 @@ def read_profile(save_dir: str) -> Profile:
                    owned, tuple(r["EquipmentAmount"]), spent, struct.pack("<16I", *owned[:16]))
 
 
-STATS_FILE = "statistics_adf"
-TOWER_STAT = 2431309712  # lookout towers claimed (findings Step 3)
-
-
-def read_stat(save_dir: str, name_hash: int) -> Optional[int]:
-    """IntValue of the first stat with this name hash, or None."""
-    r = parse_adf(read_save(os.path.join(save_dir, STATS_FILE))).root
-    names = r["StatsNameHash"]
-    return r["StatsData"][names.index(name_hash)]["IntValue"] if name_hash in names else None
-
-
-def count_claimed_icons(save_dir: str, reserve_id: int) -> int:
-    """Map icons at State 2 in found_icons_<reserve_id> (0 if the file is missing)."""
+def claimed_icons(save_dir: str, reserve_id: int) -> Set[int]:
+    """Ids of the map icons at State 2 (claimed/discovered) in found_icons_<reserve_id>."""
     path = os.path.join(save_dir, f"found_icons_{reserve_id}")
     if not os.path.exists(path):
-        return 0
-    return sum(1 for i in parse_adf(read_save(path)).root.get("IconData") or [] if i.get("State") == 2)
+        return set()
+    return {i["Id"] for i in parse_adf(read_save(path)).root.get("IconData") or [] if i.get("State") == 2}

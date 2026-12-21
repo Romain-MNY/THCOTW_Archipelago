@@ -44,3 +44,9 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - Solo seed, default-ish YAML (Emerald Coast owned, start Australia): generation OK. It warned "too many items for locations; bundling ammo with weapons", and leftover scopes went to Starting Items, as designed.
 - Note: Generate.py run headless needs `ModuleUpdate.update_ran = True`; otherwise it waits on a pip prompt for other worlds' optional packages.
 - Live e2e (T15 Step 3): PENDING with the user.
+
+## Step 3 correction — towers (2026-12-21, live)
+- Stat 2431309712 is a **lifetime** total, not per profile: after a New Game the game restored it (and level, XP and other stats) from the real profile, 0 -> 3. The Emerald Coast tower never showed in it. Do not use it.
+- `settings/lookout_linked_pois.linked_pois` (ADF) lists every tower: `List[].Id` = lookout POI ids, `POIList[]` = {Id, Type, Position, ReserveId, ToolTipId}. These ids are the `IconData[].Id` in `found_icons_<reserve_id>`.
+- **New rule:** a tower is claimed when its own icon is at State 2. Checked: Hirschfelden before/after gives 2 -> 3 (user says 3); Emerald Coast run gives 1 (user says 1).
+- Entries at the map edge (|x| or |z| > 15900) are leftover test towers and are dropped. 236 real towers in all 20 reserves. Layton has 16, not the codex's 17.

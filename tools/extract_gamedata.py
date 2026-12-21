@@ -13,10 +13,12 @@ Hashes: item hash = hash32(key); species harvest hash = hash32(species key);
 log species hash = hash32(codex animal_name key); log region hash = hash32(codex region name key).
 """
 import collections
+import importlib
 import io
 import json
 import os
 import sys
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "worlds", "thehunter_cotw", "data")
@@ -58,6 +60,16 @@ def walk(node, fn, depth=0):
         walk(c, fn, depth + 1)
 
 
+def adf_parser():
+    """The world's ADF parser, without its package __init__ (that one needs Archipelago)."""
+    pkg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "worlds", "thehunter_cotw")
+    for name, path in (("cotw", pkg), ("cotw.savegame", os.path.join(pkg, "savegame"))):
+        mod = types.ModuleType(name)
+        mod.__path__ = [path]
+        sys.modules[name] = mod
+    return importlib.import_module("cotw.savegame.adf").parse_adf
+
+
 def main(deca_dir):
     sys.path.insert(0, deca_dir)
     from deca.ff_aaf import extract_aaf
@@ -69,10 +81,10 @@ def main(deca_dir):
     import xlsbook
 
     idx = arc.index()
+    parse_adf = adf_parser()
 
     # English string table (ADF; Languages[].SortedPairs {Hash=hash32(key), TextOffset} into Text)
     import array
-    from thehunter_cotw.savegame.adf import parse_adf
     st = parse_adf(arc.read(idx, STRING_TABLE)).root
     text = array.array("b", st["Text"]).tobytes()
     langs = [{p["Hash"]: p["TextOffset"] for p in L["SortedPairs"]} for L in st["Languages"]]
@@ -169,7 +181,6 @@ def main(deca_dir):
         raw = ammotune.get(key)
         if not raw:
             return None
-        from thehunter_cotw.savegame.adf import parse_adf
         doc = parse_adf(bytes.fromhex(raw))
         lv = [c["level"] for c in doc.root.get("ammunition_class", [])]
         return (min(lv), max(lv)) if lv else None
@@ -207,6 +218,15 @@ def main(deca_dir):
                             "detect": {"stat": 2431309712, "found_icons": rv["reserve_id"]}}
               for rk, rv in reserves.items() for i in range(1, rv["towers"] + 1)}
     dump("towers.json", {"towers": towers})
+
+    # map icon id of every real lookout tower; test towers are parked at the map edge
+    pois = parse_adf(arc.read(idx, h("settings/lookout_linked_pois.linked_pois"))).root
+    lookouts = {t["Id"] for t in pois["List"]}
+    icons = {rk: sorted(p["Id"] for p in pois["POIList"]
+                        if p["ReserveId"] == rv["reserve_id"] and p["Id"] in lookouts
+                        and max(abs(p["Position"]["x"]), abs(p["Position"]["z"])) < 15900)
+             for rk, rv in reserves.items()}
+    dump("tower_icons.json", {"tower_icons": icons})
     print(len(species), "species", len(reserves), "reserves",
           {k: len(v) for k, v in equipment.items()}, len(towers), "towers")
 

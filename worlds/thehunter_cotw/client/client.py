@@ -16,8 +16,7 @@ from ..game.shopguard import check_owned
 from ..game.tracker import KillTracker
 from ..items import FILLER, ammo_for, bundle_item, item_hashes, item_table, reserve_item
 from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location
-from ..savegame.model import (TOWER_STAT, count_claimed_icons, read_harvests, read_hunting_log, read_profile,
-                              read_stat)
+from ..savegame.model import claimed_icons, read_harvests, read_hunting_log, read_profile
 from ..savegame.savefile import SaveBusy
 from . import runctl
 from .state import RunState, active_run, open_run
@@ -88,30 +87,16 @@ def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
     return names, done
 
 
-def check_towers(run: RunState, save_dir: str) -> List[str]:
-    """Tower locations earned since the last call (findings Step 3)."""
-    try:
-        stat = read_stat(save_dir, TOWER_STAT)
-    except (SaveBusy, OSError, KeyError):
-        return []
-    if stat is None:
-        return []
-    reserves = [k for k, r in DATA.reserves.items() if r.towers]
+def check_towers(save_dir: str) -> List[str]:
+    """Tower locations earned so far: the n-th tower claimed in a reserve is its check #n.
+    Read from each tower's own map icon; the game's tower statistic is a lifetime total."""
     out: List[str] = []
-    if run.tower_stat is not None and stat > run.tower_stat:
-        rose = [k for k in reserves
-                if count_claimed_icons(save_dir, DATA.reserves[k].reserve_id) > run.icon_counts.get(k, 0)]
-        for _ in range(stat - run.tower_stat):
-            if not rose:
-                break
-            r = rose[0]
-            run.towers_done[r] = run.towers_done.get(r, 0) + 1
-            key = f"{r}_{run.towers_done[r]}"
-            if key in DATA.towers:
-                out.append(tower_location(DATA, key))
-    if run.tower_stat is None or stat != run.tower_stat:
-        run.icon_counts = {k: count_claimed_icons(save_dir, DATA.reserves[k].reserve_id) for k in reserves}
-    run.tower_stat = stat
+    for r, icons in DATA.tower_icons.items():
+        try:
+            claimed = icons & claimed_icons(save_dir, DATA.reserves[r].reserve_id)
+        except (SaveBusy, OSError, KeyError):
+            continue
+        out += [tower_location(DATA, f"{r}_{n}") for n in range(1, len(claimed) + 1) if f"{r}_{n}" in DATA.towers]
     return out
 
 
@@ -205,7 +190,7 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
     medals, goal_done = medal_and_goal(run, ctx.slot_data)
     earned += medals
     if not hold:
-        earned += check_towers(run, save_dir)
+        earned += check_towers(save_dir)
 
     allowed = set(ctx.slot_data.get("location_ids", []))
     new = sorted({LOC_IDS[n] for n in earned if n in LOC_IDS} & allowed - run.checks_sent)
