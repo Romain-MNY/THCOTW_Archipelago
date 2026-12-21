@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 from ..client import runctl
+from ..game.memory import find_pid
 from .fixtures import fixture
 
 
@@ -134,3 +135,16 @@ class TestGameCheck(unittest.TestCase):
         with mock.patch("subprocess.run", return_value=mock.Mock(stdout="", returncode=1)):
             with self.assertRaises(OSError):
                 runctl.is_game_running()
+
+    def tasklist(self, out: bytes):
+        with mock.patch("subprocess.run", return_value=mock.Mock(stdout=out, returncode=0)):
+            return find_pid()
+
+    def test_windows_in_another_language(self):
+        """A French PC, 2026-12-21: tasklist answers in the old OEM code page (cp850), which
+        crashed the client when read as text."""
+        self.assertIsNone(self.tasklist("INFO\u00a0: Aucune tâche en service ne correspond aux critères "
+                                        "spécifiés.\r\n".encode("cp850")))
+        running = '"theHunterCotW_F.exe","13140","Console","1","4\u00a0512\u00a0340 Ko"\r\n'.encode("cp850")
+        self.assertEqual(self.tasklist(running), 13140)
+

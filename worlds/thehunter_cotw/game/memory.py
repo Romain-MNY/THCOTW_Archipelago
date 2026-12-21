@@ -18,12 +18,12 @@ def find_pid(exe: str = EXE) -> Optional[int]:
     if sys.platform != "win32":
         return None
     done = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {exe}", "/FO", "CSV", "/NH"],
-                          capture_output=True, text=True,
+                          capture_output=True,  # bytes: the text is in the OEM code page of the Windows language
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if done.returncode != 0:  # unknown is not the same as "not running"
         raise OSError("could not check whether the game is running")
-    out = done.stdout
-    line = out.strip().splitlines()[0] if out.strip() else ""
+    out = done.stdout.decode("ascii", "replace").strip()  # only the exe name and pid are needed: plain ASCII
+    line = out.splitlines()[0] if out else ""
     if not line.startswith('"'):
         return None
     return int(line.split(",")[1].strip('"'))
