@@ -122,3 +122,18 @@ class TestItems(TickTest):
         self.tick(ctx)
         self.assertEqual(self.cash(), before)
         self.assertTrue(any("Steam Cloud" in m for m in ctx.logs))
+
+
+class TestOffLoop(TickTest):
+    def test_ram_work_runs_off_the_event_loop(self):
+        """A slow memory scan must not freeze the client window (live, 2026-12-21)."""
+        import threading
+        threads = []
+
+        def factory(pid, save):
+            threads.append(threading.current_thread())
+            return ProfileRam(self.mem, profile)
+        ctx = FakeCtx(self.tmp.name, ["Cash"])
+        asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, is_sp=lambda pid: True, ram_factory=factory))
+        self.assertTrue(threads)
+        self.assertIsNot(threads[0], threading.main_thread())

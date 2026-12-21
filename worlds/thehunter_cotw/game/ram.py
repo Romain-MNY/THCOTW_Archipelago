@@ -15,6 +15,8 @@ PAGE = 4096
 # offsets relative to the spent-points fingerprint P
 LEVEL, XP, SKILL, PERK, CASH = -20, -16, -12, -8, 128
 AMOUNT = SLOTS * 4  # Amount[] follows Owned[] in RAM
+MAX_COPIES = 8      # more matches than this = fingerprint too weak; never write
+WINDOW = 0x10000    # the points block sits within this many bytes before an inventory copy
 
 
 class NotFound(Exception):
@@ -68,12 +70,43 @@ class ProfileRam:
         return sorted(set(hits))
 
     def locate(self) -> None:
+        """Inventory first (66+ distinct hashes: a strong fingerprint), then the points
+        block only in a small window before each inventory copy. A New Game profile has
+        nothing spent, so the spent block alone is all zeros and would match everywhere."""
         p = self.profile_source()
         self._spent, self._owned_fp = p.spent_fingerprint, p.owned_fingerprint
-        self.points = self._find(self._spent)
-        self.inventory = self._find(self._owned_fp)
-        if not self.points or not self.inventory:
-            raise NotFound("profile blocks not found in game memory")
+        self.points, self.inventory = [], []
+        if not any(self._owned_fp):
+            raise NotFound("inventory fingerprint is blank")
+        inventory = self._find(self._owned_fp)
+        if not inventory:
+            raise NotFound("inventory not found in game memory")
+        if len(inventory) > MAX_COPIES:
+            raise NotFound(f"inventory fingerprint matches {len(inventory)} places; refusing to write")
+        head = struct.pack("<4I", p.level, p.xp, p.skill_points, p.perk_points)
+        cash = struct.pack("<I", p.cash)
+        points = set()
+        for o in inventory:
+            lo = max(o - WINDOW, self._region_start(o))
+            for start, data in self._runs(lo, o - lo):
+                i = data.find(head)
+                while i != -1:
+                    cand = start + i - LEVEL
+                    if cand % 8 == 0 and self.mem.read(cand, len(self._spent)) == self._spent \
+                            and self.mem.read(cand + CASH, 4) == cash:
+                        points.add(cand)
+                    i = data.find(head, i + 1)
+        if not points:
+            raise NotFound("points block not found next to the inventory")
+        if len(points) > MAX_COPIES:
+            raise NotFound(f"points block matches {len(points)} places; refusing to write")
+        self.points, self.inventory = sorted(points), inventory
+
+    def _region_start(self, addr: int) -> int:
+        for base, size in self.mem.regions():
+            if base <= addr < base + size:
+                return base
+        return addr
 
     def _valid(self) -> bool:
         return bool(self.points and self.inventory) and \

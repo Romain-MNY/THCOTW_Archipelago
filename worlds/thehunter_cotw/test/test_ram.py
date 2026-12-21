@@ -135,8 +135,8 @@ class TestWin32Memory(unittest.TestCase):
 
 
 class ShortReadMemory(FakeMemory):
-    """ReadProcessMemory stops at an unreadable page (BASE+0x1000)."""
-    BAD = BASE + 0x1000
+    """ReadProcessMemory stops at an unreadable page (between PB and the inventory copies)."""
+    BAD = BASE + 0x3000
 
     def read(self, addr, n):
         if addr <= self.BAD < addr + n:
@@ -152,5 +152,63 @@ class TestShortReads(unittest.TestCase):
         m.buf = fake().buf
         ram = ProfileRam(m, profile)
         ram.locate()
-        self.assertIn(PB, ram.points)
-        self.assertIn(OB, ram.inventory)
+        self.assertIn(PB, ram.points)  # its window from OB crosses the bad page
+        self.assertEqual(ram.inventory[:2], [OA, OB])  # after the bad page
+
+
+class TestFreshProfile(unittest.TestCase):
+    """New Game: nothing spent, so the spent block is all zeros (live freeze, 2026-12-21)."""
+
+    def setUp(self):
+        self.m = FakeMemory()  # mostly zeros, like real memory
+        self.fresh = Profile(1, 100, 0, 0, 0, tuple(OWNED), tuple(AMOUNTS), bytes(128),
+                             struct.pack("<16I", *OWNED[:16]))
+        self.oa, self.ob = BASE + 0x4000, BASE + 0xA000  # far enough apart not to overlap
+        self.pa, self.pb = self.oa - 0x10A8, self.ob - 0x10A8
+        for p in (self.pa, self.pb):
+            self.m.write(p - 20, struct.pack("<4I", 1, 100, 0, 0))
+        for o in (self.oa, self.ob):
+            self.m.put_inventory(o)
+
+    def test_points_found_next_to_inventory(self):
+        ram = ProfileRam(self.m, lambda: self.fresh)
+        ram.locate()
+        self.assertEqual(ram.points, [self.pa, self.pb])
+
+    def test_cash_written_only_to_real_copies(self):
+        ram = ProfileRam(self.m, lambda: self.fresh)
+        before = bytes(self.m.buf)
+        ram.add_cash(5000)
+        changed = [i for i in range(len(before)) if before[i] != self.m.buf[i]]
+        self.assertEqual(sorted({BASE + i - (i % 4) for i in changed}), [self.pa + 128, self.pb + 128])
+
+
+class TestRefusesWeakMatches(unittest.TestCase):
+    def test_too_many_inventory_copies(self):
+        from ..game.ram import MAX_COPIES, NotFound
+        m = FakeMemory()
+        copies = [BASE + 0x2000 * i for i in range(MAX_COPIES + 1)]
+        for o in copies:
+            m.put_inventory(o)
+            m.put_points(o - 0x10A8) if o - 0x10A8 >= BASE else None
+        ram = ProfileRam(m, profile)
+        before = bytes(m.buf)
+        with self.assertRaises(NotFound):
+            ram.add_cash(1)
+        self.assertEqual(bytes(m.buf), before)
+
+    def test_blank_inventory_fingerprint(self):
+        from ..game.ram import NotFound
+        m = FakeMemory()
+        blank = [0] * 1024
+        ram = ProfileRam(m, lambda: profile(blank))
+        with self.assertRaises(NotFound):
+            ram.locate()
+
+    def test_inventory_without_points_nearby(self):
+        from ..game.ram import NotFound
+        m = FakeMemory()
+        m.put_inventory(OA)
+        ram = ProfileRam(m, profile)
+        with self.assertRaises(NotFound):
+            ram.locate()

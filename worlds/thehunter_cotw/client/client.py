@@ -212,11 +212,16 @@ async def tick(ctx, save_dir: str, game_pid: Callable[[], Optional[int]] = find_
         ctx.finished_game = True
 
     if not hold and (run.sp_confirmed_pid == pid or is_sp(pid)):
-        if core.ram is None:
-            core.ram = (ram_factory or _default_ram)(pid, save_dir)
-        if core.ram is not None:
-            _apply_items(ctx, core, granted)
+        # memory scans can take seconds: keep them off the event loop so the window stays alive
+        await asyncio.to_thread(_grant, ctx, core, granted, pid, save_dir, ram_factory)
     run.save(ctx.state_path)
+
+
+def _grant(ctx, core, granted, pid: int, save_dir: str, ram_factory) -> None:
+    if core.ram is None:
+        core.ram = (ram_factory or _default_ram)(pid, save_dir)
+    if core.ram is not None:
+        _apply_items(ctx, core, granted)
 
 
 def _default_ram(pid: int, save_dir: str) -> Optional[ProfileRam]:
