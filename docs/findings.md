@@ -50,3 +50,10 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - `settings/lookout_linked_pois.linked_pois` (ADF) lists every tower: `List[].Id` = lookout POI ids, `POIList[]` = {Id, Type, Position, ReserveId, ToolTipId}. These ids are the `IconData[].Id` in `found_icons_<reserve_id>`.
 - **New rule:** a tower is claimed when its own icon is at State 2. Checked: Hirschfelden before/after gives 2 -> 3 (user says 3); Emerald Coast run gives 1 (user says 1).
 - Entries at the map edge (|x| or |z| > 15900) are leftover test towers and are dropped. 236 real towers in all 20 reserves. Layton has 16, not the codex's 17.
+
+## Step 15 live results (2026-12-21, Layton seed 60508767393788920128)
+- Tower check: PASS (Layton #1 -> Rangemaster 338 + Ammo in storage).
+- Received filler: PASS (Cash 0 -> 5000 in both live copies and in the save).
+- Clean kill: PASS (Whitetail Deer -> .44 Gaucho Magnum + Ammo; user confirms a clean harvest).
+- Shop refund: PASS (compound_bow_60lb_02 taken back, $6000 refunded, absent from the save, cash 6326).
+- Still open: items surviving a game restart, `/endrun` typed in the client.
