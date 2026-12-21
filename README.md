@@ -44,7 +44,7 @@ Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worl
 | Option | Default | What it does |
 |---|---|---|
 | `goal` | `unique_species` | Win by clean kills on N species, or N gold-or-better trophies, or N diamonds. |
-| `goal_amount` | 15 | N for the goal. Lowered if your reserves cannot reach it. |
+| `goal_amount` | 15 | N for the goal, up to 10000. Lowered to what your selected reserves can reach, so a huge number means every species. |
 | `selected_reserve` | `[1, 2]` (base game) | Numbers of the reserves in your seed, base game included, for example `[1, 2, 14]`. The YAML lists them. |
 | `own_dlc` | none | Numbers of the weapon packs you own. |
 | `starting_reserve` | `random_owned` | The reserve you start in. |

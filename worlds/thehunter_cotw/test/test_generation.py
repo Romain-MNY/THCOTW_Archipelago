@@ -53,6 +53,16 @@ class TestHarvestCheckOff(COTWTestBase):
         self.assertIs(self.world.fill_slot_data()["harvest_check"], False)
 
 
+class TestGoalAllSpecies(COTWTestBase):
+    """A huge goal means every species the selected reserves hold."""
+    options = {"goal_amount": 10000, "selected_reserve": [14]}
+
+    def test_clamped_to_the_species_of_the_seed(self):
+        species = [n for n in self.location_names() if n.startswith("Clean Kill: ")]
+        self.assertEqual(self.world.options.goal_amount.value, len(species))
+        self.assertEqual(self.world.fill_slot_data()["goal_amount"], len(species))
+
+
 class TestTowersOff(COTWTestBase):
     options = {"lookout_towers": False}
 

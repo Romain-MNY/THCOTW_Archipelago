@@ -72,10 +72,11 @@ class Goal(Choice):
 
 
 class GoalAmount(Range):
-    """How many for the goal. Lowered automatically if your reserves cannot reach it."""
+    """How many for the goal. Lowered automatically to what your selected reserves can reach:
+    set it very high (up to 10000) for every species of your selected reserves."""
     display_name = "Goal Amount"
     range_start = 1
-    range_end = 60
+    range_end = 10000
     default = 15
 
 
