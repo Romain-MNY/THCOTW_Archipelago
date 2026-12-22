@@ -1,4 +1,4 @@
-# Tracker tab: design
+# Tracker tabs: design
 
 Date: 2026-12-22. Branch: `tracker`. Status: waiting for approval.
 
@@ -11,8 +11,9 @@ While hunting, the player wants to see at a glance what is left to do in this ru
 - Pictures of the animals in the run: which are done, which are missing.
 - Pictures of the guns in the run: obtained or not, hunted with or not.
 - Pictures of the reserves in the run: unlocked or not.
-- A tab inside the Archipelago client.
-- Laid out by reserve (look B of the mockups).
+- Pictures of the scopes in the run: obtained or not.
+- When guns and ammo are separate: "Compatible ammo: yes / no" on each gun, and the ammo itself at the bottom.
+- Two tabs inside the Archipelago client: **Reserves**, with every species under its reserve, and **Equipment**, with the rest.
 - Pictures read from the player's own game, not shipped with the mod.
 - All tracker commits on the `tracker` branch.
 
@@ -24,7 +25,7 @@ While hunting, the player wants to see at a glance what is left to do in this ru
 
 ## Not in this version
 
-Lookout towers, trophy milestones, ammo and scopes, clicking a tile, a browser or phone version, a PopTracker pack.
+Lookout towers, trophy milestones, the tent, clicking a tile, a browser or phone version, a PopTracker pack.
 
 ## What would make it a failure
 
@@ -34,10 +35,10 @@ Lookout towers, trophy milestones, ammo and scopes, clicking a tile, a browser o
 
 ## What the player sees
 
-A third tab, **Tracker**, next to All and Archipelago.
+Two new tabs next to All and Archipelago.
 
 ```
- [All] [Archipelago] [Tracker]
+ [All] [Archipelago] [Reserves] [Equipment]
  ------------------------------------------------------------
  Goal  ######------  6 / 20 species      (All)(Missing)(Done)   <- stays in place
  ------------------------------------------------------------
@@ -48,14 +49,27 @@ A third tab, **Tracker**, next to All and Archipelago.
  [picture] Emerald Coast Australia            (dark)
            Locked · 0 / 14 animals done
    [Banteng]  [Magpie Goose]  ...
-
- Guns   9 / 14 obtained, 4 / 14 hunted with
-   [picture]            [picture]            [picture] (dark)
-   Joneros .17HMR       Moradi Model 1894    Houyi Recurve Bow
-   ✔ Obtained ✔ Hunted  ✔ Obtained – Hunted  – Obtained – Hunted
 ```
 
-**Goal line.** The text follows the run's goal: `6 / 20 species`, `3 / 10 gold trophies` or `1 / 5 diamonds`. It counts
+```
+ [All] [Archipelago] [Reserves] [Equipment]
+ ------------------------------------------------------------
+                                         (All)(Missing)(Done)   <- stays in place
+ ------------------------------------------------------------
+ Guns   9 / 14 obtained, 4 / 14 hunted with                     <- scrolls
+   [picture]              [picture]              [picture] (dark)
+   Joneros .17HMR         Moradi Model 1894      Houyi Recurve Bow
+   ✔ Obtained  ✔ Hunted   ✔ Obtained  – Hunted   – Obtained  – Hunted
+   ✔ Compatible ammo: yes – Compatible ammo: no  ✔ Compatible ammo: yes     <- only when separate
+
+ Scopes   4 / 12 obtained
+   [picture] ✔ Obtained   [picture] – Obtained   ...
+
+ Ammo   13 / 38 obtained                                        <- only when separate
+   [picture] ✔ Obtained   [picture] – Obtained   ...
+```
+
+**Goal line.** On the Reserves tab. The text follows the run's goal: `6 / 20 species`, `3 / 10 gold trophies` or `1 / 5 diamonds`. It counts
 exactly what the win rule counts: the kills this client counted. After a reinstall it can be lower than the green tiles,
 which also use the server's checks. The bar stops at full.
 
@@ -65,19 +79,25 @@ come first, then locked ones, each group by name. A locked reserve is dark and s
 **Animals.** Tiles under their reserve, by name. Done: bright picture, green edge, tick. Missing: dark picture. An animal that
 lives in two of the run's reserves shows under both. Section counts can therefore add up to more than the goal line.
 
-**Guns.** One section at the end, by name, with two marks each: Obtained and Hunted. Bright once obtained, green edge once
-both are true.
+**Guns.** First on the Equipment tab, by name, with two marks each: Obtained and Hunted. Bright once obtained, green edge once
+both are true. When guns and ammo are separate items, a line under the marks says "Compatible ammo: yes" or "no". The "no" is
+orange on a gun the player has, because that gun cannot fire yet, and gray on a gun not obtained.
 
-**Filter.** All, Missing, Done. It applies to animals and guns. Bands always stay. For a gun, Done means both marks; anything
-else is Missing. A section with nothing to show says "Nothing here with this filter." The choice lasts until the client closes.
+**Scopes.** Below the guns, by name, with one mark: Obtained.
 
-**Window size.** Tiles wrap to the width of the window. A name that is too long is cut with "…".
+**Ammo.** At the bottom, by name, with one mark: Obtained. Only when guns and ammo are separate items.
 
-**Messages in place of the board:**
+**Filter.** All, Missing, Done. Each tab has its own. Bands always stay. A gun is Done with both Obtained and
+Hunted, a scope or ammo with Obtained; anything else is Missing. A section with nothing to show says "Nothing here with this filter." The choice lasts until the client closes.
+
+**Window size.** Tiles wrap to the width of the window. Equipment names get two lines, because scopes and ammo often differ
+only at the end. A name that is still too long is cut with "…".
+
+**Messages, on both tabs:**
 
 - Never connected: "Connect to a room to see your run."
 - Connected: the board shows even before `/startrun`.
-- Connection lost: the last board stays, with "Not connected. Showing the last known state." on the goal line.
+- Connection lost: the last board stays, with "Not connected. Showing the last known state." on the top line.
 - Pictures not found: the board shows names on plain tiles, with one line: "Game pictures not found. Names only."
 
 ## Rules
@@ -90,13 +110,19 @@ else is Missing. A section with nothing to show says "Nothing here with this fil
 | Reserve unlocked | its item was received |
 | Gun is in the run | the gun, alone or with ammo, is in the seed's items or the starting kit |
 | Gun obtained | that item was received |
+| Scope or ammo is in the run, obtained | it is in the seed's items or the starting kit; it was received |
+| Guns and ammo are separate | the seed holds ammo items |
+| Compatible ammo: yes | at least one received ammo fits the gun |
 | Gun hunted | the client counted a kill made by that gun alone, or the server has its Weapon Kill check |
 
 - "Or the server has its check" keeps the board right after a reinstall or on another PC. It also means that once the room
   releases or collects a check, it shows as done: nothing is left to earn there.
 - Seeds made up to v0.1.3 can hold a Wild Haggis check. The haggis lives in no reserve now, so it is not shown.
 - With `weapon_kills: false` the Hunted mark still works. The client counts those kills either way.
-- With `bundle_ammo_with_weapon: false`, Obtained means the gun itself, even if no ammo came yet.
+- Separate or bundled is read from the seed's items, not from the YAML. With `bundle_ammo_with_weapon: false` the generator
+  still bundles when there are too many items for the checks, and then there is no ammo to show.
+- A bundled gun is a gun with its ammo, so it needs no ammo line.
+- When a seed has more scopes than it has room for, the rest are in the starting kit. They show as obtained.
 - With `harvest_check: false`, done follows the same looser rule the client already uses. The tracker judges nothing itself.
 
 **One addition to the seed.** Today the seed tells the client which reserves were received, not which ones are in the run.
@@ -106,16 +132,16 @@ accepted.
 
 ## Pictures
 
-- The repo gets one small table, `data/pictures.json`: for each species, gun and reserve, the number that finds its picture
+- The repo gets one small table, `data/pictures.json`: for each species, gun, scope, ammo and reserve, the number that finds its picture
   in the game's archives. No image is stored or shipped.
-- A dev tool makes that table from the game's own files. The game links all 137 guns, 131 species and 20 reserves to a picture.
-  Two pairs of guns share one; that is how the game has it.
+- A dev tool makes that table from the game's own files. All 137 guns, 44 scopes, 116 ammo, 131 species and 20 reserves
+  have one. A few pairs share a picture; that is how the game has it.
 - At run time the client finds the game through Steam: the Steam folder from the registry, then every library in
   `libraryfolders.vdf`, then `steamapps/common/theHunterCotW/archives_win64`.
 - It loads only this run's pictures, once, away from the window's thread, when the first board is ready. Tiles show their name
   until the picture arrives. A reserve that joins the board later (older seeds) gets its picture then.
 - The pictures are in two graphics-card formats (BC1 and BC3) that Kivy takes as they are. Measured here: finding, reading and
-  loading all 286 took about one second in total.
+  loading 286 of them took about one second in total.
 - A picture that is missing, damaged, in another format, or refused by the graphics card leaves that tile with its name only.
 - Game files are opened for reading only.
 
@@ -132,7 +158,8 @@ accepted.
 - *Inside the `.apworld`*: simpler, but hands out the game's artwork.
 
 **Layout**
-- *By reserve* (picked): shows what is left where the player stands. Repeats animals shared by reserves.
+- *Two tabs, animals by reserve* (picked): shows what is left where the player stands, and keeps the long list of equipment
+  apart. Repeats animals shared by reserves.
 - *One wall*, *three pages*: no repeats, but do not answer "what can I hunt here?".
 
 ## How it is split
@@ -141,14 +168,14 @@ accepted.
 |---|---|
 | `client/board.py` | Turns seed data, received items, checks and run state into a plain description of the board. No window code, so every rule above is tested without one. |
 | `client/pictures.py` | Finds the game folder and reads one picture's bytes, size and format. Standard library only. |
-| `client/board_tab.py` | Draws the board with Kivy. Decides nothing. Imported only when there is a window. |
-| `client/client.py` | Adds the tab through `make_gui`. |
+| `client/board_tab.py` | Draws both tabs with Kivy. Decides nothing. Imported only when there is a window. |
+| `client/client.py` | Adds the two tabs through `make_gui`. |
 | `data/pictures.json`, `tools/extract_pictures.py` | The table and the tool that makes it. |
 | `__init__.py` | Adds `reserves` to the seed data. |
 
-The tab rebuilds its description about once a second and redraws only when it changed, keeping the scroll position. While
+The tabs share one description, rebuilt about once a second. A tab redraws only when its part changed, keeping the scroll position. While
 offline it keeps the last description, because the client forgets received items then. Connecting to another seed or slot starts
-fresh. An error in the tab is logged once and the tab keeps its last board.
+fresh. An error in a tab is logged once and the tab keeps its last board.
 
 ## Constraints
 
@@ -156,15 +183,16 @@ fresh. An error in the tab is logged once and the tab keeps its last board.
 - No game pictures in git, in tests, in the README or in the `.apworld`. Tests use tiny made-up ones.
 - The tracker never writes to the save folder, the game's memory or the game folder.
 - Existing seeds keep working. Location and item IDs do not change.
-- With no window (`--nogui`) nothing of the tab is loaded.
+- With no window (`--nogui`) nothing of the tabs is loaded.
 
 ## How we know it works
 
-- Tests for each line of the Rules table, the filter, the order, the goal text for all three goals, older seeds and offline.
+- Tests for each line of the Rules table, the filter, the order, the goal text for all three goals, separate and bundled seeds, older seeds
+  and offline.
 - Tests for the Steam library list, a missing game folder, and a damaged or unknown picture.
-- A test that every species, gun and reserve has an entry in `pictures.json`.
-- A test that opens the real client window with a fake run and finds the tab.
-- By eye, on this PC: the real tab with the real game pictures, at a small and a large window size.
+- A test that every species, gun, scope, ammo and reserve has an entry in `pictures.json`.
+- A test that opens the real client window with a fake run and finds both tabs.
+- By eye, on this PC: the real tabs with the real game pictures, at a small and a large window size.
 
 ## Left to the builder
 
