@@ -1,8 +1,8 @@
-# Tracker Tabs Implementation Plan
+# Tracker Tab Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Two tabs in the Archipelago client, Reserves and Equipment, that show with the game's own pictures what is done and what is missing in the run.
+**Goal:** A Tracker tab in the Archipelago client, with a Reserves page and an Equipment page, that shows with the game's own pictures what is done and what is missing in the run.
 
 **Architecture:** `board.py` turns seed data, received items, checks and run state into plain data. `pictures.py` reads pictures from the player's game. `board_tab.py` draws that data with Kivy and decides nothing. The window calls the first two about once a second.
 
@@ -272,7 +272,7 @@ def test_error_is_logged_once_and_keeps_the_board(self):
 
 ---
 
-### Task 5: The two tabs
+### Task 5: The Tracker tab
 
 **Files:**
 - Create: `client/board_tab.py`, `test/board_window.py` (a script, not collected by pytest)
@@ -281,12 +281,14 @@ def test_error_is_logged_once_and_keeps_the_board(self):
 
 **Interfaces:**
 - Consumes: `Feed`, `Board`, `rows` (Task 4); `archives_folder`, `read_pictures` (Task 3); `load_pictures` (Task 2).
-- Produces: `with_board(base: type) -> type`: the window class with both tabs added.
+- Produces: `with_board(base: type) -> type`: the window class with the Tracker tab added.
 
 - [ ] **Step 1: Write `test/board_window.py`.** Run as `python -m worlds.thehunter_cotw.test.board_window <folder> [--game]`.
   It opens the real window (`COTWContext.make_gui()`) with a fake online context and all 20 reserves, saves
   `reserves.png` and `equipment.png` in `<folder>`, prints one JSON line and closes. Without `--game` it uses no pictures.
-  JSON keys: `tabs`, `rows_drawn`, `scroll_seconds` (60 steps, top to bottom), `scroll_kept` (scroll position is unchanged
+  JSON keys: `tabs` (top row), `pages` (second row), `pages_on_hints` (second row while Hints is selected), `after_click`
+  (selected top tab and page after a click on Equipment, then Hints, then Tracker), `rows_drawn`, `scroll_seconds` (60 steps,
+  top to bottom), `scroll_kept` (scroll position is unchanged
   after one more kill), `narrow_ok` (at 500 pixels wide, no tile is outside the window).
 - [ ] **Step 2: Write the failing tests** in `test/test_board_window.py`
 
@@ -294,12 +296,14 @@ def test_error_is_logged_once_and_keeps_the_board(self):
 @unittest.skipUnless(os.environ.get("COTW_WINDOW"), "opens a real window")
 def test_real_window(self):
     r = ...  # run the script in a subprocess with a 60 second limit, read its JSON line
-    self.assertEqual(r["tabs"], ["Archipelago", "Hints", "Reserves", "Equipment"])
+    self.assertEqual(r["tabs"], ["Archipelago", "Hints", "Tracker"])
+    self.assertEqual((r["pages"], r["pages_on_hints"]), (["Reserves", "Equipment"], []))
+    self.assertEqual(r["after_click"], ["Tracker", "Equipment"])
     self.assertGreater(r["rows_drawn"], 0)
     self.assertLess(r["scroll_seconds"], 3)
     self.assertTrue(r["scroll_kept"] and r["narrow_ok"])
 
-def test_client_still_opens_when_the_tabs_cannot(self):
+def test_client_still_opens_when_the_tracker_cannot(self):
     # with board_tab failing to import, make_gui() returns the plain window class and logs one line
 
 def test_no_window_loads_no_tab_code(self):
@@ -308,9 +312,13 @@ def test_no_window_loads_no_tab_code(self):
 
 - [ ] **Step 3: Run** TEST with `COTW_WINDOW=1` and `-k board_window`. Expected: FAIL.
 - [ ] **Step 4: Implement `client/board_tab.py` and `make_gui`.**
-  - `with_board` overrides `build()`: call the base, then `add_client_tab("Reserves", ...)` and
-    `add_client_tab("Equipment", ...)`. Any exception there is logged and the plain window is returned.
-  - Each tab: a fixed top line (goal text and bar on Reserves; message; All, Missing and Done buttons) over a `RecycleView`
+  - `with_board` overrides `build()`: call the base, then `add_client_tab("Tracker", content)`. Any exception there is logged and the plain window is returned.
+  - The content is a second row of two tabs, Reserves and Equipment, over the selected page. Being inside the Tracker screen,
+    the row shows only while Tracker is selected. Same look as the top row: 40 dp high, half the width each, divider between,
+    selected one highlighted. Do not use `MDNavigationItemBase` for it: its kv rule calls `app.screens.switch_screens` on every
+    click, which is the top row. Make a small item class of our own from `MDNavigationItem` that switches our own screen
+    manager. Reserves is selected first; leaving Tracker and coming back keeps the page.
+  - Each page: a fixed top line (goal text and bar on Reserves; message; All, Missing and Done buttons) over a `RecycleView`
     with a `RecycleBoxLayout`. Set `viewclass` and `key_size` on the layout, not on the view: set on the view before the
     layout exists, they are lost and nothing is drawn.
   - One row widget holds its tiles and reuses them. Building new tiles while scrolling took 7 seconds for 60 steps, reusing them 1.
@@ -320,7 +328,7 @@ def test_no_window_loads_no_tab_code(self):
     Work rows out again when the width changes.
   - Dark pictures: draw at 28% strength. Colors: the client's theme, plus green `#4FAE68` for done and orange `#4D2F14` with
     text `#FFD0A1` for the ammo warning. Gun, scope and ammo names get two lines.
-  - `Clock.schedule_interval` every second calls one shared `Feed.poll`; a tab changes only when its part of the board, its
+  - `Clock.schedule_interval` every second calls one shared `Feed.poll`; a page changes only when its part of the board, its
     message, its filter or its width changed.
   - Pictures: when a board first needs hashes not asked for yet, run `read_pictures` with `asyncio.to_thread`, then make the
     textures on the window's thread. Ask `gl_has_texture_format(fmt)` first. `Texture.create(size, colorfmt=fmt, mipmap=False)`,
@@ -328,9 +336,9 @@ def test_no_window_loads_no_tab_code(self):
   - No game folder: "Game pictures not found. Names only." on the top line, unless a connection message is shown.
 - [ ] **Step 5: Run** TEST with `COTW_WINDOW=1` and `-k board_window`. Expected: all pass.
 - [ ] **Step 6: Look at it.** Run the script with `--game` into the scratch folder, open both pictures and compare with the
-  mockup: ticks are ticks, no cut-off text on two-line names, locked reserve dark, orange ammo line. Fix what is wrong.
+  mockup and the player's tab drawing: the second row sits right under the first, ticks are ticks, no cut-off text on two-line names, locked reserve dark, orange ammo line. Fix what is wrong.
 - [ ] **Step 7: Run** the whole TEST. Expected: all pass, the window test skipped.
-- [ ] **Step 8: Commit** `Reserves and Equipment tabs in the client`.
+- [ ] **Step 8: Commit** `Tracker tab in the client`.
 
 ---
 
@@ -339,15 +347,15 @@ def test_no_window_loads_no_tab_code(self):
 **Files:**
 - Modify: `README.md`, `docs/setup_en.md` and `docs/en_theHunter Call of the Wild.md` in the world folder, `docs/findings.md`
 
-- [ ] **Step 1: README and setup guide:** a short "Tracker" part. What each tab shows, that pictures come from the player's own
+- [ ] **Step 1: README and setup guide:** a short "Tracker" part. What each page shows, that pictures come from the player's own
   game, that names show when the game is not found, and that seeds from v0.1.3 or older with towers off do not list locked reserves.
-- [ ] **Step 2: Game page:** one line that names the two tabs. **Findings:** the picture format, the `0x31E9A4E0` property and
+- [ ] **Step 2: Game page:** one line that names the Tracker tab. **Findings:** the picture format, the `0x31E9A4E0` property and
   the three source files.
 - [ ] **Step 3: Build the package** with `tools/build_apworld.py` into the scratch folder. Expected: `pictures.json` inside, no
   image, no test file, under 200 KB.
 - [ ] **Step 4: Try the built package:** in a clean Archipelago data folder in the scratch folder, load the world from the
   `.apworld` and call `load_pictures()`. Expected: 448 entries.
 - [ ] **Step 5: Run** the whole TEST, and once more with `COTW_WINDOW=1`. Expected: all pass.
-- [ ] **Step 6: Commit** `Docs: the tracker tabs`.
+- [ ] **Step 6: Commit** `Docs: the Tracker tab`.
 
 The player then tries it in a real run before anything is merged to `main`.

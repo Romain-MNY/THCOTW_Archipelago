@@ -1,4 +1,4 @@
-# Tracker tabs: design
+# Tracker tab: design
 
 Date: 2026-12-22. Branch: `tracker`. Status: waiting for approval.
 
@@ -13,7 +13,8 @@ While hunting, the player wants to see at a glance what is left to do in this ru
 - Pictures of the reserves in the run: unlocked or not.
 - Pictures of the scopes in the run: obtained or not.
 - When guns and ammo are separate: "Compatible ammo: yes / no" on each gun, and the ammo itself at the bottom.
-- Two tabs inside the Archipelago client: **Reserves**, with every species under its reserve, and **Equipment**, with the rest.
+- One **Tracker** tab inside the Archipelago client. When it is selected, a second row of two tabs appears under the first:
+  **Reserves**, with every species under its reserve, and **Equipment**, with the rest.
 - Pictures read from the player's own game, not shipped with the mod.
 - All tracker commits on the `tracker` branch.
 
@@ -38,10 +39,13 @@ not in the seed at all.
 
 ## What the player sees
 
-Two new tabs next to Archipelago and Hints.
+One new tab, **Tracker**, next to Archipelago and Hints. While it is selected, a second row under it holds **Reserves** and
+**Equipment**, each half the width. On any other tab that row is gone. Reserves is selected first; after that the client
+remembers the last one used until it closes.
 
 ```
- [Archipelago] [Hints] [Reserves] [Equipment]
+ [   Archipelago   ][      Hints      ][  * Tracker *   ]
+ [      * Reserves *      ][       Equipment        ]
  ------------------------------------------------------------
  Goal  ######------  6 / 20 species      (All)(Missing)(Done)   <- stays in place
  ------------------------------------------------------------
@@ -55,7 +59,8 @@ Two new tabs next to Archipelago and Hints.
 ```
 
 ```
- [Archipelago] [Hints] [Reserves] [Equipment]
+ [   Archipelago   ][      Hints      ][  * Tracker *   ]
+ [        Reserves        ][     * Equipment *      ]
  ------------------------------------------------------------
                                          (All)(Missing)(Done)   <- stays in place
  ------------------------------------------------------------
@@ -72,7 +77,7 @@ Two new tabs next to Archipelago and Hints.
    [picture] ✔ Obtained   [picture] – Obtained   ...
 ```
 
-**Goal line.** On the Reserves tab. The text follows the run's goal: `6 / 20 species`, `3 / 10 gold trophies` or `1 / 5 diamonds`. It counts
+**Goal line.** On the Reserves page. The text follows the run's goal: `6 / 20 species`, `3 / 10 gold trophies` or `1 / 5 diamonds`. It counts
 exactly what the win rule counts: the kills this client counted. After a reinstall it can be lower than the green tiles,
 which also use the server's checks. The bar stops at full.
 
@@ -82,7 +87,7 @@ come first, then locked ones, each group by name. A locked reserve is dark and s
 **Animals.** Tiles under their reserve, by name. Done: bright picture, green edge, tick. Missing: dark picture. An animal that
 lives in two of the run's reserves shows under both. Section counts can therefore add up to more than the goal line.
 
-**Guns.** First on the Equipment tab, by name, with two marks each: Obtained and Hunted. Bright once obtained, green edge once
+**Guns.** First on the Equipment page, by name, with two marks each: Obtained and Hunted. Bright once obtained, green edge once
 both are true. When guns and ammo are separate items, a line under the marks says "Compatible ammo: yes" or "no". The "no" is
 orange on a gun the player has, because that gun cannot fire yet, and gray on a gun not obtained.
 
@@ -90,13 +95,13 @@ orange on a gun the player has, because that gun cannot fire yet, and gray on a 
 
 **Ammo.** At the bottom, by name, with one mark: Obtained. Only when guns and ammo are separate items.
 
-**Filter.** All, Missing, Done. Each tab has its own. Bands always stay. A gun is Done with both Obtained and
+**Filter.** All, Missing, Done. Each page has its own. Bands always stay. A gun is Done with both Obtained and
 Hunted, a scope or ammo with Obtained; anything else is Missing. A section with nothing to show says "Nothing here with this filter." The choice lasts until the client closes.
 
 **Window size.** Tiles wrap to the width of the window. Equipment names get two lines, because scopes and ammo often differ
 only at the end. A name that is still too long is cut with "…".
 
-**Messages, on both tabs:**
+**Messages, on both pages:**
 
 - Never connected: "Connect to a room to see your run."
 - Connected: the board shows even before `/startrun`.
@@ -161,7 +166,7 @@ accepted.
 - *Inside the `.apworld`*: simpler, but hands out the game's artwork.
 
 **Layout**
-- *Two tabs, animals by reserve* (picked): shows what is left where the player stands, and keeps the long list of equipment
+- *Two pages, animals by reserve* (picked): shows what is left where the player stands, and keeps the long list of equipment
   apart. Repeats animals shared by reserves.
 - *One wall*, *three pages*: no repeats, but do not answer "what can I hunt here?".
 
@@ -171,14 +176,14 @@ accepted.
 |---|---|
 | `client/board.py` | Turns seed data, received items, checks and run state into a plain description of the board. No window code, so every rule above is tested without one. |
 | `client/pictures.py` | Finds the game folder and reads one picture's bytes, size and format. Standard library only. |
-| `client/board_tab.py` | Draws both tabs with Kivy. Decides nothing. Imported only when there is a window. |
-| `client/client.py` | Adds the two tabs through `make_gui`. |
+| `client/board_tab.py` | Draws the Tracker tab and its two pages with Kivy. Decides nothing. Imported only when there is a window. |
+| `client/client.py` | Adds the Tracker tab through `make_gui`. |
 | `data/pictures.json`, `tools/extract_pictures.py` | The table and the tool that makes it. |
 | `__init__.py` | Adds `reserves` to the seed data. |
 
-The tabs share one description, rebuilt about once a second. A tab redraws only when its part changed, keeping the scroll position. While
+The pages share one description, rebuilt about once a second. A page redraws only when its part changed, keeping the scroll position. While
 offline it keeps the last description, because the client forgets received items then. Connecting to another seed or slot starts
-fresh. An error in a tab is logged once and the tab keeps its last board.
+fresh. An error in the tracker is logged once and it keeps its last board.
 
 ## Constraints
 
@@ -186,7 +191,7 @@ fresh. An error in a tab is logged once and the tab keeps its last board.
 - No game pictures in git, in tests, in the README or in the `.apworld`. Tests use tiny made-up ones.
 - The tracker never writes to the save folder, the game's memory or the game folder.
 - Existing seeds keep working. Location and item IDs do not change.
-- With no window (`--nogui`) nothing of the tabs is loaded.
+- With no window (`--nogui`) nothing of the tab is loaded.
 
 ## How we know it works
 
@@ -194,8 +199,8 @@ fresh. An error in a tab is logged once and the tab keeps its last board.
   and offline.
 - Tests for the Steam library list, a missing game folder, and a damaged or unknown picture.
 - A test that every species, gun, scope, ammo and reserve has an entry in `pictures.json`.
-- A test that opens the real client window with a fake run and finds both tabs.
-- By eye, on this PC: the real tabs with the real game pictures, at a small and a large window size.
+- A test that opens the real client window with a fake run and finds the Tracker tab and both of its pages.
+- By eye, on this PC: the real tab with the real game pictures, at a small and a large window size.
 
 ## Left to the builder
 
