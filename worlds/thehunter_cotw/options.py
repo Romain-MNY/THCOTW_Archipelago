@@ -80,12 +80,6 @@ class GoalAmount(Range):
     default = 15
 
 
-class BundleAmmo(DefaultOnToggle):
-    """One item gives a gun together with all its ammo. Off: guns and ammo are separate items, so you can
-    get a gun you cannot fire yet."""
-    display_name = "Bundle Ammo With Weapon"
-
-
 class SelectedReserve(_NumberedSet):
     display_name = "Selected Reserves"
     ids = {n: _DATA.reserves[key].name for n, key in RESERVE_IDS.items()}
@@ -179,7 +173,6 @@ class CashFiller(Range):
 class COTWOptions(PerGameCommonOptions):
     goal: Goal
     goal_amount: GoalAmount
-    bundle_ammo_with_weapon: BundleAmmo
     selected_reserve: SelectedReserve
     own_dlc: OwnDlc
     starting_reserve: StartingReserve

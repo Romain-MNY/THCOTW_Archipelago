@@ -1,10 +1,10 @@
-"""Dev-only: list where the game keeps the picture of each species, gun, scope, ammo and reserve.
+"""Dev-only: list where the game keeps the picture of each species, gun, scope and reserve.
 
 Writes data/pictures.json: table -> game key -> hash of the picture's path in the game archives. No picture is copied.
 usage: python tools/extract_pictures.py
 
 Sources (see docs/findings.md):
-  guns, scopes, ammo  settings/hp_settings/equipment_data.bin (RTPC): property 0x31E9A4E0 of the item's node
+  guns, scopes        settings/hp_settings/equipment_data.bin (RTPC): property 0x31E9A4E0 of the item's node
   species             settings/hp_settings/codex_data.bin: textures/ui/wildlife/codex_<name>.ddsc
   reserves            settings/hp_settings/reserve_<id>.bin: textures/ui/select_reserve_image/...
 """
@@ -93,6 +93,7 @@ def main() -> None:
 
     out = {}
     equipment, items = table("equipment"), list(nodes(read("equipment_data.bin")))
+    del equipment["ammo"]  # comes with its gun: never shown
     for group, entries in equipment.items():
         keys = {**{k: k for k in entries}, **{hash32(k): k for k in entries}}
         out[group] = {keys[v]: norm(p[P_ICON]) for p in items if p.get(P_ICON) for v in p.values() if v in keys}
@@ -116,7 +117,7 @@ def main() -> None:
                 raise SystemExit(f"no picture for {name} {k}: {out[name].get(k)}")
     with open(os.path.join(DATA, "pictures.json"), "w", encoding="utf-8") as f:
         json.dump({n: {k: hash32(p) for k, p in t.items()} for n, t in out.items()}, f, indent=1, sort_keys=True)
-    print(", ".join(f"{len(out[n])} {n}" for n in ("species", "weapons", "ammo", "scopes", "reserves")))
+    print(", ".join(f"{len(out[n])} {n}" for n in ("species", "weapons", "scopes", "reserves")))
 
 
 if __name__ == "__main__":

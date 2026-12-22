@@ -4,7 +4,7 @@ from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from ..locations import kill_location, tower_location, weapon_location
 from ..items import reserve_item
-from .client import _KIND, DATA, ITEM_NAMES, LOC_IDS, goal_count, granted_from, logger, online
+from .client import _KIND, DATA, ITEM_NAMES, LOC_IDS, goal_count, logger, online
 from .state import RunState
 
 NOT_CONNECTED = "Connect to a room to see your run."
@@ -21,7 +21,6 @@ _TOWER_RESERVE = {LOC_IDS[tower_location(DATA, k)]: t.reserve for k, t in DATA.t
 class Mark:
     text: str
     on: bool
-    warn: bool = False
 
 
 @dataclass(frozen=True)
@@ -60,8 +59,8 @@ class Row:
 
 
 def _by_kind(names: Iterable[str]) -> Dict[str, Set[str]]:
-    """Game keys by kind. A bundle is its gun: its ammo is not an item of its own."""
-    out: Dict[str, Set[str]] = {"reserve": set(), "weapon": set(), "ammo": set(), "scope": set()}
+    """Game keys by kind. A gun comes as a bundle with its ammo; seeds up to v0.1.3 can split them."""
+    out: Dict[str, Set[str]] = {"reserve": set(), "weapon": set(), "scope": set()}
     for n in names:
         kind, key = _KIND.get(n, ("", ""))
         kind = "weapon" if kind == "bundle" else kind
@@ -97,22 +96,16 @@ def build(slot: dict, names: List[str], checked: Set[int], run: Optional[RunStat
                              "" if unlocked else f"!hint {reserve_item(DATA, key)}"))
 
     hunted = set(run.weapon_kills) | {k for k, i in _GUN_ID.items() if i in checked}
-    loaded = {g for a in granted_from(names).ammo for g in DATA.ammo[a].weapons}
     guns = []
     for k in here["weapon"]:
         own = k in got["weapon"]
-        marks = [Mark("Obtained", own), Mark("Hunted", k in hunted)]
-        if here["ammo"]:  # guns and ammo are separate items in this seed
-            marks.append(Mark(f"Compatible ammo: {'yes' if k in loaded else 'no'}", k in loaded, own and k not in loaded))
-        guns.append(Tile(("weapons", k), DATA.weapons[k].name, own, own and k in hunted, tuple(marks),
-                         "" if own else ask[k]))
+        guns.append(Tile(("weapons", k), DATA.weapons[k].name, own, own and k in hunted,
+                         (Mark("Obtained", own), Mark("Hunted", k in hunted)), "" if own else ask[k]))
+    scopes = _by_name(Tile(("scopes", k), DATA.scopes[k].name, k in got["scope"], k in got["scope"],
+                           (Mark("Obtained", k in got["scope"]),), "" if k in got["scope"] else ask[k]) for k in here["scope"])
     equipment = [Section("Guns", f"{len(here['weapon'] & got['weapon'])} / {len(guns)} obtained, "
-                                 f"{len(here['weapon'] & hunted)} / {len(guns)} hunted with", _by_name(guns))]
-    for title, kind, table, data in (("Scopes", "scope", "scopes", DATA.scopes), ("Ammo", "ammo", "ammo", DATA.ammo)):
-        tiles = _by_name(Tile((table, k), data[k].name, k in got[kind], k in got[kind], (Mark("Obtained", k in got[kind]),),
-                              "" if k in got[kind] else ask[k])
-                         for k in here[kind])
-        equipment.append(Section(title, f"{sum(t.done for t in tiles)} / {len(tiles)} obtained", tiles))
+                                 f"{len(here['weapon'] & hunted)} / {len(guns)} hunted with", _by_name(guns)),
+                 Section("Scopes", f"{sum(t.done for t in scopes)} / {len(scopes)} obtained", scopes)]
 
     have, amount = goal_count(run, slot)
     return Board(f"{have} / {amount} {GOALS.get(slot.get('goal', ''), 'species')}", min(1.0, have / max(1, amount)),

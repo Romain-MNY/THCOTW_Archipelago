@@ -7,8 +7,8 @@ from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch as launch_component
 
 from .data.gamedata import load_gamedata
-from .items import (FILLER, FILLER_WEIGHTS, GAME, TENT, COTWItem, ammo_for, bundle_item, classification,
-                    item_hashes, item_table, reserve_item)
+from .items import (FILLER, FILLER_WEIGHTS, GAME, TENT, COTWItem, bundle_item, classification, item_hashes,
+                    item_table, reserve_item)
 from .locations import (MEDALS, SPECIES_PER_TROPHY, COTWLocation, kill_location, location_table,
                         medal_location, tower_location, weapon_location)
 from .options import COTWOptions
@@ -68,14 +68,12 @@ class COTWWorld(World):
         species = {k for k, s in DATA.species.items() if s.reserves & self.reserves}
         start_species = {k for k in species if start in DATA.species[k].reserves}
 
-        # start kit: a gun + ammo that can kill something in the start reserve
+        # start kit: a gun, with its ammo, that can kill something in the start reserve
         all_w = sorted(w for w, e in DATA.weapons.items() if self._ok(e) and self._fits(w, species))
         start_w = self.random.choice([w for w in all_w if self._fits(w, start_species)])
-        start_a = self.random.choice([a for a in ammo_for(DATA, start_w, self.ammo_ok) if any(
-            DATA.ammo[a].class_min <= DATA.species[s].animal_class <= DATA.ammo[a].class_max for s in start_species)])
 
         # locations
-        reqs_all = kill_requirements(DATA, self.reserves, set(all_w), True, self.ammo_ok)
+        reqs_all = kill_requirements(DATA, self.reserves, set(all_w), self.ammo_ok)
         n_species = len(reqs_all)
         self.medals = [(m, n) for m, _, ns in MEDALS for n in ns
                        if o.medal_milestones and n * SPECIES_PER_TROPHY[m] <= n_species]
@@ -97,33 +95,18 @@ class COTWWorld(World):
         weapons = [w for w in all_w if w != start_w]
         n_locations = n_locations_with(len(weapons))
         scopes = sorted(s.name for s in DATA.scopes.values() if self._ok(s))
-        self.bundle = bool(o.bundle_ammo_with_weapon)
-        if not self.bundle:
-            ammo = sorted({DATA.ammo[a].name for w in weapons for a in ammo_for(DATA, w, self.ammo_ok)}
-                          - {DATA.ammo[start_a].name})
-            if len(res_items) + len(weapons) + len(ammo) + len(scopes) > n_locations:
-                log.warning(f"{self.player_name}: too many items for locations; bundling ammo with weapons.")
-                self.bundle = True
-        self.precollect: List[str] = [reserve_item(DATA, start)]
-        if self.bundle:
-            self.precollect.append(bundle_item(DATA, start_w))
-            room = n_locations - len(res_items)
-            if len(weapons) > room:  # only without weapon_kills: with it every gun brings its own check
-                weapons = self._trim(weapons, room, start_w, species)
-            keep_scopes = max(0, room - len(weapons))
-            self.random.shuffle(scopes)
-            self.precollect += scopes[keep_scopes:]
-            scopes = scopes[:keep_scopes]
-            self.pool = res_items + [bundle_item(DATA, w) for w in weapons] + scopes
-        else:
-            self.precollect += [DATA.weapons[start_w].name, DATA.ammo[start_a].name]
-            self.pool = res_items + [DATA.weapons[w].name for w in weapons] + ammo + scopes
+        room = n_locations - len(res_items)
+        if len(weapons) > room:  # only without weapon_kills: with it every gun brings its own check
+            weapons = self._trim(weapons, room, start_w, species)
+        keep_scopes = max(0, room - len(weapons))
+        self.random.shuffle(scopes)
+        self.precollect: List[str] = [reserve_item(DATA, start), bundle_item(DATA, start_w), *scopes[keep_scopes:]]
+        self.pool = res_items + [bundle_item(DATA, w) for w in weapons] + scopes[:keep_scopes]
         if o.start_with_tent:
             self.precollect.append(TENT)
         self.weapons = set(weapons) | {start_w}
-        self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok)
-        self.weapon_reqs = weapon_requirements(DATA, self.reserves, self.weapons, self.bundle, self.ammo_ok) \
-            if o.weapon_kills else {}
+        self.reqs = kill_requirements(DATA, self.reserves, self.weapons, self.ammo_ok)
+        self.weapon_reqs = weapon_requirements(DATA, self.reserves, self.weapons, self.ammo_ok) if o.weapon_kills else {}
         self.n_locations = n_locations
 
     def _trim(self, weapons: List[str], room: int, start_w: str, species: Set[str]) -> List[str]:

@@ -65,7 +65,7 @@ class TestTowerData(unittest.TestCase):
 class TestPictures(unittest.TestCase):
     def test_every_entry_has_a_picture(self):
         d, p = load_gamedata(), load_pictures()
-        self.assertEqual(set(p), {"species", "weapons", "ammo", "scopes", "reserves"})
+        self.assertEqual(set(p), {"species", "weapons", "scopes", "reserves"})
         for table in p:
             self.assertEqual(set(p[table]), set(getattr(d, table)), table)
             self.assertTrue(all(0 < h < 2 ** 32 for h in p[table].values()), table)

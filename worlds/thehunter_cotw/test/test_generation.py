@@ -14,14 +14,11 @@ class COTWTestBase(WorldTestBase):
 
 
 class TestDefault(COTWTestBase):
-    def test_guns_come_with_their_ammo(self):
-        self.assertTrue(self.world.options.bundle_ammo_with_weapon)  # by default, not only when the seed is too small
-        items = [i.name for i in self.multiworld.itempool]
-        self.assertTrue([n for n in items if n.endswith(" + Ammo")])
-
-
-class TestBaseGameNoBundle(COTWTestBase):
-    options = {"bundle_ammo_with_weapon": False}
+    def test_guns_always_come_with_their_ammo(self):
+        self.assertFalse(hasattr(self.world.options, "bundle_ammo_with_weapon"))
+        names = {i.name for i in self.multiworld.itempool + self.multiworld.precollected_items[self.player]}
+        self.assertTrue([n for n in names if n.endswith(" + Ammo")])
+        self.assertFalse(names & {e.name for t in (DATA.weapons, DATA.ammo) for e in t.values()})
 
     def test_pool_fits(self):
         items = [i for i in self.multiworld.itempool if i.player == self.player]
@@ -125,7 +122,7 @@ class TestWithPack(DlcBase):
 
 
 class TestReserveGun(DlcBase):
-    options = {"selected_reserve": [1, 2, "Emerald Coast Australia"], "bundle_ammo_with_weapon": True}
+    options = {"selected_reserve": [1, 2, "Emerald Coast Australia"]}
 
     def test_reserve_gun_in(self):
         self.assertIn("Zagan Varminter .22-250 + Ammo", self.gear())
@@ -213,11 +210,3 @@ class TestWeaponKillsOff(WeaponKillCase):
 
     def test_no_weapon_checks(self):
         self.assertEqual(self.weapon_checks(), [])
-
-
-class TestWeaponKillsSeparateAmmo(WeaponKillCase):
-    __test__ = True
-    options = {"bundle_ammo_with_weapon": False}
-
-    def test_one_check_per_gun_in_the_seed(self):
-        self.assertEqual(self.weapon_checks(), self.guns())

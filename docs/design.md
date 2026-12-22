@@ -105,9 +105,8 @@ Shop blocking:
 
 | Item | Effect in game | Notes |
 |---|---|---|
-| Weapon | Hash added to `Owned`, amount 1 | One per weapon model. |
-| Ammo type | Hash added to `Owned`, amount = one shop box | Unlocks that ammo type for buying. |
-| Weapon + its ammo (bundle) | Weapon + all its ammo types | Used when YAML `bundle_ammo_with_weapon: yes`. |
+| Weapon + its ammo (bundle) | Hashes added to `Owned`: the weapon, and one shop box of each of its ammo types | One per weapon model. Unlocks those ammo types for buying. |
+| Weapon, ammo type (old) | The same, one by one | Only in seeds up to v0.1.3 with `bundle_ammo_with_weapon: no`. The option is gone (2026-12-22). |
 | Scope | Hash added to `Owned` | Iron sights (`ScopeHash 0`) always allowed. |
 | Reserve | Unlocks reserve in logic and in the client's rules | See 5.4. |
 | Cash (filler) | `Cash += N` live | |
@@ -138,7 +137,6 @@ check; the client prints why.
 ### 5.4 Player options (YAML)
 
 - `goal`, `goal_amount` (see 5.3).
-- `bundle_ammo_with_weapon`: yes (default)/no.
 - `owned_dlc`: list of reserves / weapon packs the player owns. Generation only uses those.
 - `starting_reserve`: random among owned, or a fixed one.
 - Medal milestones on/off (my call: on by default).
@@ -207,9 +205,8 @@ main profile and gives it back afterwards.
 - **Diamond logic** (my call): diamond milestones and a diamond goal need at least
   2× the target in reachable diamond-capable species. Gold the same with 1×.
   Option validation lowers impossible goal amounts and warns.
-- **Too many items for the locations** (my call): fill order is reserves, weapons, ammo,
-  then scopes. If there's still too much, force `bundle_ammo_with_weapon` on, then put
-  the leftover scopes in the starting inventory. If tower detection fails, towers are
+- **Too many items for the locations** (my call): fill order is reserves, weapons with their
+  ammo, then scopes. If there's still too much, put the leftover scopes in the starting inventory. If tower detection fails, towers are
   turned off and this same rule handles it.
 - **Multiplayer detection fallback** (my call): if a session can't be identified for
   sure, the client holds RAM writes and asks the player to confirm single-player
