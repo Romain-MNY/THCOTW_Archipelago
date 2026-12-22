@@ -25,7 +25,10 @@ While hunting, the player wants to see at a glance what is left to do in this ru
 
 ## Not in this version
 
-Lookout towers, trophy milestones, the tent, clicking a tile, a browser or phone version, a PopTracker pack.
+Lookout towers, trophy milestones, clicking a tile, a browser or phone version, a PopTracker pack.
+
+No tent either: it is never received from a check. With `start_with_tent: true` it is in the starting kit; with `false` it is
+not in the seed at all.
 
 ## What would make it a failure
 
@@ -35,10 +38,10 @@ Lookout towers, trophy milestones, the tent, clicking a tile, a browser or phone
 
 ## What the player sees
 
-Two new tabs next to All and Archipelago.
+Two new tabs next to Archipelago and Hints.
 
 ```
- [All] [Archipelago] [Reserves] [Equipment]
+ [Archipelago] [Hints] [Reserves] [Equipment]
  ------------------------------------------------------------
  Goal  ######------  6 / 20 species      (All)(Missing)(Done)   <- stays in place
  ------------------------------------------------------------
@@ -52,7 +55,7 @@ Two new tabs next to All and Archipelago.
 ```
 
 ```
- [All] [Archipelago] [Reserves] [Equipment]
+ [Archipelago] [Hints] [Reserves] [Equipment]
  ------------------------------------------------------------
                                          (All)(Missing)(Done)   <- stays in place
  ------------------------------------------------------------
@@ -196,6 +199,7 @@ fresh. An error in a tab is logged once and the tab keeps its last board.
 
 ## Left to the builder
 
-Exact colors and tile sizes (start from the mockup and the client's own theme), and how the grid is drawn. If gun pictures look
-rough when shrunk to tile size, draw each once at half size first. A run with all 20 reserves has over a hundred animals and many
-repeats: scrolling must stay smooth, so draw only the visible rows if needed.
+Exact colors and tile sizes: start from the mockup and the client's own theme. A run with all 20 reserves has over a hundred
+animals and many repeats, so only the visible rows are drawn and their tiles are reused. A throwaway try in the real client
+window scrolled at full speed that way, and the pictures looked clean at tile size. The client's font has no ✔ sign: ticks come
+from the icon font Archipelago already ships.
