@@ -82,7 +82,7 @@ def _kernel32():
 
 
 def udp_ports(pid: int) -> Optional[FrozenSet[int]]:
-    """UDP ports the process has open (multiplayer uses them; findings Step 4). None = unknown."""
+    """UDP ports the process has open (multiplayer uses them). None = unknown."""
     if sys.platform != "win32":
         return None
     iphlp, ports = ctypes.WinDLL("iphlpapi"), set()

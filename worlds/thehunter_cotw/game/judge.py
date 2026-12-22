@@ -1,4 +1,4 @@
-"""Decide whether a kill counts (spec §5.2 and §5.8)."""
+"""Decide whether a kill counts."""
 from dataclasses import dataclass, field
 from typing import List, Optional, Set
 

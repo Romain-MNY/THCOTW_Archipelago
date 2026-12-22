@@ -90,7 +90,7 @@ class COTWWorld(World):
             log.warning(f"{self.player_name}: goal_amount {o.goal_amount.value} unreachable; lowered to {new}.")
             o.goal_amount.value = new
 
-        # item pool, shrinking per spec §5.8 until it fits
+        # item pool, shrinking until it fits
         res_items = [reserve_item(DATA, r) for r in sorted(self.reserves - {start})]
         weapons = [w for w in all_w if w != start_w]
         n_locations = n_locations_with(len(weapons))

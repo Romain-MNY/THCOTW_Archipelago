@@ -1,4 +1,4 @@
-"""Logic: what the player needs to make a clean kill (spec §5.2, §5.8)."""
+"""Logic: what the player needs to make a clean kill."""
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from BaseClasses import CollectionState

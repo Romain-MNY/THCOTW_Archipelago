@@ -1,4 +1,4 @@
-"""Run start / end (spec §5.5, findings Step 5).
+"""Run start / end.
 
 Start: back up the whole save folder outside OneDrive; the player then picks New Game,
 which makes a clean level-1 profile with $0. End: keep a copy of the AP save, move away
@@ -86,13 +86,14 @@ def end_run(save_dir: str, backup_dir: str) -> str:
     shutil.copytree(save_dir, ap_copy)
     if not _same_tree(save_dir, ap_copy):
         raise OSError(f"copy of the AP save does not match, so nothing was changed: {ap_copy}")
-    keep = set(os.listdir(backup_dir))
-    for name in os.listdir(save_dir):
-        path = os.path.join(save_dir, name)
-        if os.path.isdir(path):  # always: the run can have added files inside it
-            shutil.rmtree(path)
-        elif name not in keep:
-            os.remove(path)
+    for folder, dirs, files in os.walk(save_dir, topdown=False):  # only what the run added, at every level
+        old = os.path.join(backup_dir, os.path.relpath(folder, save_dir))
+        for name in files:
+            if not os.path.isfile(os.path.join(old, name)):
+                os.remove(os.path.join(folder, name))
+        for name in dirs:
+            if not os.path.isdir(os.path.join(old, name)):
+                os.rmdir(os.path.join(folder, name))
     shutil.copytree(backup_dir, save_dir, dirs_exist_ok=True)
     if not _same_tree(save_dir, backup_dir):
         raise OSError("restore does not match the backup")

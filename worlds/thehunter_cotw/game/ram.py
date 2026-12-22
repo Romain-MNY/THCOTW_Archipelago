@@ -1,6 +1,6 @@
 """Live edits of the COTW player profile in game RAM.
 
-The profile lives in RAM with the same layout as the save (spec §3), in two
+The profile lives in RAM with the same layout as the save, in two
 8-aligned copies. Blocks are found by fingerprints taken from the save, and
 checked again before every write; stale blocks are located again.
 """

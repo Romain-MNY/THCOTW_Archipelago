@@ -1,6 +1,8 @@
 import filecmp
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -103,6 +105,23 @@ class TestRunCtl(unittest.TestCase):
         ap = runctl.end_run(self.save, b)
         self.assertTrue(same_tree(self.save, self.orig))
         self.assertTrue(os.path.exists(os.path.join(ap, "slots", "0", "found_icons_99")))
+
+    @unittest.skipUnless(sys.platform == "win32", "read-only folders are a Windows thing")
+    def test_end_works_with_a_read_only_slot_folder(self, _):
+        """Windows refuses to delete such a folder; files inside it can still be replaced."""
+        b = runctl.start_run(self.save, self.state)
+        self.new_game()
+        slot = os.path.join(self.save, "slots", "0")
+        with open(os.path.join(slot, "found_icons_99"), "wb") as f:
+            f.write(b"new")
+        for folder in (slot, os.path.dirname(slot)):
+            subprocess.run(["attrib", "+R", folder], check=True)
+        try:
+            runctl.end_run(self.save, b)
+        finally:
+            for folder in (slot, os.path.dirname(slot)):  # or the temp folder cannot be deleted
+                subprocess.run(["attrib", "-R", folder])
+        self.assertTrue(same_tree(self.save, self.orig))
 
     def test_game_running_blocks(self, running):
         running.return_value = True
