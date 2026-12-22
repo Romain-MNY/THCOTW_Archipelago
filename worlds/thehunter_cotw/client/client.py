@@ -96,6 +96,16 @@ def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
     return names, have >= amount
 
 
+def tracker_window(ui: type) -> type:
+    """The client window with the Tracker tab, or as it was if the tab cannot load."""
+    try:
+        from .board_tab import with_board
+        return with_board(ui)
+    except Exception:
+        logger.exception("The Tracker tab could not be loaded")
+        return ui
+
+
 def start_message(slot: dict) -> str:
     """The run's starting reserve and gear, from the seed. Empty if the seed does not say."""
     kit = slot.get("start_kit") or []
@@ -427,6 +437,9 @@ def launch(*args) -> None:
 
         def log(self, msg: str) -> None:
             logger.info(msg)
+
+        def make_gui(self):
+            return tracker_window(super().make_gui())
 
         async def server_auth(self, password_requested: bool = False):
             if password_requested and not self.password:
