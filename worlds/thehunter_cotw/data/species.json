@@ -1216,9 +1216,7 @@
    "harvest_hash": 858543247,
    "log_hash": 2875570732,
    "name": "Wild Haggis",
-   "reserves": [
-    "scotland"
-   ]
+   "reserves": []
   },
   "wild_hog": {
    "class": 5,

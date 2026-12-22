@@ -35,6 +35,15 @@ class TestGameData(unittest.TestCase):
         self.assertEqual(self.d.species[k].animal_class, 8)
         self.assertIn(self.d.reserve_by_id(16), self.d.species[k].reserves)
 
+    def test_haggis_is_a_joke_entry_and_lives_nowhere(self):
+        self.assertEqual(self.d.species["wild_haggis"].reserves, frozenset())
+        self.assertEqual(sum("scotland" in s.reserves for s in self.d.species.values()), 17)
+
+    def test_haggis_keeps_its_slot_so_old_seeds_keep_their_check_ids(self):
+        from ..locations import location_table
+        t = location_table(self.d)
+        self.assertEqual(t["Clean Kill: Wild Hog"] - t["Clean Kill: Wild Boar"], 2)
+
     def test_trophy_lodges_excluded(self):
         self.assertNotIn(5, {r.reserve_id for r in self.d.reserves.values()})
 

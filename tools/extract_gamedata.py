@@ -35,6 +35,8 @@ AMMO_WEAPONS_NODE, AMMO_WEAPON_KEY = 0x77C2B3BA, 0x36642277
 BASE_DLC = "1413277686"
 STRING_TABLE = 0xB8D20A3C  # path unknown; found by content scan (docs/findings.md)
 P_NAME_LOC = 0x94142E13
+# Joke entries (the haggis is a plate of food): no reserve, so no check. Kept in the table: check ids go by position.
+NOT_HUNTABLE = {"wild_haggis"}
 # codex animal_name keys that do not follow animal_<key without underscores>_name
 LOG_KEY_OVERRIDES = {
     "eu_bison": "animal_europeanbison_name", "eu_hare": "animal_europeanhare_name",
@@ -175,7 +177,7 @@ def main(deca_dir):
             "harvest_hash": h(key),
             "log_hash": h(log_key) if log_key in codex_names else None,
             "class": classes[key],
-            "reserves": sorted(res),
+            "reserves": [] if key in NOT_HUNTABLE else sorted(res),
         }
 
     # --- equipment --------------------------------------------------------

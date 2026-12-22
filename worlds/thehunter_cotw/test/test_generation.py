@@ -41,6 +41,14 @@ class TestGoalClamp(COTWTestBase):
         self.assertLessEqual(self.world.options.goal_amount.value, 18)
 
 
+class TestScotlandOnly(COTWTestBase):
+    options = {"selected_reserve": [18], "goal_amount": 10000}
+
+    def test_no_haggis_check_and_goal_counts_real_animals(self):
+        self.assertNotIn("Clean Kill: Wild Haggis", self.location_names())
+        self.assertLessEqual(self.world.options.goal_amount.value, 17)
+
+
 class TestHarvestCheck(COTWTestBase):
     def test_on_by_default(self):
         self.assertIs(self.world.fill_slot_data()["harvest_check"], True)
