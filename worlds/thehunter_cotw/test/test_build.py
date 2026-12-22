@@ -29,6 +29,8 @@ class TestBuild(unittest.TestCase):
             c.read()
         self.assertIn("thehunter_cotw/__init__.py", names)
         self.assertIn("thehunter_cotw/data/species.json", names)
+        self.assertIn("thehunter_cotw/data/pictures.json", names)
+        self.assertEqual({os.path.splitext(n)[1] for n in names} - {".py", ".json", ".md"}, set())  # no game art
         self.assertFalse([n for n in names if "/test/" in n or "__pycache__" in n])
         self.assertEqual(manifest["game"], world.COTWWorld.game)
         self.assertEqual(c.game, world.COTWWorld.game)
