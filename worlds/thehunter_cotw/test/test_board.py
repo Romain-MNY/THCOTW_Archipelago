@@ -111,6 +111,24 @@ class TestReserves(unittest.TestCase):
         self.assertNotIn("Wild Haggis", [t.name for s in show(slot).reserves for t in s.tiles])
 
 
+class TestHint(unittest.TestCase):
+    """What the server is asked for a tile. Nothing for what the player already has."""
+
+    def test_animals_have_no_hint(self):  # an animal is never received
+        self.assertEqual({t.hint for s in show(make_slot()).reserves for t in s.tiles}, {""})
+
+    def test_reserve_asks_where_it_is(self):
+        self.assertEqual({s.title: s.hint for s in show(make_slot(), [HIRSCH]).reserves},
+                         {"Hirschfelden Hunting Reserve": "", "Emerald Coast Australia": f"!hint {AUSTRALIA}"})
+
+    def test_equipment_asks_for_the_item_of_this_seed(self):
+        b = show(make_slot(items=SEPARATE), [name(OTHER_GUN)])
+        self.assertEqual([tile(b.equipment, k).hint for k in (GUN, AMMO, SCOPE, OTHER_GUN)],
+                         [*(f"!hint {name(k)}" for k in (GUN, AMMO, SCOPE)), ""])
+        b = show(make_slot(items=BUNDLES), BUNDLES[1:])
+        self.assertEqual([tile(b.equipment, k).hint for k in (GUN, OTHER_GUN)], [f"!hint {BUNDLES[0]}", ""])
+
+
 class TestEquipment(unittest.TestCase):
     def test_gun_marks(self):
         slot = make_slot(items=BUNDLES)

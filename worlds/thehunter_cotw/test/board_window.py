@@ -107,6 +107,61 @@ async def script(ctx):
 
     page("Equipment")
     await asyncio.sleep(.5)
+
+    async def click(widget, button="left"):  # goes through Kivy's own mouse input
+        x, y = widget.to_window(*widget.center)
+        w, h = Window.system_size
+        at = x * w / Window.width, h - y * h / Window.height
+        Window.dispatch("on_mouse_down", *at, button, [])
+        await asyncio.sleep(.1)
+        Window.dispatch("on_mouse_up", *at, button, [])
+        await asyncio.sleep(.3)
+
+    def ask():  # the Ask hint buttons on screen
+        return [w for w in Window.children if type(w).__name__ == "HintButton"]
+
+    sent = []
+
+    async def send(messages):
+        sent.extend(messages)
+
+    ctx.send_msgs = send
+    page("Reserves")
+    view.scroll_y = 1
+    await asyncio.sleep(.3)
+    await click(next(t for t in widgets(ui.tracker, "TileView") if not t.bright), "right")
+    out["ask_for_animal"] = len(ask())
+    for i in range(60):  # down to a locked reserve
+        view.scroll_y = 1 - i / 59
+        await asyncio.sleep(.02)
+        low, high = (view.to_window(0, y)[1] for y in (view.y, view.top))
+        locked = [b for b in widgets(ui.tracker, "BandRow") if not b.bright and low < b.to_window(*b.center)[1] < high]
+        if locked:
+            await click(locked[0], "right")
+            break
+    out["ask_for_reserve"] = len(ask())
+    page("Equipment")
+    await asyncio.sleep(.3)
+    guns = widgets(ui.tracker, "TileView")
+    await click(next(t for t in guns if t.bright), "right")
+    out["ask_for_owned"] = len(ask())
+    missing = next(t for t in guns if not t.bright)
+    await click(missing, "right")
+    out["ask_for_missing"] = [b.text for b in ask()]
+    for _ in range(2):  # the screenshot shows the frame before the last
+        Window.canvas.ask_update()
+        await asyncio.sleep(.1)
+    Window.screenshot(os.path.join(FOLDER, "hint.png"))
+    await click(next(b for b in widgets(ui.tracker, "FlatButton") if b.text == "All"))
+    out["ask_after_other_click"] = len(ask())
+    await click(missing, "right")
+    if ask():
+        await click(ask()[0])
+    await asyncio.sleep(.5)
+    out["hint_sent"] = sent == [{"cmd": "Say", "text": f"!hint {missing.name}"}]
+    out["after_hint"] = [ui.screens.current, [t.text for t in ui.tabs.children if getattr(t, "active", False)], len(ask())]
+    top("Tracker")
+    await asyncio.sleep(.5)
     ui.root.export_to_png(os.path.join(FOLDER, "equipment.png"))
     top("Hints")
     await asyncio.sleep(.5)

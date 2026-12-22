@@ -5,10 +5,11 @@ Only imported when there is a window, after kvui.
 import asyncio
 import os
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from kivy.clock import Clock
 from kivy.core.text import LabelBase
+from kivy.core.window import Window
 from kivy.graphics.opengl_utils import gl_has_texture_format
 from kivy.graphics.texture import Texture
 from kivy.lang import Builder
@@ -19,10 +20,11 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 from kivymd import fonts_path
+from Utils import async_start
 
 from . import pictures
 from .board import Board, Feed, Mark, Row, Section, Tile, rows
-from .client import logger
+from .client import logger, online
 from ..data.gamedata import load_pictures
 
 NO_PICTURES = "Game pictures not found. Names only."
@@ -42,6 +44,18 @@ Builder.load_string("""
         Rectangle:
             pos: self.pos
             size: self.size
+<HintButton>:
+    text: "Ask hint"
+    active: True
+    color: 1, 1, 1, 1
+    size_hint: None, None
+    size: dp(96), dp(34)
+    canvas.after:
+        Color:
+            rgba: 1, 1, 1, .8
+        Line:
+            rectangle: self.x + 1, self.y + 1, self.width - 2, self.height - 2
+            width: dp(1)
 <Bar>:
     canvas:
         Color:
@@ -288,6 +302,26 @@ class FlatButton(ButtonBehavior, Label):
     active = BooleanProperty(False)
 
 
+class HintButton(FlatButton):
+    """Opens at the mouse, over everything. Any click or scroll closes it; a click on it also asks."""
+
+    def __init__(self, mouse: Tuple[float, float], **kwargs):
+        super().__init__(**kwargs)
+        self.pos = min(mouse[0], Window.width - self.width), max(0, mouse[1] - self.height)
+        Window.bind(on_resize=self.close)
+        Window.add_widget(self)
+
+    def close(self, *_):
+        Window.unbind(on_resize=self.close)
+        Window.remove_widget(self)
+
+    def on_touch_down(self, touch):
+        if super().on_touch_down(touch):
+            return True
+        self.close()
+        return False  # the click still does what it was for
+
+
 class Bar(Widget):
     part = NumericProperty(0)
 
@@ -307,6 +341,7 @@ class TileView(Widget):
     tick = StringProperty()
     bright = BooleanProperty(False)
     done = BooleanProperty(False)
+    hint = StringProperty()
     name_height = NumericProperty(0)
     name_lines = NumericProperty(1)
 
@@ -316,6 +351,7 @@ class TileView(Widget):
 
     def show(self, tile: Tile, texture: Optional[Texture]) -> None:
         self.texture, self.name, self.bright, self.done = texture, tile.name, tile.bright, tile.done
+        self.hint = tile.hint
         self.tick = TICK if tile.done and not tile.marks else ""
         self.name_lines, self.name_height = (2, dp(NAME) * 1.5) if tile.marks else (1, dp(NAME))
         while len(self.marks) < len(tile.marks):
@@ -369,6 +405,7 @@ class BandRow(BoxLayout):
     title = StringProperty()
     note = StringProperty()
     bright = BooleanProperty(True)
+    hint = StringProperty()
     texture = ObjectProperty(None, allownone=True)
 
 
@@ -427,13 +464,14 @@ class Page(BoxLayout):
         item = {"title": r.section.title, "note": r.section.note}
         if r.kind == "title":
             return {"viewclass": "TitleRow", "row_size": (None, dp(TITLE)), **item}
-        return {"viewclass": "BandRow", "row_size": (None, dp(BAND)), "bright": r.section.bright,
+        return {"viewclass": "BandRow", "row_size": (None, dp(BAND)), "bright": r.section.bright, "hint": r.section.hint,
                 "texture": self.art.get(r.section.pic), **item}
 
 
 class Tracker(BoxLayout):
-    def __init__(self, ctx, **kwargs):
+    def __init__(self, ctx, leave: Callable[[], None], **kwargs):
         super().__init__(**kwargs)
+        self.leave = leave
         self.ctx, self.feed, self.art, self._failed = ctx, Feed(), Pictures(), False
         self.pages = {"Reserves": Page(self.art, 150), "Equipment": Page(self.art, 185)}
         row = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(1), padding=(0, dp(1), 0, 0))
@@ -452,6 +490,22 @@ class Tracker(BoxLayout):
             self.remove_widget(self.page)
         self.page = self.pages[name]
         self.add_widget(self.page)
+
+    def on_touch_down(self, touch):
+        if getattr(touch, "button", "") != "right" or not self.page.view.collide_point(*touch.pos):
+            return super().on_touch_down(touch)
+        mouse = self.to_window(*touch.pos)
+        for row in self.page.grid.children:
+            for w in (row, *row.children):
+                if getattr(w, "hint", "") and w.collide_point(*w.to_widget(*mouse)) and online(self.ctx):
+                    HintButton(mouse).bind(on_release=lambda b, text=w.hint: self.ask(b, text))
+        return True
+
+    def ask(self, button: HintButton, text: str) -> None:
+        button.close()
+        if online(self.ctx):
+            async_start(self.ctx.send_msgs([{"cmd": "Say", "text": text}]), name="ask hint")
+        self.leave()  # the answer shows in the first tab
 
     def tick(self, _dt) -> None:
         try:
@@ -483,7 +537,8 @@ def with_board(base: type) -> type:
         def build(self):
             root = super().build()
             try:
-                self.tracker = Tracker(self.ctx)
+                first = self.screens.current_tab  # Archipelago
+                self.tracker = Tracker(self.ctx, lambda: first.dispatch("on_release"))
                 self.add_client_tab("Tracker", self.tracker)
                 Clock.schedule_interval(self.tracker.tick, 1)
             except Exception:

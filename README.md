@@ -42,6 +42,9 @@ The client's **Tracker** tab shows your run with pictures:
 - **Equipment:** each gun (obtained, hunted with), then scopes. If your seed gives guns and ammo separately, it also shows
   the ammo and which guns you have ammo for.
 
+Right-click something you have not received yet (a locked reserve, a gun, a scope, ammo) and click **Ask hint**: the client asks
+the server where it is, like typing `!hint`, and shows you the answer in the Archipelago tab. It costs hint points as usual.
+
 The pictures are read from your own game. If the game is not found, the tab shows names only.
 
 Other commands: `/status` shows progress, `/sp` confirms single-player if items do not arrive.

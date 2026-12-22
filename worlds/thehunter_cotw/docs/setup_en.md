@@ -21,7 +21,8 @@
 ## Tracker
 The **Tracker** tab of the client has two pages. **Reserves** lists each reserve of your run with its animals: bright with a tick
 is done, dark is missing. **Equipment** lists your guns (obtained, hunted with) and scopes, plus the ammo if your seed gives guns
-and ammo separately. **All**, **Missing** and **Done** filter the page. The pictures come from your own game, found through Steam;
+and ammo separately. **All**, **Missing** and **Done** filter the page. Right-click a
+reserve, gun, scope or ammo you do not have yet and click **Ask hint** to use a hint on it; the answer is in the Archipelago tab. The pictures come from your own game, found through Steam;
 without it you see names only. Seeds made with 0.1.3 or older with `lookout_towers` off do not list locked reserves.
 
 ## End a run
