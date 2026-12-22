@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from ..data.gamedata import Ammo, Equip, GameData, Reserve, Species
 from ..game.judge import Granted, judge
@@ -22,15 +23,15 @@ def data():
 
 
 def shot(w=ARZYNA, a=PT300, s=SCOPE):
-    return Shot(w, a, s, 140.0)
+    return Shot(w, a, s)
 
 
 def croc(at, integrity=0, shots=None, rank=3):
-    return Harvest(CROC_H, 16, at, rank, 335.0, integrity, tuple(shots or [shot()]))
+    return Harvest(CROC_H, 16, at, rank, integrity, tuple(shots or [shot()]))
 
 
-def log(ts, rank=3):
-    return LogEntry(CROC_LOG, EMERALD_REGION, ts, rank, 335.0)
+def log(ts):
+    return LogEntry(CROC_LOG, EMERALD_REGION, ts)
 
 
 ALL = Granted({"arzyna"}, {"pt300"}, {"scope"}, {"emerald_coast"})
@@ -40,7 +41,7 @@ class TestTracker(unittest.TestCase):
     def test_pairs_log_with_closest_earlier_harvest(self):
         t = KillTracker(run_start=0)
         h1, h2 = croc(1797800882, integrity=1), croc(1797801019)
-        kills = t.update([log(1797801030), log(1797800897, 4)], h1, [h2])
+        kills = t.update([log(1797801030), log(1797800897)], h1, [h2])
         pairs = {k.log.timestamp: k.harvest.harvested_at for k in kills}
         self.assertEqual(pairs, {1797800897: 1797800882, 1797801030: 1797801019})
 
@@ -67,6 +68,13 @@ class TestTracker(unittest.TestCase):
         self.assertIsNone(t.update([log(2000)], croc(1000), [])[0].harvest)
         self.assertEqual(t.update([log(2000)], croc(1000), []), [])
 
+    def test_one_record_belongs_to_one_kill(self):
+        now = [0.0]
+        t = KillTracker(run_start=0, clock=lambda: now[0])
+        self.assertEqual(len(t.update([log(110), log(115)], croc(100), [])), 1)
+        now[0] = 11
+        self.assertIsNone(t.update([log(110), log(115)], croc(100), [])[0].harvest)
+
     def test_before_run_start_ignored(self):
         self.assertEqual(KillTracker(run_start=500).update([log(400)], croc(390), []), [])
 
@@ -82,17 +90,26 @@ class TestJudge(unittest.TestCase):
         self.assertEqual((v.ok, v.species), (True, "saltwater_crocodile"))
 
     def test_failed_harvest_check(self):
-        v = judge(Kill(log(1797800897, 4), croc(1797800882, integrity=1)), ALL, data())
+        v = judge(Kill(log(1797800897), croc(1797800882, integrity=1)), ALL, data())
         self.assertFalse(v.ok)
         self.assertIn("harvest check failed", v.reasons)
 
     def test_harvest_check_can_be_off(self):
-        v = judge(Kill(log(1797800897, 4), croc(1797800882, integrity=1)), ALL, data(), harvest_check=False)
+        v = judge(Kill(log(1797800897), croc(1797800882, integrity=1)), ALL, data(), harvest_check=False)
         self.assertTrue(v.ok, v.reasons)
 
     def test_harvest_check_off_still_needs_the_harvest_record(self):
-        v = judge(Kill(log(1797800897, 4), None), ALL, data(), harvest_check=False)
+        v = judge(Kill(log(1797800897), None), ALL, data(), harvest_check=False)
         self.assertFalse(v.ok)
+
+    def test_unknown_animal_or_reserve(self):
+        """A game update can add one: it cannot be a check, so it must not count."""
+        new_animal = Kill(LogEntry(999, EMERALD_REGION, 10), replace(croc(5), species_hash=999))
+        self.assertEqual(judge(new_animal, ALL, data()).reasons, ["unknown species"])
+        new_map = Kill(LogEntry(CROC_LOG, 999, 10), replace(croc(5), reserve_id=99))
+        self.assertEqual(judge(new_map, ALL, data()).reasons, ["unknown reserve"])
+        new_region = Kill(LogEntry(CROC_LOG, 999, 10), croc(5))  # the harvest record still names the reserve
+        self.assertTrue(judge(new_region, ALL, data()).ok)
 
     def test_ammo_not_received(self):
         g = Granted({"arzyna"}, set(), {"scope"}, {"emerald_coast"})

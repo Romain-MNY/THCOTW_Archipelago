@@ -14,11 +14,15 @@ def state_root() -> str:
     return os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "COTW_AP")
 
 
+def _folder_name(name: str) -> str:
+    """The name itself, or a version of it that is safe as a Windows folder name."""
+    if re.fullmatch(r"[A-Za-z0-9 _-]*[A-Za-z0-9_-]", name):
+        return name
+    return re.sub(r"[^A-Za-z0-9_-]", "_", name) + "_" + hashlib.sha256(name.encode()).hexdigest()[:8]
+
+
 def state_path(seed: str, slot: str) -> str:
-    name = slot
-    if not re.fullmatch(r"[A-Za-z0-9 _-]*[A-Za-z0-9_-]", slot):  # not safe as a Windows folder name
-        name = re.sub(r"[^A-Za-z0-9_-]", "_", slot) + "_" + hashlib.sha256(slot.encode()).hexdigest()[:8]
-    return os.path.join(state_root(), f"{seed}_{name}", "state.json")
+    return os.path.join(state_root(), f"{_folder_name(seed)}_{_folder_name(slot)}", "state.json")
 
 
 def lock_client():
@@ -57,6 +61,7 @@ class RunState:
     weapon_kills: List[str] = field(default_factory=list)  # guns with a clean kill made by that gun alone
     old_profile: List[int] = field(default_factory=list)  # [level, xp] of the backed-up real profile
     starter_wiped: bool = False  # New Game's own guns, ammo and scopes were taken out
+    starter: List[int] = field(default_factory=list)  # what that was: all of it back = New Game picked again
     save_dir: str = ""           # the account folder backed up by /startrun; the only one the run touches
     last_backup_dir: str = ""    # kept after /endrun so the restore can be repeated
     ended_at: float = 0
@@ -73,11 +78,16 @@ class RunState:
         return cls(seed, slot, run_start, 0, None, backup_dir)
 
     def begin(self, save_dir: str, backup_dir: str, old_profile: List[int], now: int) -> None:
-        """/startrun: New Game wipes storage, so every received item is due again."""
+        """/startrun: the player picks New Game next."""
         self.backup_dir, self.old_profile, self.run_start = backup_dir, old_profile, now
         self.save_dir, self.last_backup_dir = save_dir, backup_dir
-        self.applied_index, self.starter_wiped, self.fresh_seen = 0, False, False
-        self.game_pid, self.applied_at, self.saved_index, self.saved_wiped = None, 0, 0, False
+        self.fresh_seen, self.starter, self.game_pid, self.applied_at = False, [], None, 0
+        self.give_all_again()
+
+    def give_all_again(self) -> None:
+        """New Game wipes storage, so every received item is due again."""
+        self.applied_index, self.starter_wiped = 0, False
+        self.saved_index, self.saved_wiped = 0, False
 
     def end(self) -> None:
         """/endrun: the real save is back; nothing may touch it."""

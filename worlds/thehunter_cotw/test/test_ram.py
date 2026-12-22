@@ -41,7 +41,7 @@ class FakeMemory:
 
 
 def profile(owned=OWNED):
-    return Profile(37, 133948, 0, 1, 129940, tuple(owned), tuple(AMOUNTS), SPENT,
+    return Profile(37, 133948, 0, 1, 129940, tuple(owned), SPENT,
                    struct.pack("<16I", *owned[:16]))
 
 
@@ -105,6 +105,16 @@ class TestProfileRam(unittest.TestCase):
         self.assertEqual(owned[19], 0)
         self.assertEqual(self.ram.owned()[3], (1004, 1))
 
+    def test_remove_item_keeps_every_other_amount(self):
+        for o in (OA, OB):
+            self.m.write(o + 4096, struct.pack("<20I", *range(100, 120)))
+        self.ram.remove_item(1003)
+        want = {1000 + i: 100 + i for i in range(20) if i != 3}
+        for o in (OA, OB):
+            hashes = struct.unpack_from("<20I", self.m.buf, o - BASE)
+            amounts = struct.unpack_from("<20I", self.m.buf, o + 4096 - BASE)
+            self.assertEqual(dict(zip(hashes, amounts)), {**want, 0: 0})
+
     def test_relocates_when_blocks_move(self):
         moved_p, moved_o = BASE + 0xE000, BASE + 0x10000
         for p in (PA, PB):
@@ -161,7 +171,7 @@ class TestFreshProfile(unittest.TestCase):
 
     def setUp(self):
         self.m = FakeMemory()  # mostly zeros, like real memory
-        self.fresh = Profile(1, 100, 0, 0, 0, tuple(OWNED), tuple(AMOUNTS), bytes(128),
+        self.fresh = Profile(1, 100, 0, 0, 0, tuple(OWNED), bytes(128),
                              struct.pack("<16I", *OWNED[:16]))
         self.oa, self.ob = BASE + 0x4000, BASE + 0xA000  # far enough apart not to overlap
         self.pa, self.pb = self.oa - 0x10A8, self.ob - 0x10A8
@@ -187,7 +197,7 @@ class TestJustStartedProfile(unittest.TestCase):
     """Level 1, no xp, no cash: the points pattern is nearly all zeros and turns up elsewhere too."""
 
     def test_look_alike_inside_an_amount_list_is_not_written(self):
-        fresh = Profile(1, 0, 0, 0, 0, tuple(OWNED), tuple(AMOUNTS), bytes(128), struct.pack("<16I", *OWNED[:16]))
+        fresh = Profile(1, 0, 0, 0, 0, tuple(OWNED), bytes(128), struct.pack("<16I", *OWNED[:16]))
         m = FakeMemory()
         a, b = BASE + 0x3000, BASE + 0xA000  # within one window of each other
         for o in (a, b):
@@ -209,8 +219,19 @@ class TestRefusesWeakMatches(unittest.TestCase):
             m.put_points(o - 0x10A8) if o - 0x10A8 >= BASE else None
         ram = ProfileRam(m, profile)
         before = bytes(m.buf)
-        with self.assertRaises(NotFound):
+        with self.assertRaisesRegex(NotFound, "inventory fingerprint matches"):
             ram.add_cash(1)
+        self.assertEqual(bytes(m.buf), before)
+
+    def test_too_many_points_blocks(self):
+        from ..game.ram import MAX_COPIES, NotFound
+        m = FakeMemory()
+        m.put_inventory(OA)
+        for i in range(MAX_COPIES + 1):
+            m.put_points(OA - 0x1000 - 0x100 * (i + 1))
+        before = bytes(m.buf)
+        with self.assertRaisesRegex(NotFound, "points block matches"):
+            ProfileRam(m, profile).add_cash(1)
         self.assertEqual(bytes(m.buf), before)
 
     def test_blank_inventory_fingerprint(self):

@@ -214,6 +214,17 @@ def connect_run(ctx, seed: str, slot: str) -> None:
         _say(ctx, "New run: close the game and type /startrun BEFORE you pick New Game.")
 
 
+def restart_after_new_game(ctx, tk, ram: ProfileRam, level: int) -> None:
+    """New Game picked again during the run: all its starter gear is back, also what is still locked."""
+    run, starter = tk.run, set(tk.run.starter)
+    if not run.starter_wiped or level > NEW_GAME_MAX_LEVEL or not starter <= {h for h, _ in ram.owned()}:
+        return
+    if starter <= {h for n in tk.names[:run.applied_index] for h in _hashes(n, tk.slot)}:
+        return  # all of it was given as items, so having it proves nothing
+    run.give_all_again()
+    _say(ctx, "New Game was picked again: your items are given again.")
+
+
 def wipe_starter(ctx, tk, ram: ProfileRam, level: int) -> None:
     """Take out the guns, ammo and scopes New Game hands out, before the first grant."""
     run = tk.run
@@ -224,9 +235,10 @@ def wipe_starter(ctx, tk, ram: ProfileRam, level: int) -> None:
             tk.core.wipe_warned = True
             _say(ctx, f"This profile is level {level}, not a new game: its gear was left alone.")
         return
-    for h, _ in ram.owned():
-        if _gear(DATA.by_hash(h)):
-            ram.remove_item(h)
+    starter = [h for h, _ in ram.owned() if _gear(DATA.by_hash(h))]
+    run.starter = run.starter or starter  # a wipe that was cut short finds only the rest
+    for h in starter:
+        ram.remove_item(h)
     run.starter_wiped, run.applied_at = True, time.time()
     run.save(tk.path)
     _say(ctx, "Starter guns, ammo and scopes removed.")
@@ -246,6 +258,7 @@ def _apply_items(ctx, tk, granted: Granted, level: int) -> None:
     run, core = tk.run, tk.core
     ram = core.ram
     try:
+        restart_after_new_game(ctx, tk, ram, level)
         wipe_starter(ctx, tk, ram, level)
         _give_back_missing(tk, ram)
         for i in range(run.applied_index, len(tk.names)):

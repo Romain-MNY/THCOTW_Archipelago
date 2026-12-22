@@ -75,7 +75,7 @@ class TestSnapshots(TickTest):
 
         async def late(msgs):
             await send(msgs)
-            if len(ctx.items_received) == 4:
+            if len(ctx.items_received) == len(gear()):
                 ctx.items_received.append(NetworkItem(IDS[gun.name], -2, 1, 0))
         ctx.send_msgs = late
         for _ in range(3):
@@ -116,7 +116,7 @@ class TestSnapshots(TickTest):
 
 
 def entry(ts):
-    return LogEntry(1, 1, ts, 0.0, 0)
+    return LogEntry(1, 1, ts)
 
 
 class TestWhichProfile(unittest.TestCase):
@@ -315,6 +315,13 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(commands.read_loginusers(vdf),
                          {"76561190000001111": 'Romain "R" M', "76561190000002222": "Élise"})
         self.assertEqual(commands.read_loginusers(vdf + "_missing"), {})
+
+    def test_force_backs_up_a_new_game_profile(self, _):
+        self.play(self.a)
+        self.assertIn("add the word force", commands.start(self.ctx, "1111"))
+        self.assertEqual(self.ctx.run.backup_dir, "")
+        self.assertIn("Backed up", commands.start(self.ctx, "1111", "force"))
+        self.assertEqual(self.level(self.ctx.run.backup_dir), 1)
 
     def test_end_restores_the_account_that_was_backed_up(self, _):
         commands.start(self.ctx, "1111")

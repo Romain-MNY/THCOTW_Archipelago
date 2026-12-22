@@ -14,7 +14,7 @@ from ..client import state
 
 
 class TestLaunch(unittest.TestCase):
-    def launch(self, *args, typed=(), slot_data=None, items=()):
+    def launch(self, *args, typed=(), slot_data=None, items=(), pid=None):
         """Run the client until the fake server has sent Connected and the commands were typed."""
         shown = []
 
@@ -41,7 +41,7 @@ class TestLaunch(unittest.TestCase):
                 mock.patch.object(Utils, "persistent_store"), \
                 mock.patch.object(Utils, "init_logging") as self.logging, \
                 mock.patch.object(cl.commands, "save_dirs", return_value=[]), \
-                mock.patch.object(cl, "find_pid", return_value=None):
+                mock.patch.object(cl, "find_pid", return_value=pid):
             cl.launch(*args)
             self.active_folder = os.listdir(os.path.join(d, "COTW_AP"))
         return shown
@@ -61,6 +61,17 @@ class TestLaunch(unittest.TestCase):
         self.assertIn("Clean kills: 0", status)
         self.assertIn("save folder not found", start)
         self.assertIn("No run to end", end)
+
+    def test_sp_confirms_this_game_and_its_ports(self):
+        with mock.patch.object(cl, "udp_ports", return_value=frozenset({7777, 5000})):
+            said, = self.launch(typed=["/sp"], pid=4242)
+        self.assertIn("Single-player confirmed", said)
+        self.assertEqual((self.ctx.run.sp_confirmed_pid, self.ctx.run.sp_ports), (4242, [5000, 7777]))
+
+    def test_sp_without_the_game_confirms_nothing(self):
+        said, = self.launch(typed=["/sp"])
+        self.assertIn("Game not running", said)
+        self.assertIsNone(self.ctx.run.sp_confirmed_pid)
 
     def test_connecting_names_the_starting_reserve_and_gear(self):
         kit = ["Reserve: Emerald Coast Australia", "Zagan Varminter .22-250 + Ammo", "Tent"]

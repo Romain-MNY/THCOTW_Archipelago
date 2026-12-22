@@ -74,6 +74,19 @@ class TestRunGuard(unittest.TestCase):
             paths.add(os.path.realpath(path))
         self.assertEqual(len(paths), 8)
 
+    def test_seed_names_stay_inside_the_client_folder(self):
+        """The seed name comes from the server."""
+        for seed in ("..\\..\\out", "../../out", "a/b", "x:y?", "C:\\out", ".."):
+            path, run, _ = state.open_run(seed, "Hunter")
+            run.begin("C:/save", "b", [37, 1], 5)
+            run.save(path)
+            self.assertEqual(os.path.dirname(os.path.dirname(os.path.realpath(path))),
+                             os.path.realpath(state.state_root()), seed)
+            self.assertEqual(state.active_run(), path, seed)
+            self.assertEqual(state.load(path).seed, seed)
+            run.end()
+            run.save(path)
+
     def test_normal_names_keep_their_folder(self):
         self.assertEqual(os.path.basename(os.path.dirname(state.state_path("111", "Hunter_2 b"))), "111_Hunter_2 b")
 

@@ -36,22 +36,21 @@ class TestModel(unittest.TestCase):
         d = save_dir("trophy_noscope_adf")
         try:
             last, _ = read_harvests(d)
-            self.assertEqual(last.shots, (Shot(1114073058, 1763087831, 0, last.shots[0].distance),))
+            self.assertEqual(last.shots, (Shot(1114073058, 1763087831, 0),))
         finally:
             shutil.rmtree(d)
 
     def test_hunting_log_newest_first(self):
         log = read_hunting_log(self.dir)
         self.assertIsInstance(log[0], LogEntry)
-        self.assertEqual((log[0].species_hash, log[0].region_hash, log[0].timestamp, log[0].medal_rank),
-                         (2731264150, 2947824762, 1797801030, 3))
+        self.assertEqual((log[0].species_hash, log[0].region_hash, log[0].timestamp),
+                         (2731264150, 2947824762, 1797801030))
         self.assertEqual(log[1].timestamp, 1797800897)
 
     def test_profile(self):
         p = read_profile(self.dir)
         self.assertEqual((p.level, p.xp, p.skill_points, p.perk_points, p.cash), (37, 133948, 0, 1, 129940))
         self.assertEqual(len(p.owned), 1024)
-        self.assertEqual(len(p.amounts), 1024)
         self.assertEqual(len(p.spent_fingerprint), 128)
         self.assertEqual(len(p.owned_fingerprint), 64)
 

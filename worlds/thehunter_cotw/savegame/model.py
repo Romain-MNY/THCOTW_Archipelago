@@ -17,7 +17,6 @@ class Shot:
     weapon: int
     ammo: int
     scope: int
-    distance: float
 
 
 @dataclass(frozen=True)
@@ -26,7 +25,6 @@ class Harvest:
     reserve_id: int
     harvested_at: int
     score_rank: int
-    trophy_score: float
     integrity: int
     shots: tuple
 
@@ -36,8 +34,6 @@ class LogEntry:
     species_hash: int
     region_hash: int
     timestamp: int
-    medal_rank: int
-    score: float
 
 
 @dataclass(frozen=True)
@@ -48,7 +44,6 @@ class Profile:
     perk_points: int
     cash: int
     owned: tuple
-    amounts: tuple
     spent_fingerprint: bytes
     owned_fingerprint: bytes
 
@@ -72,10 +67,9 @@ def _find(node, key):
 def _harvest(h: dict) -> Optional[Harvest]:
     if not h or not h.get("HarvestedAt"):
         return None
-    shots = tuple(Shot(s["WeaponHash"], s["AmmoHash"], s["ScopeHash"], s["ShotDistance"])
-                  for s in h["ProjectileHitInfo"])
+    shots = tuple(Shot(s["WeaponHash"], s["AmmoHash"], s["ScopeHash"]) for s in h["ProjectileHitInfo"])
     return Harvest(h["Type"], h["HarvestReserve"], h["HarvestedAt"], h["ScoreRank"],
-                   h["TrophyScore"], h["IntegrityCheckResult"], shots)
+                   h["IntegrityCheckResult"], shots)
 
 
 def read_harvests(save_dir: str):
@@ -87,7 +81,7 @@ def read_harvests(save_dir: str):
 
 def read_hunting_log(save_dir: str) -> list:
     root = parse_adf(read_save(os.path.join(save_dir, LOG_FILE))).root
-    entries = [LogEntry(e["SpeciesName"], e["RegionName"], e["Timestamp"], e["TrophyScore"], e["Score"])
+    entries = [LogEntry(e["SpeciesName"], e["RegionName"], e["Timestamp"])
                for e in _find(root, "HarvestHistory") or []]
     return sorted(entries, key=lambda e: e.timestamp, reverse=True)
 
@@ -97,7 +91,7 @@ def read_profile(save_dir: str) -> Profile:
     spent = struct.pack("<16I", *r["SkillPointsSpent"]) + struct.pack("<16I", *r["PerkPointsSpent"])
     owned = tuple(r["EquipmentOwned"])
     return Profile(r["Level"], r["Xp"], r["SkillPoints"], r["PerkPoints"], r["Cash"],
-                   owned, tuple(r["EquipmentAmount"]), spent, struct.pack("<16I", *owned[:16]))
+                   owned, spent, struct.pack("<16I", *owned[:16]))
 
 
 def claimed_icons(save_dir: str, reserve_id: int) -> Set[int]:

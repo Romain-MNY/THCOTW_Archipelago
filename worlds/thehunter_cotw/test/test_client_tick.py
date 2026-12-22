@@ -8,12 +8,12 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest import mock
 
-from NetUtils import NetworkItem
+from NetUtils import ClientStatus, NetworkItem
 
 from ..client import client as cl
 from ..client.state import RunState, load
 from ..game.ram import ProfileRam
-from ..items import item_hashes, item_table
+from ..items import bundle_item, item_hashes, item_table
 from ..locations import location_table
 from ..savegame.savefile import SaveBusy
 from .fixtures import fixture
@@ -29,8 +29,7 @@ WEAPON_KILLS = {i for n, i in LOCS.items() if n.startswith("Weapon Kill: ")}
 
 def gear():
     return [f"Reserve: {DATA.reserves[DATA.reserve_by_id(16)].name}",
-            DATA.weapons["equipment_weapon_sa_rifle_ar15_300_01"].name,
-            DATA.ammo["equipment_ammo_300wby_pt_01"].name,
+            bundle_item(DATA, "equipment_weapon_sa_rifle_ar15_300_01"),
             DATA.scopes["equipment_sight_rifle_scope_8-16x_50mm_01"].name]
 
 
@@ -149,8 +148,62 @@ class TestKills(TickTest):
         self.assertEqual(ctx.sent, [])
 
 
+class TestGoal(TickTest):
+    WON = {"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}
+
+    def play(self, amount):
+        """One clean bronze croc, seen in two ticks."""
+        ctx = FakeCtx(self.tmp.name, gear())
+        ctx.slot_data["goal_amount"] = amount
+        self.tick(ctx, sp=False)
+        self.tick(ctx, sp=False)
+        return ctx
+
+    def test_reaching_the_goal_wins_once(self):
+        self.assertEqual(self.play(1).sent.count(self.WON), 1)
+
+    def test_one_short_is_no_win(self):
+        self.assertNotIn(self.WON, self.play(2).sent)
+
+    def test_trophy_checks_count_that_medal_or_better(self):
+        sent = self.checks(self.play(15))
+        self.assertEqual([n for n, i in LOCS.items() if " Trophies: " in n and i in sent], ["Bronze Trophies: 1"])
+
+    def test_milestones(self):
+        run = RunState.new("seed", "slot", 1, "")
+        run.clean_kills = [["a", 1]] * 4 + [["b", 0]]  # four golds and a diamond
+        names, won = cl.medal_and_goal(run, {"goal": "gold_trophies", "goal_amount": 5})
+        self.assertEqual(names, [f"{m} Trophies: {n}" for m in ("Bronze", "Silver", "Gold") for n in (1, 5)]
+                         + ["Diamond Trophies: 1"])
+        self.assertTrue(won)
+        self.assertFalse(cl.medal_and_goal(run, {"goal": "gold_trophies", "goal_amount": 6})[1])
+
+
 class TestItems(TickTest):
     ITEMS = ["Cash", "Skill Point", "Cash"]
+
+    def test_points(self):
+        skill, perk = PA - 12, PA - 8
+        before = self.mem.u32(skill), self.mem.u32(perk)
+        self.tick(FakeCtx(self.tmp.name, ["Skill Point", "Perk Point", "Perk Point"]))
+        self.assertEqual((self.mem.u32(skill), self.mem.u32(perk)), (before[0] + 1, before[1] + 2))
+
+    def test_client_killed_between_two_items(self):
+        """Each given item is on disk before the next one, or a restart would give it twice."""
+        ctx, real, given = FakeCtx(self.tmp.name, self.ITEMS), cl.apply_one, []
+
+        def dies(ram, name, slot):
+            if given:
+                raise KeyboardInterrupt
+            given.append(name)
+            return real(ram, name, slot)
+        granted = cl.granted_from([])
+        with mock.patch.object(cl, "apply_one", dies), self.assertRaises(KeyboardInterrupt):
+            tk = SimpleNamespace(run=ctx.run, path=ctx.state_path, slot=ctx.slot_data, names=self.ITEMS,
+                                 core=SimpleNamespace(ram=ProfileRam(self.mem, profile), last_owned=None,
+                                                      wipe_warned=True))
+            cl._apply_items(ctx, tk, granted, 37)
+        self.assertEqual(load(ctx.state_path).applied_index, 1)
 
     def test_applied_once_across_restart(self):
         ctx = FakeCtx(self.tmp.name, self.ITEMS)
@@ -329,6 +382,13 @@ class TestStarterGear(TickTest):
         self.assertEqual(self.cash(), before)
         self.assertTrue(load(ctx.state_path).starter_wiped)
 
+    def test_the_wipe_is_on_disk_before_the_first_item(self):
+        """Else a restart would wipe the run's own guns."""
+        ctx, seen = FakeCtx(self.tmp.name, ["Cash"]), []
+        with mock.patch.object(cl, "apply_one", lambda *a: seen.append(load(ctx.state_path).starter_wiped)):
+            self.tick(ctx)
+        self.assertEqual(seen, [True])
+
     def test_start_gun_comes_with_two_boxes(self):
         gun, ammo = DATA.weapons[STARTER[0]], DATA.ammo[STARTER[1]]
         ctx = FakeCtx(self.tmp.name, [gun.name, ammo.name])
@@ -362,6 +422,43 @@ class TestStarterGear(TickTest):
         ProfileRam(self.mem, lambda: profile(self.now())).remove_item(tent)  # placed on the map
         self.tick(ctx)
         self.assertNotIn(tent, self.owned())
+
+    def stored(self):
+        """What is in storage, also after the points changed (owned() finds only a fresh profile)."""
+        amounts = struct.unpack_from("<1024I", self.mem.buf, OA + 4096 - BASE)
+        return {h: n for h, n in zip(self.now(), amounts) if h}
+
+    def new_game_again(self):
+        """The player picks New Game a second time: same game window, storage back to the starter gear."""
+        old = self.mem
+        self.start([OTHER] + self.gear)
+        old.buf[:] = self.mem.buf  # the client still reads the same process
+        self.mem = old
+
+    def test_new_game_picked_again_gives_everything_again(self):
+        gun = DATA.weapons[STARTER[0]]  # one New Game hands out itself: having it proves nothing
+        items = [bundle_item(DATA, STARTER[0]), "Cash", "Skill Point"]
+        ctx = FakeCtx(self.tmp.name, items)
+        ctx.slot_data["start_kit"] = items[:1]
+        self.tick(ctx)
+        first, points = self.stored(), bytes(self.mem.buf[PA - 20 - BASE:PA + 132 - BASE])
+        self.assertIn(gun.hash, first)
+        self.new_game_again()
+        for _ in range(2):  # and only once
+            self.tick(ctx)
+            self.assertEqual(self.stored(), first)
+            self.assertEqual(bytes(self.mem.buf[PA - 20 - BASE:PA + 132 - BASE]), points)
+        self.assertEqual([m for m in ctx.logs if "refunded" in m], [])
+        self.assertTrue(any("New Game was picked again" in m for m in ctx.logs))
+
+    def test_buying_one_starter_gun_is_not_a_new_game(self):
+        ctx = FakeCtx(self.tmp.name, ["Cash"])
+        self.tick(ctx)
+        before = self.cash()
+        ctx._cotw.ram.add_item(self.gear[0], 1)
+        self.tick(ctx)
+        self.assertEqual(self.cash(), before + DATA.weapons[STARTER[0]].price)
+        self.assertEqual(self.stored(), {OTHER: 1})
 
     def test_later_ammo_is_one_box(self):
         ammo = DATA.ammo[STARTER[1]]

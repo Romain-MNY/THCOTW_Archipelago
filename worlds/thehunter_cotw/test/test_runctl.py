@@ -151,6 +151,34 @@ class TestRunCtl(unittest.TestCase):
         self.assertEqual(len(copies), 2)
         self.assertTrue(any(runctl.is_fresh(c) for c in copies))  # the run's own save survived
 
+    def bad_copy_to(self, prefix):
+        """Every copy into a folder that starts with `prefix` ends up with one changed file."""
+        real = shutil.copytree
+
+        def copy(src, dst, *a, **kw):
+            out = real(src, dst, *a, **kw)
+            if dst.startswith(prefix) and os.path.exists(os.path.join(dst, "hunting_log_adf")):
+                with open(os.path.join(dst, "hunting_log_adf"), "r+b") as f:
+                    f.write(b"BAD!")
+            return out
+        return mock.patch.object(runctl.shutil, "copytree", copy)
+
+    def test_a_bad_backup_starts_no_run(self, _):
+        with self.bad_copy_to(self.state), self.assertRaisesRegex(OSError, "backup does not match"):
+            runctl.start_run(self.save, self.state)
+
+    def test_a_bad_copy_of_the_ap_save_changes_nothing(self, _):
+        b = runctl.start_run(self.save, self.state)
+        self.new_game()
+        with self.bad_copy_to(self.state), self.assertRaisesRegex(OSError, "nothing was changed"):
+            runctl.end_run(self.save, b)
+        self.assertTrue(runctl.is_fresh(self.save))
+
+    def test_a_bad_restore_is_reported(self, _):
+        b = runctl.start_run(self.save, self.state)
+        with self.bad_copy_to(self.save), self.assertRaisesRegex(OSError, "restore does not match"):
+            runctl.end_run(self.save, b)
+
     def test_a_damaged_backup_deletes_nothing(self, _):
         b = runctl.start_run(self.save, self.state)
         os.remove(os.path.join(b, "thp_player_profile_adf"))

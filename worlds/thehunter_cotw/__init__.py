@@ -40,7 +40,6 @@ class COTWWorld(World):
     web = COTWWeb()
     options_dataclass = COTWOptions
     options: COTWOptions
-    topology_present = False
     item_name_to_id = item_table(DATA)
     location_name_to_id = location_table(DATA)
 

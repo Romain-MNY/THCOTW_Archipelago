@@ -1,7 +1,10 @@
+import unittest
+
 from BaseClasses import CollectionState
 from test.bases import WorldTestBase
 
 from ..data.gamedata import load_gamedata
+from ..items import bundle_item, item_hashes
 
 DATA = load_gamedata()
 
@@ -134,6 +137,18 @@ class TestReserveGun(DlcBase):
         tracer = {a.hash for a in d.ammo.values() if a.dlc != "base"}
         hashes = self.world.fill_slot_data()["item_hash"]
         self.assertFalse([n for n, hs in hashes.items() if tracer & set(hs)])
+
+
+class TestOwnedAmmo(unittest.TestCase):
+    def test_a_gun_brings_only_ammo_the_player_owns(self):
+        """Some base game guns also fit ammo from a pack."""
+        gun, extra = next((g, k) for k, a in DATA.ammo.items() if a.dlc != "base" for g in sorted(a.weapons)
+                          if any(b.dlc == "base" and g in b.weapons for b in DATA.ammo.values()))
+        owned = {k for k, a in DATA.ammo.items() if a.dlc == "base"}
+        hashes = item_hashes(DATA, owned)[bundle_item(DATA, gun)]
+        self.assertEqual(set(hashes), {DATA.weapons[gun].hash} | {a.hash for k, a in DATA.ammo.items()
+                                                                  if k in owned and gun in a.weapons})
+        self.assertNotIn(DATA.ammo[extra].hash, hashes)
 
 
 class TentCase(COTWTestBase):
