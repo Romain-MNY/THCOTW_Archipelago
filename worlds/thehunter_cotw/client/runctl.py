@@ -88,9 +88,11 @@ def end_run(save_dir: str, backup_dir: str) -> str:
         raise OSError(f"copy of the AP save does not match, so nothing was changed: {ap_copy}")
     keep = set(os.listdir(backup_dir))
     for name in os.listdir(save_dir):
-        if name not in keep:
-            path = os.path.join(save_dir, name)
-            shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+        path = os.path.join(save_dir, name)
+        if os.path.isdir(path):  # always: the run can have added files inside it
+            shutil.rmtree(path)
+        elif name not in keep:
+            os.remove(path)
     shutil.copytree(backup_dir, save_dir, dirs_exist_ok=True)
     if not _same_tree(save_dir, backup_dir):
         raise OSError("restore does not match the backup")

@@ -27,14 +27,14 @@ def bundle_item(data: GameData, weapon: str) -> str:
 def item_table(data: GameData) -> Dict[str, int]:
     """Every item and its ID. New seeds have no guns or ammo on their own; seeds up to v0.1.3 can, so they keep their IDs."""
     t: Dict[str, int] = {}
-    for i, k in enumerate(sorted(data.reserves)):
+    for i, k in enumerate(data.ids["reserve"]):
         t[reserve_item(data, k)] = BASE_ID + BLOCK["reserve"] + i
-    for i, k in enumerate(sorted(data.weapons)):
+    for i, k in enumerate(data.ids["weapon"]):
         t[data.weapons[k].name] = BASE_ID + BLOCK["weapon"] + i
         t[bundle_item(data, k)] = BASE_ID + BLOCK["bundle"] + i
-    for i, k in enumerate(sorted(data.ammo)):
+    for i, k in enumerate(data.ids["ammo"]):
         t[data.ammo[k].name] = BASE_ID + BLOCK["ammo"] + i
-    for i, k in enumerate(sorted(data.scopes)):
+    for i, k in enumerate(data.ids["scope"]):
         t[data.scopes[k].name] = BASE_ID + BLOCK["scope"] + i
     for i, n in enumerate(FILLER):
         t[n] = BASE_ID + BLOCK["filler"] + i

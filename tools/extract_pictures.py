@@ -3,7 +3,7 @@
 Writes data/pictures.json: table -> game key -> hash of the picture's path in the game archives. No picture is copied.
 usage: python tools/extract_pictures.py
 
-Sources (see docs/findings.md):
+Sources:
   guns, scopes        settings/hp_settings/equipment_data.bin (RTPC): property 0x31E9A4E0 of the item's node
   species             settings/hp_settings/codex_data.bin: textures/ui/wildlife/codex_<name>.ddsc
   reserves            settings/hp_settings/reserve_<id>.bin: textures/ui/select_reserve_image/...

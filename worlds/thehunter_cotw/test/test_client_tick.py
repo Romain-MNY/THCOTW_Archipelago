@@ -202,6 +202,27 @@ class TestOffLoop(TickTest):
         self.assertIsNot(threads[0], threading.main_thread())
 
 
+class TestProfileNotInMemoryYet(TickTest):
+    def test_the_game_is_opened_once_however_often_it_is_searched(self):
+        """Each opening takes a Windows handle that nobody gives back."""
+        opened, mem = [], FakeMemory()
+
+        def factory(pid, save):
+            opened.append(pid)
+            return ProfileRam(mem, profile)
+        ctx = FakeCtx(self.tmp.name, ["Cash"])
+
+        def tick():
+            asyncio.run(cl.tick(ctx, self.save, game_pid=lambda: 4242, ports=lambda pid: frozenset(), ram_factory=factory))
+        for _ in range(3):
+            tick()
+        self.assertEqual((opened, ctx.run.applied_index), ([4242], 0))
+        mem.buf[:] = self.mem.buf  # the profile is loaded now
+        tick()
+        self.assertEqual((opened, ctx.run.applied_index), ([4242], 1))
+        self.assertEqual(mem.u32(PA + 128), 129940 + 5000)
+
+
 class TestLookingForTheGame(TickTest):
     """Asking Windows for the game takes about 100 ms: the window must stay alive meanwhile."""
 

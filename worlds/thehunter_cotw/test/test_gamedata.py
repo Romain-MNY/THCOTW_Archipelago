@@ -48,18 +48,17 @@ class TestGameData(unittest.TestCase):
         self.assertNotIn(5, {r.reserve_id for r in self.d.reserves.values()})
 
     def test_hirschfelden_towers(self):
-        self.assertEqual(self.d.reserves[self.d.reserve_by_id(0)].towers, 18)
         self.assertEqual(sum(1 for t in self.d.towers.values() if t.reserve == self.d.reserve_by_id(0)), 18)
 
 
 class TestTowerData(unittest.TestCase):
     def test_one_check_per_real_tower_in_every_reserve(self):
         d = load_gamedata()
-        for k, r in d.reserves.items():
+        for k in d.reserves:
             n = sum(t.reserve == k for t in d.towers.values())
-            self.assertEqual((n, r.towers), (len(d.tower_icons[k]),) * 2, k)
+            self.assertEqual(n, len(d.tower_icons[k]), k)
             self.assertGreater(n, 0, k)
-        self.assertEqual(d.reserves["layton_lake_district"].towers, 16)
+        self.assertEqual(len(d.tower_icons["layton_lake_district"]), 16)
 
 
 class TestPictures(unittest.TestCase):

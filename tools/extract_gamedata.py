@@ -1,9 +1,10 @@
 """Dev-only: build the world's data JSON tables from the game archives.
 
 Needs deca (kk49, GPL-3.0) on sys.path; deca is never shipped.
-usage: COTW_SCRATCH=<dir with ammotunec.json> python tools/extract_gamedata.py <deca_python_dir>
+usage: python tools/scan_ammo.py <deca_python_dir> <ammo.json>
+       python tools/extract_gamedata.py <deca_python_dir> <ammo.json>
 
-Sources (see docs/findings.md):
+Sources:
   species classes   global/global_animal_types.bl (AAF > SARC > .blo RTPC), props name 0xD31AB684, class 0x27808D4A, id 0x19B8918C
   reserves          settings/hp_settings/reserve_<n>.bin (RTPC): name loc 0xbee1461f, dlc 0x10509d4e, species ids 0x19B8918C
   regions, towers   settings/hp_settings/codex_data.bin (XLSBook) sheet Regions; settings/lookout_linked_pois.linked_pois
@@ -13,17 +14,14 @@ Hashes: item hash = hash32(key); species harvest hash = hash32(species key);
 log species hash = hash32(codex animal_name key); log region hash = hash32(codex region name key).
 """
 import collections
-import importlib
 import io
 import json
 import os
 import sys
-import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "worlds", "thehunter_cotw", "data")
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "worlds"))
 
 TROPHY_LODGES = {5, 7, 15}
 EQUIP_GROUPS = {"ammo": 0x1F3F2B00, "weapons": 0xC04B7961, "scopes": 0x71B61A34}
@@ -33,9 +31,9 @@ P_CLASS, P_SPECIES_ID = 0x27808D4A, 0x19B8918C
 P_RES_LOC, P_RES_DLC = 0xBEE1461F, 0x10509D4E
 AMMO_WEAPONS_NODE, AMMO_WEAPON_KEY = 0x77C2B3BA, 0x36642277
 BASE_DLC = "1413277686"
-STRING_TABLE = 0xB8D20A3C  # path unknown; found by content scan (docs/findings.md)
+STRING_TABLE = 0xB8D20A3C  # path unknown; found by content scan
 P_NAME_LOC = 0x94142E13
-# Joke entries (the haggis is a plate of food): no reserve, so no check. Kept in the table: check ids go by position.
+# Joke entries (the haggis is a plate of food): no reserve, so no check. Kept in the table: it has an ID in ids.json.
 NOT_HUNTABLE = {"wild_haggis"}
 # codex animal_name keys that do not follow animal_<key without underscores>_name
 LOG_KEY_OVERRIDES = {
@@ -63,17 +61,9 @@ def walk(node, fn, depth=0):
         walk(c, fn, depth + 1)
 
 
-def adf_parser():
-    """The world's ADF parser, without its package __init__ (that one needs Archipelago)."""
-    pkg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "worlds", "thehunter_cotw")
-    for name, path in (("cotw", pkg), ("cotw.savegame", os.path.join(pkg, "savegame"))):
-        mod = types.ModuleType(name)
-        mod.__path__ = [path]
-        sys.modules[name] = mod
-    return importlib.import_module("cotw.savegame.adf").parse_adf
-
-
-def main(deca_dir):
+def main(deca_dir, ammo_file):
+    with open(ammo_file, encoding="utf-8") as f:  # first: without it every ammo, then every gun, would be left out
+        ammotune = json.load(f)
     sys.path.insert(0, deca_dir)
     from deca.ff_aaf import extract_aaf
     from deca.ff_rtpc import rtpc_from_binary
@@ -84,7 +74,7 @@ def main(deca_dir):
     import xlsbook
 
     idx = arc.index()
-    parse_adf = adf_parser()
+    parse_adf = xlsbook.parse_adf
 
     # English string table (ADF; Languages[].SortedPairs {Hash=hash32(key), TextOffset} into Text)
     import array
@@ -162,7 +152,6 @@ def main(deca_dir):
             "reserve_id": n,
             "region_hashes": sorted(h(r[1]) for r in rows if isinstance(r[1], str)),
             "dlc": "base" if dec(rp[P_RES_DLC]) == BASE_DLC else key,
-            "towers": len(tower_icons.get(n, ())),
         }
         for i in ids:
             if i in by_id:
@@ -183,8 +172,6 @@ def main(deca_dir):
     # --- equipment --------------------------------------------------------
     eroot = rtpc(arc.read(idx, h("settings/hp_settings/equipment_data.bin"))).root_node
     equipment = {k: {} for k in EQUIP_GROUPS}
-    ammotune = json.load(open(os.path.join(os.environ["COTW_SCRATCH"], "ammotunec.json"))) \
-        if os.environ.get("COTW_SCRATCH") else {}
 
     def ammo_classes(key):
         raw = ammotune.get(key)
@@ -201,7 +188,7 @@ def main(deca_dir):
             if P_KEY not in pm:
                 continue
             key = dec(pm[P_KEY])
-            e = {"name": names.get(dec(pm.get(P_NAME_LOC, "")) or key, dec(pm.get(P_NAME, key))), "hash": h(key), "dlc": "base", "price": pm.get(P_PRICE, 0),
+            e = {"name": names.get(dec(pm.get(P_NAME_LOC, "")) or key, dec(pm.get(P_NAME, key))), "hash": h(key), "price": pm.get(P_PRICE, 0),
                  "hidden": bool(pm.get(P_HIDDEN, 0))}
             if group == "ammo":
                 wl = next((c for c in item.child_table if c.name_hash == AMMO_WEAPONS_NODE), None)
@@ -224,11 +211,20 @@ def main(deca_dir):
     dump("species.json", {"species": species})
     dump("reserves.json", {"reserves": reserves})
     dump("equipment.json", equipment)
-    dump("tower_icons.json", {"tower_icons": {rk: sorted(tower_icons[rv["reserve_id"]])
-                                              for rk, rv in reserves.items()}})
+    icons = {rk: sorted(tower_icons[rv["reserve_id"]]) for rk, rv in reserves.items()}
+    dump("tower_icons.json", {"tower_icons": icons})
+    towers = [f"{r}_{n}" for r, found in icons.items() for n in range(1, len(found) + 1)]
+
+    # --- item and check IDs: an entry's place in its list. Old entries never move, new ones go last.
+    with open(os.path.join(OUT, "ids.json"), encoding="utf-8") as f:
+        ids = json.load(f)
+    for kind, table in (("reserve", reserves), ("weapon", equipment["weapons"]), ("ammo", equipment["ammo"]),
+                        ("scope", equipment["scopes"]), ("species", species), ("tower", towers)):
+        ids[kind] += sorted(set(table) - set(ids[kind]))
+    dump("ids.json", ids)
     print(len(species), "species", len(reserves), "reserves",
-          {k: len(v) for k, v in equipment.items()}, sum(rv["towers"] for rv in reserves.values()), "towers")
+          {k: len(v) for k, v in equipment.items()}, len(towers), "towers")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

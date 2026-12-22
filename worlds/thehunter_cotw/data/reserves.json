@@ -18,8 +18,7 @@
     3610640139,
     3675609473
    ],
-   "reserve_id": 3,
-   "towers": 9
+   "reserve_id": 3
   },
   "alberta": {
    "dlc": "alberta",
@@ -41,8 +40,7 @@
     3714166117,
     4130581315
    ],
-   "reserve_id": 19,
-   "towers": 19
+   "reserve_id": 19
   },
   "australia": {
    "dlc": "australia",
@@ -64,8 +62,7 @@
     4068156532,
     4184471723
    ],
-   "reserve_id": 16,
-   "towers": 11
+   "reserve_id": 16
   },
   "delta": {
    "dlc": "delta",
@@ -88,8 +85,7 @@
     3741375129,
     4075812332
    ],
-   "reserve_id": 12,
-   "towers": 11
+   "reserve_id": 12
   },
   "finland": {
    "dlc": "finland",
@@ -111,8 +107,7 @@
     3614158705,
     4052624961
    ],
-   "reserve_id": 13,
-   "towers": 13
+   "reserve_id": 13
   },
   "hirschfelden": {
    "dlc": "base",
@@ -134,8 +129,7 @@
     3439182876,
     3737285852
    ],
-   "reserve_id": 0,
-   "towers": 18
+   "reserve_id": 0
   },
   "iberia": {
    "dlc": "iberia",
@@ -156,8 +150,7 @@
     3873262768,
     4136789162
    ],
-   "reserve_id": 8,
-   "towers": 12
+   "reserve_id": 8
   },
   "layton_lake_district": {
    "dlc": "base",
@@ -179,8 +172,7 @@
     3536308305,
     4129235163
    ],
-   "reserve_id": 1,
-   "towers": 16
+   "reserve_id": 1
   },
   "mexico": {
    "dlc": "mexico",
@@ -204,8 +196,7 @@
     3881087095,
     4163566908
    ],
-   "reserve_id": 11,
-   "towers": 11
+   "reserve_id": 11
   },
   "nepal": {
    "dlc": "nepal",
@@ -221,8 +212,7 @@
     4130853889,
     4225619025
    ],
-   "reserve_id": 17,
-   "towers": 16
+   "reserve_id": 17
   },
   "nh": {
    "dlc": "nh",
@@ -244,8 +234,7 @@
     3864692503,
     3995556351
    ],
-   "reserve_id": 14,
-   "towers": 13
+   "reserve_id": 14
   },
   "nz": {
    "dlc": "nz",
@@ -268,8 +257,7 @@
     3715191513,
     4109330549
    ],
-   "reserve_id": 10,
-   "towers": 13
+   "reserve_id": 10
   },
   "patagonia": {
    "dlc": "patagonia",
@@ -289,8 +277,7 @@
     3959252687,
     4253509448
    ],
-   "reserve_id": 4,
-   "towers": 9
+   "reserve_id": 4
   },
   "peru": {
    "dlc": "peru",
@@ -309,8 +296,7 @@
     4036675535,
     4180923854
    ],
-   "reserve_id": 21,
-   "towers": 11
+   "reserve_id": 21
   },
   "rockies": {
    "dlc": "rockies",
@@ -334,8 +320,7 @@
     3349301793,
     3511546374
    ],
-   "reserve_id": 9,
-   "towers": 10
+   "reserve_id": 9
   },
   "scotland": {
    "dlc": "scotland",
@@ -357,8 +342,7 @@
     3618063174,
     4059365629
    ],
-   "reserve_id": 20,
-   "towers": 8
+   "reserve_id": 20
   },
   "sh": {
    "dlc": "sh",
@@ -371,8 +355,7 @@
     2583633914,
     2781586668
    ],
-   "reserve_id": 18,
-   "towers": 1
+   "reserve_id": 18
   },
   "siberia": {
    "dlc": "siberia",
@@ -393,8 +376,7 @@
     4066550568,
     4229364314
    ],
-   "reserve_id": 2,
-   "towers": 9
+   "reserve_id": 2
   },
   "texas": {
    "dlc": "texas",
@@ -407,8 +389,7 @@
     3740812620,
     4227372666
    ],
-   "reserve_id": 22,
-   "towers": 15
+   "reserve_id": 22
   },
   "yukon": {
    "dlc": "yukon",
@@ -431,8 +412,7 @@
     4029789635,
     4078880185
    ],
-   "reserve_id": 6,
-   "towers": 11
+   "reserve_id": 6
   }
  }
 }

@@ -2,7 +2,7 @@
 import json
 import pkgutil
 from dataclasses import dataclass, field
-from typing import Dict, FrozenSet, Optional
+from typing import Dict, FrozenSet, List, Optional
 
 from .dlc import dlc_of
 
@@ -24,7 +24,6 @@ class Reserve:
     reserve_id: int
     region_hashes: FrozenSet[int]
     dlc: str
-    towers: int = 0
 
 
 @dataclass(frozen=True)
@@ -60,6 +59,7 @@ class GameData:
     scopes: Dict[str, Equip]
     towers: Dict[str, Tower] = field(default_factory=dict)
     tower_icons: Dict[str, FrozenSet[int]] = field(default_factory=dict)  # reserve key -> map icon ids
+    ids: Dict[str, List[str]] = field(default_factory=dict)  # kind -> game keys in item/check ID order: only ever add at the end
 
     def __post_init__(self):
         self._by_hash = {}
@@ -95,7 +95,7 @@ def load_gamedata() -> GameData:
     sp = {k: Species(k, v["name"], v["harvest_hash"], v.get("log_hash"), v["class"],
                      frozenset(v["reserves"]))
           for k, v in _load("species.json")["species"].items()}
-    rs = {k: Reserve(k, v["name"], v["reserve_id"], frozenset(v["region_hashes"]), v["dlc"], v.get("towers", 0))
+    rs = {k: Reserve(k, v["name"], v["reserve_id"], frozenset(v["region_hashes"]), v["dlc"])
           for k, v in _load("reserves.json")["reserves"].items()}
     eq = _load("equipment.json")
     weapons = {k: Equip(k, v["name"], v["hash"], dlc_of(v["name"]), v["price"]) for k, v in eq["weapons"].items()}
@@ -105,7 +105,7 @@ def load_gamedata() -> GameData:
     icons = {k: frozenset(v) for k, v in _load("tower_icons.json")["tower_icons"].items()}
     towers = {f"{r}_{n}": Tower(f"{r}_{n}", f"{rs[r].name} {n}", r)
               for r, ids in icons.items() for n in range(1, len(ids) + 1)}
-    return GameData(sp, rs, weapons, ammo, scopes, towers, icons)
+    return GameData(sp, rs, weapons, ammo, scopes, towers, icons, _load("ids.json"))
 
 
 def load_pictures() -> Dict[str, Dict[str, int]]:

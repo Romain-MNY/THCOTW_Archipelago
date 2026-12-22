@@ -12,7 +12,7 @@ from ..game.memory import Win32Memory, find_pid, udp_ports
 from ..game.ram import InventoryFull, NotFound, ProfileRam
 from ..game.shopguard import check_owned
 from ..game.tracker import KillTracker
-from ..items import FILLER, ammo_for, bundle_item, item_hashes, item_table, reserve_item
+from ..items import FILLER, GAME, ammo_for, bundle_item, item_hashes, item_table, reserve_item
 from ..locations import MEDALS, kill_location, location_table, medal_location, tower_location, weapon_location
 from ..savegame.model import PROFILE_FILE, LogEntry, Profile, claimed_icons, read_harvests, read_hunting_log, \
     read_profile
@@ -25,7 +25,6 @@ DATA = load_gamedata()
 ITEM_NAMES = {v: k for k, v in item_table(DATA).items()}
 LOC_IDS = location_table(DATA)
 HASHES = item_hashes(DATA)
-GAME = "theHunter Call of the Wild"
 POLL_SECONDS = 2.0
 
 # AP item name -> (kind, game key)
@@ -269,7 +268,6 @@ def _apply_items(ctx, tk, granted: Granted, level: int) -> None:
     except InventoryFull:
         _say(ctx, "Storage is full: free a slot and the item will be retried.")
     except NotFound:
-        core.ram = None
         _say(ctx, "Could not find your profile in game memory yet; retrying.")
 
 

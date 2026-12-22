@@ -2,15 +2,9 @@
 import ctypes
 import subprocess
 import sys
-from typing import FrozenSet, Iterable, Optional, Protocol, Tuple
+from typing import FrozenSet, Optional
 
 EXE = "theHunterCotW_F.exe"
-
-
-class MemoryBackend(Protocol):
-    def regions(self) -> Iterable[Tuple[int, int]]: ...
-    def read(self, addr: int, n: int) -> bytes: ...
-    def write(self, addr: int, data: bytes) -> None: ...
 
 
 def find_pid(exe: str = EXE) -> Optional[int]:
@@ -44,11 +38,6 @@ class Win32Memory:
         k32 = _kernel32()
         h = k32.OpenProcess(cls.PROCESS_ACCESS, False, pid)
         return cls(pid, h) if h else None
-
-    def close(self):
-        if self._h:
-            _kernel32().CloseHandle(self._h)
-            self._h = None
 
     def regions(self):
         k32, m, addr = _kernel32(), _MBI(), 0

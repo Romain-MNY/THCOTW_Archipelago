@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from ..client.state import RunState, load
 
@@ -22,6 +23,21 @@ class TestRunState(unittest.TestCase):
             s.save(p)
             items = list(range(8))
             self.assertEqual(items[load(p).applied_index:], [5, 6, 7])
+
+    def test_nothing_new_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "state.json")
+            s = RunState.new("seed1", "Hunter", run_start=10, backup_dir="b")
+            with mock.patch("os.replace", side_effect=os.replace) as write:
+                s.save(p)
+                s.save(p)
+                self.assertEqual(write.call_count, 1)
+                s.applied_index = 1
+                s.save(p)
+                self.assertEqual(write.call_count, 2)
+                s.save(os.path.join(d, "other.json"))
+                self.assertEqual(write.call_count, 3)
+            self.assertEqual(load(p), s)
 
     def test_run_started_with_an_older_client_still_loads(self):
         """Older clients also wrote what was received; that comes from the server."""

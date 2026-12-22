@@ -6,4 +6,4 @@ __pycache__/
 *.apworld
 .superpowers/
 .venv/
-.venv/
+/docs/

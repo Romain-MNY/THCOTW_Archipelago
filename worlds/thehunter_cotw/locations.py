@@ -36,15 +36,15 @@ def medal_location(medal: str, n: int) -> str:
 
 def location_table(data: GameData) -> Dict[str, int]:
     t: Dict[str, int] = {}
-    for i, k in enumerate(sorted(data.species)):
+    for i, k in enumerate(data.ids["species"]):
         t[kill_location(data, k)] = BASE_ID + LOC_BLOCK["kill"] + i
-    for i, k in enumerate(sorted(data.towers)):
+    for i, k in enumerate(data.ids["tower"]):
         t[tower_location(data, k)] = BASE_ID + LOC_BLOCK["tower"] + i
     i = 0
     for medal, _, ns in MEDALS:
         for n in ns:
             t[medal_location(medal, n)] = BASE_ID + LOC_BLOCK["medal"] + i
             i += 1
-    for i, k in enumerate(sorted(data.weapons)):
+    for i, k in enumerate(data.ids["weapon"]):
         t[weapon_location(data, k)] = BASE_ID + LOC_BLOCK["weapon"] + i
     return t

@@ -8,7 +8,6 @@ from .judge import Granted
 
 @dataclass(frozen=True)
 class Action:
-    kind: str  # "remove_refund"
     hash: int
     refund: int
 
@@ -22,11 +21,11 @@ def check_owned(before: Dict[int, int], after: Dict[int, int], granted: Granted,
             continue
         key = data.by_hash(h)
         if key in data.weapons and key not in granted.weapons:
-            acts.append(Action("remove_refund", h, data.weapons[key].price))
+            acts.append(Action(h, data.weapons[key].price))
         elif key in data.scopes and key not in granted.scopes:
-            acts.append(Action("remove_refund", h, data.scopes[key].price))
+            acts.append(Action(h, data.scopes[key].price))
         elif key in data.ammo and key not in unlocked_ammo:
             a = data.ammo[key]
             boxes = -(-gained // a.box_size)
-            acts.append(Action("remove_refund", h, boxes * a.price))
+            acts.append(Action(h, boxes * a.price))
     return acts

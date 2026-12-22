@@ -93,6 +93,17 @@ class TestRunCtl(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(ap, "found_icons_22")))
         self.assertTrue(filecmp.cmp(os.path.join(ap, "thp_player_profile_adf"), fixture("profile_newgame_adf"), shallow=False))
 
+    def test_end_removes_what_the_run_added_inside_a_slot(self, _):
+        """A game update can add a map during a run: its files also land in the slots."""
+        b = runctl.start_run(self.save, self.state)
+        for new in (os.path.join("slots", "0", "found_icons_99"), os.path.join("slots", "1", "x")):
+            os.makedirs(os.path.dirname(os.path.join(self.save, new)), exist_ok=True)
+            with open(os.path.join(self.save, new), "wb") as f:
+                f.write(b"new")
+        ap = runctl.end_run(self.save, b)
+        self.assertTrue(same_tree(self.save, self.orig))
+        self.assertTrue(os.path.exists(os.path.join(ap, "slots", "0", "found_icons_99")))
+
     def test_game_running_blocks(self, running):
         running.return_value = True
         with self.assertRaises(runctl.GameRunning):

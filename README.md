@@ -83,7 +83,6 @@ put it back by hand.
   Never commit real saves.
 - Build the `.apworld`: `python tools/build_apworld.py`.
 - The client uses only the Python standard library and Archipelago.
-- Design notes: [docs/design.md](docs/design.md) and [docs/decisions.md](docs/decisions.md).
 
 ## License
 [MIT](LICENSE): free to use, change and share, with no warranty.

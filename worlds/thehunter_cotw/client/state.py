@@ -95,13 +95,17 @@ class RunState:
     def save(self, path: str) -> None:
         d = asdict(self)
         d["seen_kills"] = sorted(self.seen_kills)
+        text = json.dumps(d, indent=1)
+        if getattr(self, "_written", None) == (path, text):  # called every tick
+            return
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(d, f, indent=1)
+            f.write(text)
             f.flush()
             os.fsync(f.fileno())  # a power cut must not leave an empty file
         os.replace(tmp, path)
+        self._written = path, text
 
 
 def load(path: str) -> RunState:
