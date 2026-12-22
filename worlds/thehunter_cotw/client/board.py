@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from ..locations import kill_location, tower_location, weapon_location
+from ..items import reserve_item
 from .client import _KIND, DATA, ITEM_NAMES, LOC_IDS, goal_count, granted_from, logger, online
 from .state import RunState
 
@@ -30,6 +31,7 @@ class Tile:
     bright: bool
     done: bool
     marks: Tuple[Mark, ...] = ()
+    hint: str = ""  # what to ask the server for a missing item; empty: nothing to ask
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class Section:
     tiles: Tuple[Tile, ...]
     pic: Optional[Tuple[str, str]] = None  # only reserves have one
     bright: bool = True
+    hint: str = ""
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,9 @@ def _by_name(tiles: Iterable[Tile]) -> Tuple[Tile, ...]:
 def build(slot: dict, names: List[str], checked: Set[int], run: Optional[RunState]) -> Board:
     """`names`: items received. `checked`: location IDs the server has."""
     run = run or RunState.new("", "", 0, "")
-    here, got = _by_kind([*slot.get("item_hash", ()), *slot.get("start_kit", ())]), _by_kind(names)
+    items = [*slot.get("item_hash", ()), *slot.get("start_kit", ())]
+    here, got = _by_kind(items), _by_kind(names)
+    ask = {_KIND[n][1]: f"!hint {n}" for n in items if n in _KIND}  # a gun may be its bundle
     ids = set(slot.get("location_ids", ()))
 
     # seeds up to v0.1.3 do not list their reserves
@@ -88,7 +93,8 @@ def build(slot: dict, names: List[str], checked: Set[int], run: Optional[RunStat
                          if key in s.reserves and _KILL_ID[k] in ids)
         unlocked = key in got["reserve"]
         bands.append(Section(DATA.reserves[key].name, f"{'Unlocked' if unlocked else 'Locked'} · "
-                             f"{sum(t.done for t in tiles)} / {len(tiles)} animals done", tiles, ("reserves", key), unlocked))
+                             f"{sum(t.done for t in tiles)} / {len(tiles)} animals done", tiles, ("reserves", key), unlocked,
+                             "" if unlocked else f"!hint {reserve_item(DATA, key)}"))
 
     hunted = set(run.weapon_kills) | {k for k, i in _GUN_ID.items() if i in checked}
     loaded = {g for a in granted_from(names).ammo for g in DATA.ammo[a].weapons}
@@ -98,11 +104,13 @@ def build(slot: dict, names: List[str], checked: Set[int], run: Optional[RunStat
         marks = [Mark("Obtained", own), Mark("Hunted", k in hunted)]
         if here["ammo"]:  # guns and ammo are separate items in this seed
             marks.append(Mark(f"Compatible ammo: {'yes' if k in loaded else 'no'}", k in loaded, own and k not in loaded))
-        guns.append(Tile(("weapons", k), DATA.weapons[k].name, own, own and k in hunted, tuple(marks)))
+        guns.append(Tile(("weapons", k), DATA.weapons[k].name, own, own and k in hunted, tuple(marks),
+                         "" if own else ask[k]))
     equipment = [Section("Guns", f"{len(here['weapon'] & got['weapon'])} / {len(guns)} obtained, "
                                  f"{len(here['weapon'] & hunted)} / {len(guns)} hunted with", _by_name(guns))]
     for title, kind, table, data in (("Scopes", "scope", "scopes", DATA.scopes), ("Ammo", "ammo", "ammo", DATA.ammo)):
-        tiles = _by_name(Tile((table, k), data[k].name, k in got[kind], k in got[kind], (Mark("Obtained", k in got[kind]),))
+        tiles = _by_name(Tile((table, k), data[k].name, k in got[kind], k in got[kind], (Mark("Obtained", k in got[kind]),),
+                              "" if k in got[kind] else ask[k])
                          for k in here[kind])
         equipment.append(Section(title, f"{sum(t.done for t in tiles)} / {len(tiles)} obtained", tiles))
 

@@ -108,6 +108,9 @@ only at the end. A name that is still too long is cut with "…".
 - Connection lost: the last board stays, with "Not connected. Showing the last known state." on the top line.
 - Pictures not found: the board shows names on plain tiles, with one line: "Game pictures not found. Names only."
   The client looks again every minute, so pictures come back when Steam finishes an update.
+- Right click on something not received yet (locked reserve, gun, scope, ammo): an "Ask hint" button at the mouse.
+  A click on it sends `!hint <item>` and opens the Archipelago tab. Any other click closes it. Nothing on animals: they are
+  never received. Nothing while offline.
 
 ## Rules
 
