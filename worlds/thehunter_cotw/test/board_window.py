@@ -25,7 +25,7 @@ from NetUtils import NetworkItem, NetworkSlot, SlotType  # noqa: E402
 from ..client import client as cl  # noqa: E402
 from ..client import pictures  # noqa: E402
 from ..data.gamedata import load_gamedata, load_pictures  # noqa: E402
-from ..items import reserve_item  # noqa: E402
+from ..items import bundle_item, reserve_item  # noqa: E402
 from ..locations import location_table  # noqa: E402
 from .test_pictures import GOOD, archive  # noqa: E402
 
@@ -39,8 +39,8 @@ def widgets(root, name):
 
 async def script(ctx):
     """Plays the server, then the player."""
-    guns, ammo, scopes = ([e.name for e in t.values()] for t in (DATA.weapons, DATA.ammo, DATA.scopes))
-    got = [reserve_item(DATA, k) for k in list(DATA.reserves)[::2]] + guns[::2] + ammo[::5] + scopes[::3]
+    guns, scopes = [bundle_item(DATA, k) for k in DATA.weapons], [s.name for s in DATA.scopes.values()]
+    got = [reserve_item(DATA, k) for k in list(DATA.reserves)[::2]] + guns[::2] + scopes[::3]
     ctx.server_seed_name = ctx.seed_name = "777"
     ctx.auth = "Hunter"
     await CommonClient.process_server_cmd(ctx, {
@@ -48,7 +48,7 @@ async def script(ctx):
         "slot_info": {"1": NetworkSlot("Hunter", cl.GAME, SlotType.player)},
         "slot_data": {"goal": "unique_species", "goal_amount": 60, "reserves": sorted(DATA.reserves),
                       "location_ids": sorted(location_table(DATA).values()),
-                      "item_hash": {n: [1] for n in [*guns, *ammo, *scopes]}, "start_kit": got[:1]}})
+                      "item_hash": {n: [1] for n in [*guns, *scopes]}, "start_kit": got[:1]}})
     ctx.items_received = [NetworkItem(IDS[n], -2, 1, 0) for n in got]
     ctx.run.clean_kills = [[k, 3] for k in list(DATA.species)[::3]]
     ctx.run.weapon_kills = list(DATA.weapons)[::4]
@@ -158,7 +158,7 @@ async def script(ctx):
     if ask():
         await click(ask()[0])
     await asyncio.sleep(.5)
-    out["hint_sent"] = sent == [{"cmd": "Say", "text": f"!hint {missing.name}"}]
+    out["hint_sent"] = sent == [{"cmd": "Say", "text": f"!hint {missing.name} + Ammo"}]
     out["after_hint"] = [ui.screens.current, [t.text for t in ui.tabs.children if getattr(t, "active", False)], len(ask())]
     top("Tracker")
     await asyncio.sleep(.5)

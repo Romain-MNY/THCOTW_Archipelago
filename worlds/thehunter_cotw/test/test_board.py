@@ -14,7 +14,7 @@ from ..locations import kill_location, tower_location, weapon_location
 
 IDS = {n: i for i, n in ITEM_NAMES.items()}
 GUN, OTHER_GUN = "equipment_weapon_ba_rifle_243_01", "equipment_weapon_ba_rifle_300_01"
-AMMO, OTHER_AMMO = ammo_for(DATA, GUN)[0], ammo_for(DATA, OTHER_GUN)[0]
+AMMO = ammo_for(DATA, GUN)[0]
 SCOPE, OTHER_SCOPE = sorted(DATA.scopes)[:2]
 
 
@@ -53,7 +53,7 @@ def tile(sections, key):
 
 HIRSCH, AUSTRALIA = (reserve_item(DATA, k) for k in ("hirschfelden", "australia"))
 BUNDLES = [bundle_item(DATA, GUN), bundle_item(DATA, OTHER_GUN)]
-SEPARATE = [name(k) for k in (GUN, OTHER_GUN, AMMO, OTHER_AMMO, SCOPE)]
+SEPARATE = [name(k) for k in (GUN, OTHER_GUN, AMMO, SCOPE)]
 
 
 class TestReserves(unittest.TestCase):
@@ -122,11 +122,11 @@ class TestHint(unittest.TestCase):
                          {"Hirschfelden Hunting Reserve": "", "Emerald Coast Australia": f"!hint {AUSTRALIA}"})
 
     def test_equipment_asks_for_the_item_of_this_seed(self):
-        b = show(make_slot(items=SEPARATE), [name(OTHER_GUN)])
-        self.assertEqual([tile(b.equipment, k).hint for k in (GUN, AMMO, SCOPE, OTHER_GUN)],
-                         [*(f"!hint {name(k)}" for k in (GUN, AMMO, SCOPE)), ""])
-        b = show(make_slot(items=BUNDLES), BUNDLES[1:])
-        self.assertEqual([tile(b.equipment, k).hint for k in (GUN, OTHER_GUN)], [f"!hint {BUNDLES[0]}", ""])
+        b = show(make_slot(items=[*BUNDLES, name(SCOPE)]), BUNDLES[1:])
+        self.assertEqual([tile(b.equipment, k).hint for k in (GUN, SCOPE, OTHER_GUN)],
+                         [f"!hint {BUNDLES[0]}", f"!hint {name(SCOPE)}", ""])
+        b = show(make_slot(items=SEPARATE))  # seeds up to v0.1.3 could split a gun and its ammo
+        self.assertEqual(tile(b.equipment, GUN).hint, f"!hint {name(GUN)}")
 
 
 class TestEquipment(unittest.TestCase):
@@ -151,27 +151,14 @@ class TestEquipment(unittest.TestCase):
         t = tile(show(slot, BUNDLES, run=make_run(weapon_kills=[GUN])).equipment, GUN)
         self.assertEqual(t.marks[1], Mark("Hunted", True))
 
-    def test_bundled_seed_has_no_ammo(self):
-        b = show(make_slot(items=[*BUNDLES, name(SCOPE)]), BUNDLES)
-        self.assertEqual([s.title for s in b.equipment], ["Guns", "Scopes"])
-        self.assertFalse([m for t in b.equipment[0].tiles for m in t.marks if m.text.startswith("Compatible")])
-
-    def test_separate_seed_has_ammo_last(self):
-        b = show(make_slot(items=SEPARATE), [name(AMMO)])
-        self.assertEqual([(s.title, s.note) for s in b.equipment],
-                         [("Guns", "0 / 2 obtained, 0 / 2 hunted with"), ("Scopes", "0 / 1 obtained"),
-                          ("Ammo", "1 / 2 obtained")])
-        self.assertEqual(tile(b.equipment, AMMO),
-                         Tile(("ammo", AMMO), name(AMMO), True, True, (Mark("Obtained", True),)))
-        self.assertEqual(tile(b.equipment, OTHER_AMMO).bright, False)
-
-    def test_compatible_ammo(self):
-        slot = make_slot(items=SEPARATE)
-        self.assertNotIn(AMMO, ammo_for(DATA, OTHER_GUN))
-        b = show(slot, [name(GUN), name(OTHER_GUN), name(AMMO)])
-        self.assertEqual(tile(b.equipment, GUN).marks[2], Mark("Compatible ammo: yes", True))
-        self.assertEqual(tile(b.equipment, OTHER_GUN).marks[2], Mark("Compatible ammo: no", False, warn=True))
-        self.assertEqual(tile(show(slot).equipment, GUN).marks[2], Mark("Compatible ammo: no", False, warn=False))
+    def test_guns_then_scopes_and_no_ammo(self):
+        for items, got in (([*BUNDLES, name(SCOPE)], BUNDLES[:1]), (SEPARATE, [name(GUN), name(AMMO)])):  # new and old seeds
+            b = show(make_slot(items=items), [*got, name(SCOPE)])
+            self.assertEqual([(s.title, s.note) for s in b.equipment],
+                             [("Guns", "1 / 2 obtained, 0 / 2 hunted with"), ("Scopes", "1 / 1 obtained")])
+            self.assertEqual(tile(b.equipment, GUN).marks, (Mark("Obtained", True), Mark("Hunted", False)))
+            self.assertEqual(tile(b.equipment, SCOPE),
+                             Tile(("scopes", SCOPE), name(SCOPE), True, True, (Mark("Obtained", True),)))
 
     def test_start_kit_counts_as_part_of_the_run(self):
         slot = make_slot(items=[BUNDLES[1]], kit=[HIRSCH, BUNDLES[0], name(SCOPE)])

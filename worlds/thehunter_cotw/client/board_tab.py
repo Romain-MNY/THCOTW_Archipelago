@@ -83,10 +83,10 @@ Builder.load_string("""
     valign: "middle"
     shorten: True
     shorten_from: "right"
-    color: (.66, .94, .73, 1) if self.on else (1, .82, .63, 1) if self.warn else (.6, .61, .66, 1)
+    color: (.66, .94, .73, 1) if self.on else (.6, .61, .66, 1)
     canvas.before:
         Color:
-            rgba: (.12, .29, .17, 1) if self.on else (.3, .18, .08, 1) if self.warn else (0, 0, 0, 0)
+            rgba: (.12, .29, .17, 1) if self.on else (0, 0, 0, 0)
         Rectangle:
             pos: self.pos
             size: self.size
@@ -328,10 +328,9 @@ class Bar(Widget):
 
 class MarkLabel(Label):
     on = BooleanProperty(False)
-    warn = BooleanProperty(False)
 
     def show(self, mark: Mark) -> None:
-        self.on, self.warn = mark.on, mark.warn
+        self.on = mark.on
         self.text = f"{TICK if mark.on else '–'} {mark.text}"
 
 
@@ -359,17 +358,15 @@ class TileView(Widget):
             self.add_widget(self.marks[-1])
         while len(self.marks) > len(tile.marks):
             self.remove_widget(self.marks.pop())
-        first = min(2, len(self.marks))  # Obtained and Hunted share a line
         y = self.top - self.width / 2 - self.name_height - dp(MARK)
         for i, (label, mark) in enumerate(zip(self.marks, tile.marks)):
             label.show(mark)
-            label.size = (self.width / first if i < 2 else self.width), dp(MARK)
-            label.pos = self.x + (i * self.width / first if i < 2 else 0), y - (0 if i < 2 else dp(MARK))
+            label.size = self.width / len(self.marks), dp(MARK)
+            label.pos = self.x + i * label.width, y
 
 
 def tile_height(width: float, tile: Tile) -> float:
-    lines = (len(tile.marks) + 1) // 2
-    return width / 2 + (dp(NAME) * 1.5 if tile.marks else dp(NAME)) + lines * dp(MARK)
+    return width / 2 + (dp(NAME) * 1.5 + dp(MARK) if tile.marks else dp(NAME))
 
 
 class TilesRow(Widget):

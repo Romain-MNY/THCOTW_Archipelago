@@ -73,8 +73,8 @@ The user claimed "Rathenfeldt Northern lookout point" (Hirschfelden), then quit.
 - Tents are normal items in equipment_data group 0xCAA5145E: `equipment_tent_01`..`05` (camo, green, pink, simple camo, white), 6 kg, not hidden. DLC owners get one of each in storage with every New Game. A placed tent leaves `EquipmentOwned`.
 
 ## Pictures (2026-12-22)
-- `data/pictures.json` is made by `tools/extract_pictures.py`: 448 entries, 443 files (a few share one).
-- Guns, scopes, ammo: `equipment_data.bin`, string property 0x31E9A4E0 on the item's own node. Species: `codex_data.bin`, `textures/ui/wildlife/codex_*.ddsc`. Reserves: `reserve_<id>.bin`, `textures/ui/select_reserve_image/*.ddsc`.
+- `data/pictures.json` is made by `tools/extract_pictures.py`: 332 entries. Ammo was left out on 2026-12-22: it always comes with its gun.
+- Guns and scopes: `equipment_data.bin`, string property 0x31E9A4E0 on the item's own node. Species: `codex_data.bin`, `textures/ui/wildlife/codex_*.ddsc`. Reserves: `reserve_<id>.bin`, `textures/ui/select_reserve_image/*.ddsc`.
 - `.ddsc`: `AVTX`, u32 format at 8 (71 = BC1/dxt1, 77 = BC3/dxt5), u16 width and height at 12, u32 start of the pixels at 32. No smaller sizes inside. Not compressed in the archives.
 - Kivy takes both formats as they are (`s3tc_dxt1`, `s3tc_dxt5`). `blit_buffer` leaves GL error 1280 behind; the pictures are right.
 - Kivy `RecycleView`: set `key_viewclass` and `key_size` on its layout. The client's font has no tick sign; the icon font of KivyMD has.

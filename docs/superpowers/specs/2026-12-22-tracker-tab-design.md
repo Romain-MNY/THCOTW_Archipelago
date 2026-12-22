@@ -12,7 +12,7 @@ While hunting, the player wants to see at a glance what is left to do in this ru
 - Pictures of the guns in the run: obtained or not, hunted with or not.
 - Pictures of the reserves in the run: unlocked or not.
 - Pictures of the scopes in the run: obtained or not.
-- When guns and ammo are separate: "Compatible ammo: yes / no" on each gun, and the ammo itself at the bottom.
+- First also ammo, for seeds with separate guns and ammo. Dropped the same day: a gun now always comes with its ammo.
 - One **Tracker** tab inside the Archipelago client. When it is selected, a second row of two tabs appears under the first:
   **Reserves**, with every species under its reserve, and **Equipment**, with the rest.
 - Pictures read from the player's own game, not shipped with the mod.
@@ -68,12 +68,8 @@ remembers the last one used until it closes.
    [picture]              [picture]              [picture] (dark)
    Joneros .17HMR         Moradi Model 1894      Houyi Recurve Bow
    ✔ Obtained  ✔ Hunted   ✔ Obtained  – Hunted   – Obtained  – Hunted
-   ✔ Compatible ammo: yes – Compatible ammo: no  ✔ Compatible ammo: yes     <- only when separate
 
  Scopes   4 / 12 obtained
-   [picture] ✔ Obtained   [picture] – Obtained   ...
-
- Ammo   13 / 38 obtained                                        <- only when separate
    [picture] ✔ Obtained   [picture] – Obtained   ...
 ```
 
@@ -88,17 +84,14 @@ come first, then locked ones, each group by name. A locked reserve is dark and s
 lives in two of the run's reserves shows under both. Section counts can therefore add up to more than the goal line.
 
 **Guns.** First on the Equipment page, by name, with two marks each: Obtained and Hunted. Bright once obtained, green edge once
-both are true. When guns and ammo are separate items, a line under the marks says "Compatible ammo: yes" or "no". The "no" is
-orange on a gun the player has, because that gun cannot fire yet, and gray on a gun not obtained.
+both are true.
 
 **Scopes.** Below the guns, by name, with one mark: Obtained.
 
-**Ammo.** At the bottom, by name, with one mark: Obtained. Only when guns and ammo are separate items.
-
 **Filter.** All, Missing, Done. Each page has its own. Bands always stay. A gun is Done with both Obtained and
-Hunted, a scope or ammo with Obtained; anything else is Missing. A section with nothing to show says "Nothing here with this filter." The choice lasts until the client closes.
+Hunted, a scope with Obtained; anything else is Missing. A section with nothing to show says "Nothing here with this filter." The choice lasts until the client closes.
 
-**Window size.** Tiles wrap to the width of the window. Equipment names get two lines, because scopes and ammo often differ
+**Window size.** Tiles wrap to the width of the window. Equipment names get two lines, because scopes often differ
 only at the end. A name that is still too long is cut with "…".
 
 **Messages, on both pages:**
@@ -108,7 +101,7 @@ only at the end. A name that is still too long is cut with "…".
 - Connection lost: the last board stays, with "Not connected. Showing the last known state." on the top line.
 - Pictures not found: the board shows names on plain tiles, with one line: "Game pictures not found. Names only."
   The client looks again every minute, so pictures come back when Steam finishes an update.
-- Right click on something not received yet (locked reserve, gun, scope, ammo): an "Ask hint" button at the mouse.
+- Right click on something not received yet (locked reserve, gun, scope): an "Ask hint" button at the mouse.
   A click on it sends `!hint <item>` and opens the Archipelago tab. Any other click closes it. Nothing on animals: they are
   never received. Nothing while offline.
 
@@ -122,18 +115,14 @@ only at the end. A name that is still too long is cut with "…".
 | Reserve unlocked | its item was received |
 | Gun is in the run | the gun, alone or with ammo, is in the seed's items or the starting kit |
 | Gun obtained | that item was received |
-| Scope or ammo is in the run, obtained | it is in the seed's items or the starting kit; it was received |
-| Guns and ammo are separate | the seed holds ammo items |
-| Compatible ammo: yes | at least one received ammo fits the gun |
+| Scope is in the run, obtained | it is in the seed's items or the starting kit; it was received |
 | Gun hunted | the client counted a kill made by that gun alone, or the server has its Weapon Kill check |
 
 - "Or the server has its check" keeps the board right after a reinstall or on another PC. It also means that once the room
   releases or collects a check, it shows as done: nothing is left to earn there.
 - Seeds made up to v0.1.3 can hold a Wild Haggis check. The haggis lives in no reserve now, so it is not shown.
 - With `weapon_kills: false` the Hunted mark still works. The client counts those kills either way.
-- Separate or bundled is read from the seed's items, not from the YAML. With `bundle_ammo_with_weapon: false` the generator
-  still bundles when there are too many items for the checks, and then there is no ammo to show.
-- A bundled gun is a gun with its ammo, so it needs no ammo line.
+- Seeds made up to v0.1.3 can have guns and ammo as separate items. Their guns show, their ammo does not.
 - When a seed has more scopes than it has room for, the rest are in the starting kit. They show as obtained.
 - With `harvest_check: false`, done follows the same looser rule the client already uses. The tracker judges nothing itself.
 
@@ -144,9 +133,9 @@ accepted.
 
 ## Pictures
 
-- The repo gets one small table, `data/pictures.json`: for each species, gun, scope, ammo and reserve, the number that finds its picture
+- The repo gets one small table, `data/pictures.json`: for each species, gun, scope and reserve, the number that finds its picture
   in the game's archives. No image is stored or shipped.
-- A dev tool makes that table from the game's own files. All 137 guns, 44 scopes, 116 ammo, 131 species and 20 reserves
+- A dev tool makes that table from the game's own files. All 137 guns, 44 scopes, 131 species and 20 reserves
   have one. A few pairs share a picture; that is how the game has it.
 - At run time the client finds the game through Steam: the Steam folder from the registry, then every library in
   `libraryfolders.vdf`, then `steamapps/common/theHunterCotW/archives_win64`.
@@ -199,10 +188,10 @@ fresh. An error in the tracker is logged once and it keeps its last board.
 
 ## How we know it works
 
-- Tests for each line of the Rules table, the filter, the order, the goal text for all three goals, separate and bundled seeds, older seeds
+- Tests for each line of the Rules table, the filter, the order, the goal text for all three goals, older seeds
   and offline.
 - Tests for the Steam library list, a missing game folder, and a damaged or unknown picture.
-- A test that every species, gun, scope, ammo and reserve has an entry in `pictures.json`.
+- A test that every species, gun, scope and reserve has an entry in `pictures.json`.
 - A test that opens the real client window with a fake run and finds the Tracker tab and both of its pages.
 - By eye, on this PC: the real tab with the real game pictures, at a small and a large window size.
 

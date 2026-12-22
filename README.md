@@ -1,7 +1,7 @@
 # theHunter: Call of the Wild for Archipelago
 
 Play **theHunter: Call of the Wild** (Steam, Windows) in an [Archipelago](https://archipelago.gg) multiworld.
-You start a fresh profile with one reserve and one gun. Every other reserve, gun, ammo type and scope is an
+You start a fresh profile with one reserve and one gun. Every other reserve, gun (with its ammo) and scope is an
 Archipelago item, and your kills, lookout towers and trophies send items to the other players.
 
 **Download:** [latest release](https://github.com/Romain-MNY/THCOTW_Archipelago/releases/latest).
@@ -13,7 +13,7 @@ It has `thehunter_cotw.apworld` and a default YAML.
 - A kill is clean when it passes the game's harvest check and you used only gear you have received,
   in a reserve you have received. Iron sights are always allowed. With `harvest_check: false`, the harvest
   check no longer matters.
-- **Items:** reserves, guns (with their ammo by default), ammo, scopes, an optional starting tent, and cash,
+- **Items:** reserves, guns with all their ammo, scopes, an optional starting tent, and cash,
   skill points and perk points as filler. They go straight into your storage while you play.
 - Locked gear bought in the shop is taken back and refunded.
 - The client reads your kills and towers from the game's save files, and gives items by writing to the
@@ -39,10 +39,9 @@ It has `thehunter_cotw.apworld` and a default YAML.
 
 The client's **Tracker** tab shows your run with pictures:
 - **Reserves:** each reserve of the run, unlocked or locked, and its animals, done or missing.
-- **Equipment:** each gun (obtained, hunted with), then scopes. If your seed gives guns and ammo separately, it also shows
-  the ammo and which guns you have ammo for.
+- **Equipment:** each gun (obtained, hunted with), then scopes.
 
-Right-click something you have not received yet (a locked reserve, a gun, a scope, ammo) and click **Ask hint**: the client asks
+Right-click something you have not received yet (a locked reserve, a gun, a scope) and click **Ask hint**: the client asks
 the server where it is, like typing `!hint`, and shows you the answer in the Archipelago tab. It costs hint points as usual.
 
 The pictures are read from your own game. If the game is not found, the tab shows names only.
@@ -58,7 +57,6 @@ Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worl
 | `selected_reserve` | `[1, 2]` (base game) | Numbers of the reserves in your seed, base game included, for example `[1, 2, 14]`. The YAML lists them. |
 | `own_dlc` | none | Numbers of the weapon packs you own. |
 | `starting_reserve` | `random_owned` | The reserve you start in. |
-| `bundle_ammo_with_weapon` | on | A gun comes with all its ammo. Off: guns and ammo are separate items. |
 | `weapon_kills` | on | A check for the first clean kill with each gun. |
 | `lookout_towers` | on | A check for each lookout tower claimed. |
 | `medal_milestones` | on | Checks for trophy counts. |

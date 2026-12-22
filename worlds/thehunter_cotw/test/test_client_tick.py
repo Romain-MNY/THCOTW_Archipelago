@@ -180,6 +180,13 @@ class TestItems(TickTest):
         self.assertTrue(any("Steam Cloud" in m for m in ctx.logs))
 
 
+class TestSplitSeeds(unittest.TestCase):
+    def test_gun_and_ammo_apart_still_work(self):  # seeds up to v0.1.3 could be made that way
+        gun, ammo = next((g, k) for k, a in cl.DATA.ammo.items() for g in sorted(a.weapons))
+        got = cl.granted_from([cl.DATA.weapons[gun].name, cl.DATA.ammo[ammo].name])
+        self.assertEqual((got.weapons, got.ammo), ({gun}, {ammo}))
+
+
 class TestOffLoop(TickTest):
     def test_ram_work_runs_off_the_event_loop(self):
         """A slow memory scan must not freeze the client window (live, 2026-12-21)."""
