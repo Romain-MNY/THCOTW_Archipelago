@@ -23,6 +23,8 @@ Ammo types you have received can be bought again freely.
 - **Tower: <reserve> #n** — each lookout tower you claim in a received reserve. Towers claimed earlier count once the reserve arrives.
 - **Bronze/Silver/Gold Trophies: 1/5/10/20** and **Diamond Trophies: 1/2/5** — clean kills at that medal or better.
 
+The client's **Tracker** tab shows which animals and guns are done and which are missing.
+
 ## Goal
 Pick one in your YAML: `unique_species` (clean kills on N different species), `gold_trophies` or `diamond_trophies`.
 

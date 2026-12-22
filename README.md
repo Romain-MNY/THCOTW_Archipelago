@@ -37,6 +37,13 @@ It has `thehunter_cotw.apworld` and a default YAML.
    the game keeps the details of your last kill only.
 4. When you are done: close the game and type `/endrun`. Your real save comes back.
 
+The client's **Tracker** tab shows your run with pictures:
+- **Reserves:** each reserve of the run, unlocked or locked, and its animals, done or missing.
+- **Equipment:** each gun (obtained, hunted with), then scopes. If your seed gives guns and ammo separately, it also shows
+  the ammo and which guns you have ammo for.
+
+The pictures are read from your own game. If the game is not found, the tab shows names only.
+
 Other commands: `/status` shows progress, `/sp` confirms single-player if items do not arrive.
 Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worlds/thehunter_cotw/docs/en_theHunter%20Call%20of%20the%20Wild.md).
 
@@ -57,6 +64,7 @@ Full guide: [setup](worlds/thehunter_cotw/docs/setup_en.md) and [game page](worl
 | `cash_filler_amount` | 5000 | Cash given by one Cash item. |
 
 ## Known limits
+- Seeds made with 0.1.3 or older with `lookout_towers` off: the Tracker does not list reserves you have not received yet.
 - **Single-player only.** Items are not given while the game is online.
 - Items are written into the running game's memory. Use at your own risk.
 - If you make two kills while the client is closed, only the last one can be checked.
