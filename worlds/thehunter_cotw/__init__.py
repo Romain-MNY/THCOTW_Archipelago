@@ -198,6 +198,7 @@ class COTWWorld(World):
             "harvest_check": bool(self.options.harvest_check),
             "cash_filler_amount": self.options.cash_filler_amount.value,
             "start_kit": self.precollect,
+            "reserves": sorted(self.reserves),
             "item_hash": {n: hashes[n] for n in set(self.pool) | set(self.precollect) if n in hashes},
             "location_ids": sorted(self.location_name_to_id[loc.name]
                                    for loc in self.multiworld.get_locations(self.player)),

@@ -74,20 +74,36 @@ def _say(ctx, msg: str) -> None:
     (getattr(ctx, "log", None) or logger.info)(msg)
 
 
+def goal_count(run: RunState, slot: dict) -> Tuple[int, int]:
+    """How much of the goal is done, and how much it takes."""
+    ranks = [r for _, r in run.clean_kills]
+    goal = slot.get("goal", "unique_species")
+    if goal == "gold_trophies":
+        have = sum(1 for r in ranks if r <= 1)
+    elif goal == "diamond_trophies":
+        have = sum(1 for r in ranks if r == 0)
+    else:
+        have = len({s for s, _ in run.clean_kills})
+    return have, slot.get("goal_amount", 15)
+
+
 def medal_and_goal(run: RunState, slot: dict) -> Tuple[List[str], bool]:
     """Milestone location names earned so far, and whether the goal is met."""
     ranks = [r for _, r in run.clean_kills]
     names = [medal_location(m, n) for m, rank, ns in MEDALS for n in ns
              if sum(1 for r in ranks if r <= rank) >= n]
-    amount = slot.get("goal_amount", 15)
-    goal = slot.get("goal", "unique_species")
-    if goal == "gold_trophies":
-        done = sum(1 for r in ranks if r <= 1) >= amount
-    elif goal == "diamond_trophies":
-        done = sum(1 for r in ranks if r == 0) >= amount
-    else:
-        done = len({s for s, _ in run.clean_kills}) >= amount
-    return names, done
+    have, amount = goal_count(run, slot)
+    return names, have >= amount
+
+
+def tracker_window(ui: type) -> type:
+    """The client window with the Tracker tab, or as it was if the tab cannot load."""
+    try:
+        from .board_tab import with_board
+        return with_board(ui)
+    except Exception:
+        logger.exception("The Tracker tab could not be loaded")
+        return ui
 
 
 def start_message(slot: dict) -> str:
@@ -421,6 +437,9 @@ def launch(*args) -> None:
 
         def log(self, msg: str) -> None:
             logger.info(msg)
+
+        def make_gui(self):
+            return tracker_window(super().make_gui())
 
         async def server_auth(self, password_requested: bool = False):
             if password_requested and not self.password:

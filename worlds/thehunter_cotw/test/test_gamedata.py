@@ -1,6 +1,6 @@
 import unittest
 
-from ..data.gamedata import load_gamedata
+from ..data.gamedata import load_gamedata, load_pictures
 
 
 class TestGameData(unittest.TestCase):
@@ -60,6 +60,22 @@ class TestTowerData(unittest.TestCase):
             self.assertEqual((n, r.towers), (len(d.tower_icons[k]),) * 2, k)
             self.assertGreater(n, 0, k)
         self.assertEqual(d.reserves["layton_lake_district"].towers, 16)
+
+
+class TestPictures(unittest.TestCase):
+    def test_every_entry_has_a_picture(self):
+        d, p = load_gamedata(), load_pictures()
+        self.assertEqual(set(p), {"species", "weapons", "ammo", "scopes", "reserves"})
+        for table in p:
+            self.assertEqual(set(p[table]), set(getattr(d, table)), table)
+            self.assertTrue(all(0 < h < 2 ** 32 for h in p[table].values()), table)
+
+    def test_known_pictures(self):
+        p = load_pictures()
+        self.assertEqual(p["species"]["american_mink"], 2325765027)
+        self.assertEqual(p["species"]["blacktail_deer"], 2770781046)  # the game's file names differ from the keys here
+        self.assertEqual(p["weapons"]["equipment_weapon_ba_airrifle_45_01"], 653462129)
+        self.assertEqual(p["reserves"]["finland"], 772008564)
 
 
 class TestDlcTags(unittest.TestCase):

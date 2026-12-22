@@ -86,6 +86,9 @@ class TestAllDlc(COTWTestBase):
         names = [i.name for i in self.multiworld.precollected_items[self.player]]
         self.assertIn("Reserve: Emerald Coast Australia", names)
 
+    def test_client_is_told_every_reserve_of_the_run(self):
+        self.assertEqual(self.world.fill_slot_data()["reserves"], ["australia", "finland", "nz"])
+
 
 def _dlc_of_item(name):
     from ..data.gamedata import load_gamedata

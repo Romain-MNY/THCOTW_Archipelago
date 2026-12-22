@@ -1,5 +1,6 @@
 """The real launch(): window, connection and typed commands. Only the network and the game are faked."""
 import os
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -44,6 +45,10 @@ class TestLaunch(unittest.TestCase):
             cl.launch(*args)
             self.active_folder = os.listdir(os.path.join(d, "COTW_AP"))
         return shown
+
+    def test_no_window_loads_no_tab_code(self):
+        self.launch()
+        self.assertFalse([m for m in sys.modules if m.endswith(".board_tab")])
 
     def test_connected_loads_the_run_of_this_seed_and_slot(self):
         self.launch(slot_data={"goal_amount": 7})

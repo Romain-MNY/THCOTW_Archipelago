@@ -106,3 +106,8 @@ def load_gamedata() -> GameData:
     towers = {f"{r}_{n}": Tower(f"{r}_{n}", f"{rs[r].name} {n}", r)
               for r, ids in icons.items() for n in range(1, len(ids) + 1)}
     return GameData(sp, rs, weapons, ammo, scopes, towers, icons)
+
+
+def load_pictures() -> Dict[str, Dict[str, int]]:
+    """Table -> game key -> hash of its picture in the game archives (made by tools/extract_pictures.py)."""
+    return _load("pictures.json")

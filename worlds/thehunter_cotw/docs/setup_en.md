@@ -18,6 +18,12 @@
    If items do not arrive, type `/sp` to confirm you are in single-player. This ends when you restart the game or its network use changes.
 5. When you connect, the client names your starting reserve and gear. `/status` shows progress and the reserves you may hunt in. If something goes wrong, the client's messages are saved in Archipelago's `logs` folder (`COTWClient_...txt`).
 
+## Tracker
+The **Tracker** tab of the client has two pages. **Reserves** lists each reserve of your run with its animals: bright with a tick
+is done, dark is missing. **Equipment** lists your guns (obtained, hunted with) and scopes, plus the ammo if your seed gives guns
+and ammo separately. **All**, **Missing** and **Done** filter the page. The pictures come from your own game, found through Steam;
+without it you see names only. Seeds made with 0.1.3 or older with `lookout_towers` off do not list locked reserves.
+
 ## End a run
 **Close the game**, then type `/endrun` (it also works when the room is gone). Your real save comes back; the AP save is kept next to the backup in
 `%LOCALAPPDATA%\COTW_AP`. On your next launch, if Steam asks about cloud saves, keep the **local** files.
