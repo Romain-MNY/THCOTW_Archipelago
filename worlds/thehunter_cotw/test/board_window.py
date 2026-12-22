@@ -24,9 +24,10 @@ from NetUtils import NetworkItem, NetworkSlot, SlotType  # noqa: E402
 
 from ..client import client as cl  # noqa: E402
 from ..client import pictures  # noqa: E402
-from ..data.gamedata import load_gamedata  # noqa: E402
+from ..data.gamedata import load_gamedata, load_pictures  # noqa: E402
 from ..items import reserve_item  # noqa: E402
 from ..locations import location_table  # noqa: E402
+from .test_pictures import GOOD, archive  # noqa: E402
 
 DATA = load_gamedata()
 IDS = {n: i for i, n in cl.ITEM_NAMES.items()}
@@ -54,6 +55,9 @@ async def script(ctx):
     ctx.server = SimpleNamespace(socket=SimpleNamespace(open=True, closed=False))
 
     from kivy.core.window import Window
+
+    from ..client import board_tab
+    board_tab.RETRY = 1
     ui, out = ctx.ui, {}
     Window.size = (1000, 700)
     await asyncio.sleep(2.5)
@@ -75,6 +79,12 @@ async def script(ctx):
     await asyncio.sleep(1.5)
     out["pages"] = second_row()
     out["rows_drawn"] = len(widgets(ui.tracker, "TilesRow"))
+    out["no_pictures"] = ui.tracker.page.message
+    if not GAME_PICTURES:  # Steam finishes its update
+        archive(FOLDER, "game0", {h: GOOD for table in load_pictures().values() for h in table.values()})
+        await asyncio.sleep(3)
+    shown = widgets(ui.tracker, "TileView") + widgets(ui.tracker, "BandRow")
+    out["pictures_shown"] = bool(shown) and all(w.texture for w in shown) and not ui.tracker.page.message
     ui.root.export_to_png(os.path.join(FOLDER, "reserves.png"))
 
     view = ui.tracker.page.view
@@ -139,7 +149,7 @@ def main():
             mock.patch.object(Utils, "persistent_store"), mock.patch.object(Utils, "init_logging"), \
             mock.patch.object(cl.commands, "save_dirs", return_value=[]), \
             mock.patch.object(cl, "find_pid", return_value=None), \
-            mock.patch.object(pictures, "archives_folder", pictures.archives_folder if GAME_PICTURES else lambda: ""):
+            mock.patch.object(pictures, "archives_folder", pictures.archives_folder if GAME_PICTURES else lambda: FOLDER):
         cl.launch("--connect", "localhost")
 
 

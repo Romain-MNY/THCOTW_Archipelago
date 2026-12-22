@@ -4,6 +4,7 @@ Only imported when there is a window, after kvui.
 """
 import asyncio
 import os
+import time
 from typing import Dict, List, Optional, Tuple
 
 from kivy.clock import Clock
@@ -25,6 +26,7 @@ from .client import logger
 from ..data.gamedata import load_pictures
 
 NO_PICTURES = "Game pictures not found. Names only."
+RETRY = 60         # seconds before looking again for pictures that were not found: Steam may be updating the game
 GAP = 6            # between tiles, in dp like every size here
 BAND, TITLE, EMPTY, NAME, MARK = 76, 34, 28, 24, 22
 TICK = "[font=CotwIcons]\U000F012C[/font]"  # the client's own font has no tick
@@ -235,33 +237,38 @@ Builder.load_string("""
 
 
 class Pictures:
-    """The textures of this run's pictures, loaded once from the player's game."""
+    """The textures of this run's pictures, loaded once from the player's game. None: this PC cannot show it."""
 
     def __init__(self):
-        self.textures: Dict[Tuple[str, str], Texture] = {}
+        self.textures: Dict[Tuple[str, str], Optional[Texture]] = {}
         self.version, self.missing = 0, False
         self._table, self._asked, self._task = load_pictures(), set(), None
+        self._retry, self._failed = 0., False
 
     def get(self, pic: Tuple[str, str]) -> Optional[Texture]:
         return self.textures.get(pic)
 
     def want(self, pics: set) -> None:
-        new = pics - self._asked
-        if new and (self._task is None or self._task.done()):
-            self._asked |= new
-            self._task = asyncio.create_task(self._load(new))
+        absent = pics - self.textures.keys()
+        if absent and (self._task is None or self._task.done()) \
+                and (absent - self._asked or time.monotonic() >= self._retry):
+            self._asked |= absent
+            self._task = asyncio.create_task(self._load(absent))
 
     async def _load(self, pics: set) -> None:
         try:
             hashes = {p: self._table[p[0]][p[1]] for p in pics}
             folder = await asyncio.to_thread(pictures.archives_folder)
-            self.missing = not folder
             found = await asyncio.to_thread(pictures.read_pictures, folder, set(hashes.values()))
             made = {h: _texture(p) for h, p in found.items()}  # textures belong to the window's thread
-            self.textures.update({p: made[h] for p, h in hashes.items() if made.get(h)})
+            self.textures.update({p: made[h] for p, h in hashes.items() if h in made})
+            self.version += bool(made)
         except Exception:
-            logger.exception("The tracker's pictures could not be loaded")
-        self.version += 1
+            if not self._failed:
+                self._failed = True
+                logger.exception("The tracker's pictures could not be loaded")
+        self.missing = not any(self.textures.values())
+        self._retry = time.monotonic() + RETRY
 
 
 def _texture(p: pictures.Picture) -> Optional[Texture]:

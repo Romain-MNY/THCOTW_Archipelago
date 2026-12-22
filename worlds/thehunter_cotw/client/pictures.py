@@ -51,7 +51,7 @@ def archives_folder() -> str:
         pass
     for library in libraries:
         folder = os.path.join(library, "steamapps", "common", "theHunterCotW", "archives_win64")
-        if os.path.isdir(folder):
+        if glob.glob(os.path.join(glob.escape(folder), "*.tab")):  # a moved game can leave an empty folder
             return folder
     return ""
 

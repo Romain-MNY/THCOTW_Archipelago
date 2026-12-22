@@ -59,6 +59,12 @@ class TestFindTheGame(unittest.TestCase):
         with mock.patch.object(pictures, "_registry", return_value=steam):
             return archives_folder()
 
+    def install(self, library):
+        folder = os.path.join(library, GAME)
+        os.makedirs(folder)
+        archive(folder, "game0", {})
+        return folder
+
     def write_list(self):
         lines = "".join('\t"%d"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n' % (i, p.replace("\\", "\\\\"))
                         for i, p in enumerate((self.steam, self.other)))
@@ -72,12 +78,19 @@ class TestFindTheGame(unittest.TestCase):
 
     def test_game_in_the_second_library(self):
         self.write_list()
-        os.makedirs(os.path.join(self.other, GAME))
-        self.assertEqual(self.find(self.steam), os.path.join(self.other, GAME))
+        folder = self.install(self.other)
+        self.assertEqual(self.find(self.steam), folder)
+
+    def test_empty_folder_left_by_a_moved_game(self):
+        self.write_list()
+        os.makedirs(os.path.join(self.steam, GAME))
+        self.assertEqual(self.find(self.steam), "")
+        folder = self.install(self.other)
+        self.assertEqual(self.find(self.steam), folder)
 
     def test_game_next_to_steam_without_a_list(self):
-        os.makedirs(os.path.join(self.steam, GAME))
-        self.assertEqual(self.find(self.steam), os.path.join(self.steam, GAME))
+        folder = self.install(self.steam)
+        self.assertEqual(self.find(self.steam), folder)
 
     def test_game_not_found(self):
         self.assertEqual(self.find(None), "")  # no Steam

@@ -25,6 +25,7 @@ class TestWindow(unittest.TestCase):
         self.assertEqual((r["pages"], r["pages_on_hints"]), (["Reserves", "Equipment"], []))
         self.assertEqual(r["after_click"], ["Tracker", "Equipment"])
         self.assertGreater(r["rows_drawn"], 0)
+        self.assertEqual((r["no_pictures"], r["pictures_shown"]), ("Game pictures not found. Names only.", True))
         self.assertLess(r["scroll_seconds"], 3)
         self.assertTrue(r["new_kill_shown"] and r["scroll_kept"] and r["narrow_ok"] and r["offline_ok"], r)
         self.assertNotIn("Tracker", "".join(line for line in p.stderr.splitlines() if "ERROR" in line))
